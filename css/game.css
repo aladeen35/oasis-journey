@@ -85,3 +85,6 @@ input{font:700 16px Tajawal,sans-serif;min-height:48px;border-radius:14px;border
 .credit{margin:0;font-size:12px;color:#8a7a5a}
 @media (hover:hover) and (pointer:fine){#joy{display:none}#mini{width:130px;height:130px;bottom:calc(150px + var(--sa-b))}#inv{bottom:calc(292px + var(--sa-b))}#menuBtn{bottom:calc(20px + var(--sa-b))}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.skills{display:flex;flex-wrap:wrap;gap:6px}
+.skills span{padding:5px 10px;border-radius:999px;font-size:13px;background:#eadfca;color:#9a8a6a;border:1px dashed #cdb98f}
+.skills span.on{background:#1f8f8a;color:#fff;border:1px solid #1f8f8a}

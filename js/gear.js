@@ -2,6 +2,7 @@
 // a palm-leaf basket that fills with dates, stones hugged in both arms, a wooden bucket (empty or full) and a digging hoe.
 import * as THREE from "three";
 import { model, mats, dateCluster, stonePickup, strawBundle, branch } from "./world.js";
+import { heldHare, fish } from "./animals.js";
 
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const BASKET_DATES = 6;
@@ -76,19 +77,46 @@ function stirrer() {
   const end = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), mats().pole); end.scale.y = 1.6; end.position.y = 0.95; g.add(end); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
 }
 
-const KEYS = ["dates", "stones", "bucket", "tool", "bricks", "straw", "wood", "bowl"];
+// a palm-rib fishing rod (about 2 m) with its tip marked for the line
+function rod() {
+  const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.016, 2.1, 6), mats().pole); m.position.y = 0.85; g.add(m);
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.28, 8), mats().rope); grip.position.y = -0.05; g.add(grip);
+  const tip = new THREE.Object3D(); tip.position.y = 1.9; g.add(tip); g.userData.tip = tip;
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+// a burning torch: a stick wrapped in cloth with a bright flame (no light of its own, the bloom makes it glow)
+let flameMat = null;
+function torch() {
+  const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.75, 6), mats().pole); m.position.y = 0.3; g.add(m);
+  const wrap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.12, 8), mats().rope); wrap.position.y = 0.68; g.add(wrap);
+  flameMat = flameMat || new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 1.3, 0.3), transparent: true, opacity: 0.9, toneMapped: false, depthWrite: false });
+  const f = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24, 8), flameMat); f.position.y = 0.84; g.add(f);
+  const f2 = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 2.6, 0.9), toneMapped: false })); f2.position.y = 0.76; g.add(f2);
+  g.userData.flame = f; g.traverse(o => { if (o.isMesh && o !== f && o !== f2) o.castShadow = true; }); return g;
+}
+// up to three fish on a string, hanging from the hand
+function fishString() {
+  const g = new THREE.Group(); const out = [];
+  for (let i = 0; i < 3; i++) { const f = fish([0x9fb8b5, 0xb8a68a, 0x8fa9c2][i]); f.rotation.x = Math.PI / 2; f.position.set((i - 1) * 0.05, -0.2 - i * 0.03, 0); f.visible = false; g.add(f); out.push(f); }
+  const str = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.12, 4), mats().rope); str.position.y = -0.06; g.add(str);
+  g.userData.items = out; return g;
+}
+
+const KEYS = ["dates", "stones", "bucket", "tool", "bricks", "straw", "wood", "bowl", "hare", "fish"];
 export class Gear {
   constructor(av) {
     this.av = av; this.state = Object.fromEntries(KEYS.map(k => [k, 0]));
     this.basket = basket(); this.stones = stones(); this.hoe = hoe(); this.bucket = null;
     this.bricks = bricks(); this.sticks = sticks(); this.bowl = bowl(); this.stirrer = stirrer();
     this.straw = strawBundle(); this.straw.scale.set(0.42, 0.5, 0.5);
-    this.all = [this.basket, this.stones, this.hoe, this.bricks, this.sticks, this.bowl, this.stirrer, this.straw];
+    this.hare = heldHare(); this.rod = rod(); this.torch = torch(); this.fish = fishString();
+    this.all = [this.basket, this.stones, this.hoe, this.bricks, this.sticks, this.bowl, this.stirrer, this.straw, this.hare, this.rod, this.torch, this.fish];
     for (const o of this.all) { o.visible = false; av.root.add(o); }
     bucket(av.kind === "boy" || av.kind === "girl" ? 0.58 : 0.72).then(b => { this.bucket = b; b.visible = false; av.root.add(b); this.set(this.state, true); }).catch(e => console.warn("bucket", e));
     av.gear = this;
   }
-  // dates: count, stones 0..3, bucket 0 none / 1 empty / 2 full, tool 1 hoe / 2 stirring stick, bricks 0..4, straw 0/1 (on the head), wood 0..3, bowl 0/1
+  // dates: count, stones 0..3, bucket 0 none / 1 empty / 2 full, tool 1 hoe / 2 stirring stick / 3 fishing rod / 4 torch,
+  // bricks 0..4, straw 0/1 (on the head), wood 0..3, bowl 0/1, hare 0/1 (in the arms), fish 0..3 (on a string)
   set(s, force = false) {
     const n = { ...this.state, ...s }; const o = this.state;
     if (!force && KEYS.every(k => n[k] === o[k])) return;
@@ -98,9 +126,10 @@ export class Gear {
     this.bricks.visible = n.bricks > 0; this.bricks.userData.items.forEach((d, i) => { d.visible = i < n.bricks; });
     this.sticks.visible = n.wood > 0; this.sticks.userData.items.forEach((d, i) => { d.visible = i < n.wood; });
     this.bowl.visible = !!n.bowl; this.straw.visible = !!n.straw;
-    this.hoe.visible = n.tool === 1; this.stirrer.visible = n.tool === 2;
+    this.hoe.visible = n.tool === 1; this.stirrer.visible = n.tool === 2; this.rod.visible = n.tool === 3; this.torch.visible = n.tool === 4;
+    this.hare.visible = !!n.hare; this.fish.visible = n.fish > 0; this.fish.userData.items.forEach((d, i) => { d.visible = i < n.fish; });
     if (this.bucket) { this.bucket.visible = n.bucket > 0 && !n.tool; this.bucket.userData.water.visible = n.bucket === 2; }
-    this.av.carryW = n.stones > 0 || n.bricks > 0 || n.wood > 0 || n.bowl ? 1 : 0;
+    this.av.carryW = n.stones > 0 || n.bricks > 0 || n.wood > 0 || n.bowl || n.hare ? 1 : 0;
   }
   // called by the avatar at the end of its update, once the pose is final
   update() {
@@ -117,6 +146,10 @@ export class Gear {
     if (this.bricks.visible) hug(this.bricks, 0.0);
     if (this.sticks.visible) hug(this.sticks, 0.02);
     if (this.bowl.visible) hug(this.bowl, 0.0);
+    if (this.hare.visible) { hug(this.hare, -0.02); this.hare.rotation.y = 0; }
+    if (this.fish.visible) { this.fish.position.copy(toLocal(L.clone())); this.fish.position.x += 0.02; }
+    if (this.rod.visible) { this.rod.position.copy(toLocal(R.clone())); this.rod.quaternion.setFromUnitVectors(UP, V3.set(0.08, 0.75, 0.65).normalize()); }
+    if (this.torch.visible) { this.torch.position.copy(toLocal(R.clone())); this.torch.position.y -= 0.12; this.torch.quaternion.setFromUnitVectors(UP, V3.set(-0.1, 0.95, 0.3).normalize()); const f = this.torch.userData.flame, t = performance.now() * 0.001; f.scale.set(1 + 0.15 * Math.sin(t * 17), 1 + 0.25 * Math.sin(t * 11), 1 + 0.15 * Math.cos(t * 13)); }
     if (this.straw.visible) { const h = toLocal(av.headTop(V3)); this.straw.position.set(h.x, h.y - 0.02, h.z); }
     for (const tool of [this.hoe, this.stirrer]) if (tool.visible) {
       // the handle runs from behind the hands, through them, toward the ground in front

@@ -28,14 +28,26 @@ export const POND = { x: 0, z: -12, y: -0.32 };
 export const SPOTS = {
   village: new THREE.Vector3(26, 0, 12), fire: new THREE.Vector3(25, 0, 15), build: new THREE.Vector3(8, 0, 25),
   well: new THREE.Vector3(-16, 0, 20), seedling: new THREE.Vector3(-8, 0, 13), grandma: new THREE.Vector3(22.4, 0, 13.2),
-  spawn: new THREE.Vector3(15.5, 0, 14.5), rabbits: new THREE.Vector3(-62, 0, 58), lookout: new THREE.Vector3(-10, 0, 82),
+  spawn: new THREE.Vector3(15.5, 0, 14.5), rabbits: new THREE.Vector3(-46, 0, 44), lookout: new THREE.Vector3(-8, 0, 74),
+  pen: new THREE.Vector3(40, 0, 30), hutch: new THREE.Vector3(-39, 0, 37), caravan: new THREE.Vector3(45, 0, 9),
 };
 // where people can walk: a disc around the oasis
 export const BOUNDS = { x: 4, z: 8, r: 78 };
 // solid circles {x, z, r} for the character controller and the camera
 export const COLLIDERS = [];
 export function pondR(x, z) { const a = Math.atan2(z - POND.z, x - POND.x); return 15 + 2.6 * Math.sin(3 * a + 1) + 1.8 * Math.cos(5 * a) + 1.2 * Math.sin(7 * a + 2); }
-const FLATS = [[SPOTS.village, 13], [SPOTS.build, 7], [SPOTS.well, 6], [SPOTS.seedling, 3], [SPOTS.rabbits, 11, 2.2]];
+const FLATS = [[SPOTS.village, 13], [SPOTS.build, 7], [SPOTS.well, 6], [SPOTS.seedling, 3], [SPOTS.rabbits, 11, 2.2], [SPOTS.pen, 6]];
+// the fishing jetty: from the bank toward the middle of the pond, its deck walkable over deep water
+export const JETTY = (() => {
+  const a = 0.95, R = pondR(POND.x + Math.cos(a), POND.z + Math.sin(a));
+  const root = new THREE.Vector3(POND.x + Math.cos(a) * (R + 1.4), 0, POND.z + Math.sin(a) * (R + 1.4)), dir = new THREE.Vector3(-Math.cos(a), 0, -Math.sin(a));
+  const len = 6.6; return { root, dir, len, w: 1.2, y: POND.y + 0.42, end: root.clone().addScaledVector(dir, len - 0.6) };
+})();
+// ground height, including walkable decks
+export function groundAt(x, z) {
+  const h = height(x, z), J = JETTY, dx = x - J.root.x, dz = z - J.root.z, t = dx * J.dir.x + dz * J.dir.z, s = dx * J.dir.z - dz * J.dir.x;
+  return t > -0.2 && t < J.len && Math.abs(s) < J.w / 2 ? Math.max(h, J.y) : h;
+}
 export function height(x, z) {
   const r = Math.hypot(x - 4, z);
   const wx = x * 0.010, wz = z * 0.010;
@@ -268,7 +280,7 @@ export function palms(scene, places, { lod = true, shadows = true } = {}) {
 }
 export function palmPlaces(count = 90) {
   const r = rng(42); const out = [];
-  const avoid = [[SPOTS.village, 15], [SPOTS.build, 9], [SPOTS.well, 8], [SPOTS.seedling, 4], [SPOTS.fire, 7], [SPOTS.spawn, 4]];
+  const avoid = [[SPOTS.village, 15], [SPOTS.build, 9], [SPOTS.well, 8], [SPOTS.seedling, 4], [SPOTS.fire, 7], [SPOTS.spawn, 4], [SPOTS.pen, 10], [JETTY.root, 4.5]];
   const ok = (x, z) => avoid.every(([p, rr]) => Math.hypot(x - p.x, z - p.z) > rr) && out.every(o => Math.hypot(o.x - x, o.z - z) > 3.2);
   for (let i = 0; i < 500 && out.length < count; i++) {
     const a = r() * Math.PI * 2; const ring = r() < 0.55;
@@ -501,7 +513,7 @@ export function campfire(scene, p) {
   g.userData.tick = t => {
     lv += (g.userData.level - lv) * 0.04; const k = Math.max(0.04, lv);
     flames.forEach((f, i) => { f.visible = lv > 0.03; f.scale.set(0.4 + 0.6 * k, (1 + 0.18 * Math.sin(t * 9 + i * 1.7)) * k, 1); f.position.y = 0.2 + 0.3 * k + 0.04 * Math.sin(t * 7 + i); });
-    core.scale.setScalar(0.5 + 0.5 * k); core.material.color.setRGB(1 + 3 * k, 0.35 + 1.25 * k, 0.1 + 0.3 * k);
+    core.visible = lv > 0.03; core.scale.setScalar(0.5 + 0.5 * k); core.material.color.setRGB(1 + 3 * k, 0.35 + 1.25 * k, 0.1 + 0.3 * k);
     L.intensity = (5 + Math.sin(t * 13) * 0.8 + Math.sin(t * 7.3) * 0.6) * (0.08 + 0.92 * lv);
   };
   return g;

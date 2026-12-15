@@ -9,6 +9,7 @@
 | Microsoft Rocketbox avatars (Male_Adult_15/19, Female_Adult_06, Male_Child, Female_Child) and animation clips | Microsoft Research, Rocketbox | https://github.com/microsoft/Microsoft-Rocketbox | MIT | Characters and motion capture (`assets/avatars/`, prepared in the Ameer Gift project); start-screen portraits `assets/looks/*.webp` are renders of these models |
 | Lalezar, Tajawal | Borna Izadpanah; Boutros Fonts | Google Fonts | OFL 1.1 | Interface type |
 
-Palms, huts, the well, dates, grass, water ripples and sounds are generated in code.
+Palms, huts, the well, dates, grass, water ripples and sounds are generated in code, and so are the camels, donkeys,
+hares and fish (`js/animals.js`, shaped primitives with their own walking gaits, no third-party models).
 
 The game logo (`assets/brand/logo.png`, icons derived from it) was supplied by the owner, Al-Bushra Technology.

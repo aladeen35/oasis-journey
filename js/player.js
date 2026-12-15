@@ -1,6 +1,6 @@
 // Input (joystick, keys, drag to look, pinch/wheel to zoom), the walking controller and the follow camera.
 import * as THREE from "three";
-import { height, COLLIDERS, BOUNDS, POND } from "./world.js";
+import { height, groundAt, COLLIDERS, BOUNDS, POND } from "./world.js";
 
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -44,6 +44,8 @@ export class Input {
     let x = this.joyV.x, y = this.joyV.y; const K = this.keys;
     if (K.has("w") || K.has("arrowup")) y = -1; if (K.has("s") || K.has("arrowdown")) y = 1;
     if (K.has("a") || K.has("arrowleft")) x = -1; if (K.has("d") || K.has("arrowright")) x = 1;
+    // keys walk; shift runs (the stick runs when pushed all the way)
+    if (x || y) { const l = Math.hypot(x, y); if (l > 0.95 && this.keys.size && !K.has("shift")) { x *= 0.88 / l; y *= 0.88 / l; } }
     if (!this.enabled) x = y = 0;
     return [x, y, K.has("shift")];
   }
@@ -56,7 +58,7 @@ export function collide(ox, oz, nx, nz, r = 0.32) {
     const dx = nx - c.x, dz = nz - c.z, rr = c.r + r, d2 = dx * dx + dz * dz;
     if (d2 < rr * rr) { const d = Math.sqrt(d2) || 1e-4; nx = c.x + dx / d * rr; nz = c.z + dz / d * rr; }
   }
-  const deep = (x, z) => height(x, z) < POND.y - 0.45;
+  const deep = (x, z) => groundAt(x, z) < POND.y - 0.45;
   if (deep(nx, nz)) { if (!deep(nx, oz)) nz = oz; else if (!deep(ox, nz)) nx = ox; else { nx = ox; nz = oz; } }
   const bx = nx - BOUNDS.x, bz = nz - BOUNDS.z, bd = Math.hypot(bx, bz);
   if (bd > BOUNDS.r) { nx = BOUNDS.x + bx / bd * BOUNDS.r; nz = BOUNDS.z + bz / bd * BOUNDS.r; }
@@ -73,7 +75,8 @@ export class Player {
   }
   place(x, z, yaw = 0) {
     this.x = x; this.z = z; this.yaw = yaw; this.camYaw = this.camYawT = yaw + Math.PI; this.vx = this.vz = 0;
-    this.av.root.position.set(x, height(x, z), z); this.av.root.rotation.y = yaw;
+    this.av.root.position.set(x, groundAt(x, z), z); this.av.root.rotation.y = yaw;
+    if (this.mount) ride(this.av, this.mount, x, groundAt(x, z), z, yaw, 0, 0);
   }
   // a short burst of work animation (dig, pick up, place)
   doWork(sec = 0.6) { this.workT = Math.max(this.workT, sec); }
@@ -89,32 +92,32 @@ export class Player {
     if (this.workT > 0) { this.workT -= dt; mag = 0; }
     const s = Math.sin(this.camYaw), c = Math.cos(this.camYaw); let dx = 0, dz = 0;
     if (mag) { dx = -s * (-jy) + c * jx; dz = -c * (-jy) - s * jx; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; }
-    const kid = this.av.kind === "boy" || this.av.kind === "girl";
-    const top = (kid ? 2.2 : 2.6) * (run || mag > 0.92 ? 1.25 : 1) * (this.carry ? 0.72 : 1);
-    const tv = top * Math.pow(mag, 1.2), k = mag ? 5 : 8, a = 1 - Math.exp(-dt * k);
+    const kid = this.av.kind === "boy" || this.av.kind === "girl", M = this.mount;
+    const top = M ? 2.6 * M.speedK * (run || mag > 0.92 ? 1.25 : 1) : (kid ? 2.2 : 2.6) * (run || mag > 0.92 ? 1.25 : 1) * (this.carry ? 0.72 : 1);
+    const tv = top * Math.pow(mag, 1.2), k = M ? (mag ? 2.2 : 3.5) : mag ? 5 : 8, a = 1 - Math.exp(-dt * k);
     const pvx = this.vx, pvz = this.vz;
     this.vx += (dx * tv - this.vx) * a; this.vz += (dz * tv - this.vz) * a;
     const ox = this.x, oz = this.z;
-    [this.x, this.z] = collide(ox, oz, ox + this.vx * dt, oz + this.vz * dt, kid ? 0.26 : 0.32);
+    [this.x, this.z] = collide(ox, oz, ox + this.vx * dt, oz + this.vz * dt, M ? M.radius : kid ? 0.26 : 0.32);
     if (dt > 0) { this.vx = (this.x - ox) / dt; this.vz = (this.z - oz) / dt; }
     this.sp = Math.hypot(this.vx, this.vz);
     const prevYaw = this.yaw;
     if (this.face && this.workT > 0) { const want = Math.atan2(this.face.x - this.x, this.face.z - this.z); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * (1 - Math.exp(-dt * 10)); }
-    else if (mag || this.sp > 0.15) { const want = mag ? Math.atan2(dx, dz) : Math.atan2(this.vx, this.vz); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * (1 - Math.exp(-dt * (6 + this.sp * 2))); }
+    else if (mag || this.sp > 0.15) { const want = mag ? Math.atan2(dx, dz) : Math.atan2(this.vx, this.vz); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * (1 - Math.exp(-dt * (M ? 2.5 + this.sp * 0.4 : 6 + this.sp * 2))); }
     const turnRate = Math.atan2(Math.sin(this.yaw - prevYaw), Math.cos(this.yaw - prevYaw)) / Math.max(dt, 1e-3);
     const accel = ((this.vx - pvx) * Math.sin(this.yaw) + (this.vz - pvz) * Math.cos(this.yaw)) / Math.max(dt, 1e-3);
-    const y = height(this.x, this.z);
-    this.av.root.position.set(this.x, y, this.z); this.av.root.rotation.y = this.yaw;
-    this.av.update(dt, { speed: this.sp, turnRate, accel, work: this.workT > 0 ? 1 : 0 });
+    const y = groundAt(this.x, this.z);
+    if (M) ride(this.av, M, this.x, y, this.z, this.yaw, this.sp, dt);
+    else { this.av.root.position.set(this.x, y, this.z); this.av.root.rotation.y = this.yaw; this.av.update(dt, { speed: this.sp, turnRate, accel, work: this.workT > 0 ? 1 : 0 }); }
     // camera drifts behind the walker when moving forward
     if (mag && jy < -0.3) { let d = (this.yaw + Math.PI) - this.camYawT; d = Math.atan2(Math.sin(d), Math.cos(d)); this.camYawT += d * (1 - Math.exp(-dt * 1.2 * this.sp / top)); }
     this.updateCamera(dt, y);
     return { moving: this.sp > 0.2 };
   }
   updateCamera(dt, y) {
-    const H = this.av.height, portrait = innerWidth / innerHeight < 0.8;
-    const dist = (portrait ? 5.6 : 5.0) * this.zoom;
-    this.tgt.set(this.x, y + H * 0.85 + 0.25 * this.zoom, this.z);
+    const H = this.av.height, portrait = innerWidth / innerHeight < 0.8, M = this.mount;
+    const dist = (portrait ? 5.6 : 5.0) * this.zoom * (M ? 1.5 : 1);
+    this.tgt.set(this.x, y + (M ? M.seat.y + H * 0.45 : H * 0.85) + 0.25 * this.zoom, this.z);
     const cp = Math.cos(this.pitch), ux = Math.sin(this.camYaw) * cp, uz = Math.cos(this.camYaw) * cp, uy = Math.sin(this.pitch);
     // shorten the boom when it would pass through a hut, a palm trunk or a dune
     let f = 1;
@@ -137,6 +140,18 @@ export class Player {
   }
 }
 
+// a rider sits on the saddle: the animal walks at the controller's speed and the avatar plays its sitting pose
+const SEAT = new THREE.Vector3();
+export function ride(av, M, x, y, z, yaw, sp, dt) {
+  M.root.position.set(x, y, z); M.root.rotation.y = yaw; M.update(dt, sp);
+  M.seatWorld(SEAT); av.root.position.set(SEAT.x, SEAT.y - av.height * RIDE_DROP, SEAT.z); av.root.rotation.y = yaw;
+  av.root.translateZ(RIDE_BACK * av.height);
+  av.update(dt, { sitting: true });
+}
+// hip height and how far the hips sit behind the feet in the sitting pose, as a share of the body height
+export let RIDE_DROP = 0.27, RIDE_BACK = 0.0;
+export function setRide(drop, back) { RIDE_DROP = drop; RIDE_BACK = back; }
+
 // another player: follows the received positions smoothly and animates from its own movement
 export class Remote {
   constructor(avatar) { this.av = avatar; this.x = null; this.z = 0; this.yaw = 0; this.tx = 0; this.tz = 0; this.tyaw = 0; this.sp = 0; this.work = 0; this.seen = performance.now(); }
@@ -148,7 +163,8 @@ export class Remote {
     this.x = far ? this.tx : this.x + (this.tx - this.x) * k; this.z = far ? this.tz : this.z + (this.tz - this.z) * k;
     let d = this.tyaw - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); const py = this.yaw; this.yaw += d * (1 - Math.exp(-dt * 8));
     const sp = Math.hypot(this.x - ox, this.z - oz) / Math.max(dt, 1e-3); this.sp += (sp - this.sp) * (1 - Math.exp(-dt * 6));
-    this.av.root.position.set(this.x, height(this.x, this.z), this.z); this.av.root.rotation.y = this.yaw;
+    if (this.mount) { ride(this.av, this.mount, this.x, groundAt(this.x, this.z), this.z, this.yaw, this.sp < 0.1 ? 0 : this.sp, dt); return; }
+    this.av.root.position.set(this.x, groundAt(this.x, this.z), this.z); this.av.root.rotation.y = this.yaw;
     this.av.update(dt, { speed: this.sp < 0.1 ? 0 : this.sp, turnRate: (this.yaw - py) / Math.max(dt, 1e-3), work: this.work });
   }
 }

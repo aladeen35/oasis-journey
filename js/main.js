@@ -1,10 +1,11 @@
-// «رحلة الواحة» — Oasis Journey, chapters one and two. Boot, world, quests, online play and the frame loop.
+// «رحلة الواحة» — Oasis Journey, chapters one to four. Boot, world, quests, online play and the frame loop.
 import * as THREE from "three";
 import { Water, EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from "three/addons";
 import * as W from "./world.js";
 import { AvatarLib, Avatar } from "./avatars.js";
 import { Gear } from "./gear.js";
-import { Input, Player, Remote } from "./player.js";
+import { Input, Player, Remote, collide } from "./player.js";
+import { Mount, Hare, fish as fishMesh, trough as troughMesh, hutch as hutchMesh, jetty as jettyMesh, packs, thornBush, signalPile, heldHare } from "./animals.js";
 import { connect, newCode, cleanCode, Sender, MAX_PLAYERS } from "./net.js";
 import { emptyWorld, mergeWorld, total, bump, STEPS, STORY, stepIndex, GOALS, CARRY, CHAPTERS, chapterOf } from "./quests.js";
 import { Sfx } from "./sfx.js";
@@ -87,6 +88,8 @@ async function sky() {
 const V = W.SPOTS, hY = (x, z) => W.height(x, z);
 const ticks = [];
 let ground, water, well, sapling, grandma = null, fire, hut, pot, pile, heap;
+let troughW, hutchHares = [], hares = [], animals = [], pileB, beaconFire, smoke, skewers = [], bobber, line, caravan = null;
+const TROUGH = new THREE.Vector3(V.pen.x + 2.6, 0, V.pen.z + 1.2), J = W.JETTY;
 const items = []; // {id, kind: "d" date | "s" stone | "w" firewood, obj, ring, pos}
 const statics = new THREE.Group(); scene.add(statics); // never moves: merged after building
 function put(o, x, z, ry = 0, y = 0, parent = scene) { o.position.set(x, hY(x, z) + y, z); o.rotation.y = ry; parent.add(o); return o; }
@@ -148,6 +151,37 @@ async function buildWorld() {
     if (hY(x, z) < W.POND.y + 0.2 || W.COLLIDERS.some(c => Math.hypot(x - c.x, z - c.z) < c.r + 1) || Math.hypot(x - V.village.x, z - V.village.z) < 13.5 || items.some(it => Math.hypot(it.pos.x - x, it.pos.z - z) < 2.5)) continue;
     const o = put(W.branch(wi), x, z, wr() * 6); addItem("w" + wi, "w", o); wi++;
   }
+  // chapter three: the animal pen with a trough, camels and donkeys; the hare meadow and its hutch; the fishing jetty
+  const gapA = Math.atan2(V.village.z - V.pen.z, V.village.x - V.pen.x);
+  scene.add(W.zariba(V.pen.x, V.pen.z, 6.2, gapA + 0.42, gapA + Math.PI * 2 - 0.42, 21));
+  troughW = troughMesh(); put(troughW.group, TROUGH.x, TROUGH.z, 1.2, -0.02); W.COLLIDERS.push({ x: TROUGH.x, z: TROUGH.z, r: 0.95 });
+  [["camel", -1.8, 2.2, 0.4, 0xb3322a], ["camel", 1.2, -2.6, 2.6, 0x1f6d6a], ["donkey", -2.6, -1.0, -0.8, 0x7a4a9a], ["donkey", 0.2, 0.6, 1.9, 0xc9822a]].forEach(([kind, dx, dz, yaw, col]) => {
+    const m = new Mount(kind, { saddle: col }); const a = { m, kind, x: V.pen.x + dx, z: V.pen.z + dz, yaw, rider: null, col: { x: 0, z: 0, r: m.radius } };
+    W.COLLIDERS.push(a.col); parkAnimal(a); scene.add(m.root); animals.push(a);
+  });
+  put(hutchMesh(), V.hutch.x, V.hutch.z, Math.atan2(V.rabbits.x - V.hutch.x, V.rabbits.z - V.hutch.z)); W.COLLIDERS.push({ x: V.hutch.x, z: V.hutch.z, r: 0.95 });
+  for (let i = 0; i < 3; i++) { const h = heldHare(); h.scale.setScalar(0.85); put(h, V.hutch.x - 0.4 + i * 0.4, V.hutch.z + (i % 2) * 0.2 - 0.1, i * 1.3, 0.38); h.visible = false; hutchHares.push(h); }
+  for (let i = 0; i < 6; i++) { const h = new Hare(V.rabbits, 300 + i); h.id = "r" + i; scene.add(h.root); hares.push(h); }
+  const jt = jettyMesh(J.len); jt.position.set(J.root.x, J.y - 0.03, J.root.z); jt.rotation.y = Math.atan2(J.dir.x, J.dir.z); scene.add(jt);
+  bobber = new THREE.Group(); { const a = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshStandardMaterial({ color: 0xd8342a, roughness: 0.4 })), b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 })); b.position.y = 0.01; bobber.add(a, b); }
+  bobber.visible = false; scene.add(bobber);
+  line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({ color: 0xf0ead8, transparent: true, opacity: 0.8 })); line.frustumCulled = false; line.visible = false; scene.add(line);
+  // fish grilled on sticks around the village fire
+  for (let i = 0; i < 3; i++) {
+    const a = 0.6 + i * 2.1, g = new THREE.Group(); g.add(W.stick(new THREE.Vector3(Math.cos(a) * 1.05, 0, Math.sin(a) * 1.05), new THREE.Vector3(Math.cos(a) * 0.45, 0.85, Math.sin(a) * 0.45), 0.012, W.mats().pole));
+    const f = fishMesh(0x8a5a2a); f.position.set(Math.cos(a) * 0.62, 0.62, Math.sin(a) * 0.62); f.rotation.set(-0.9, -a + Math.PI / 2, 0); f.rotateX(Math.PI / 2); g.add(f);
+    put(g, V.fire.x, V.fire.z); g.visible = false; skewers.push(g);
+  }
+  // chapter four: thorn bushes on the hill, the signal pile at the top, its fire and smoke
+  pileB = signalPile(4); put(pileB.group, V.lookout.x, V.lookout.z, 0, -0.05); W.COLLIDERS.push({ x: V.lookout.x, z: V.lookout.z, r: 1.6 });
+  beaconFire = W.campfire(scene, new THREE.Vector3(V.lookout.x, hY(V.lookout.x, V.lookout.z) + 0.9, V.lookout.z)); beaconFire.scale.setScalar(3.4); beaconFire.userData.level = 0; ticks.push(beaconFire.userData.tick);
+  smoke = makeSmoke(new THREE.Vector3(V.lookout.x, hY(V.lookout.x, V.lookout.z) + 3, V.lookout.z));
+  const hr = W.rng(61); let hi = 0;
+  for (let k = 0; k < 300 && hi < 6; k++) {
+    const a = hr() * 6.28, d = 6 + hr() * 13, x = V.lookout.x + Math.cos(a) * d, z = V.lookout.z + Math.sin(a) * d;
+    if (Math.hypot(x - W.BOUNDS.x, z - W.BOUNDS.z) > W.BOUNDS.r - 2 || items.some(it => Math.hypot(it.pos.x - x, it.pos.z - z) < 3)) continue;
+    addItem("h" + hi, "h", put(thornBush(hi), x, z, hr() * 6)); hi++;
+  }
   // a few props (CC0 models)
   const P = (n, x, z, o) => W.place(scene, n, x, z, { ...o, parent: statics }).catch(e => console.warn(n, e));
   await Promise.all([
@@ -164,9 +198,42 @@ async function buildWorld() {
   const m = mergeStatic(statics); console.info("static meshes", m.before, "->", m.after);
 }
 function addItem(id, kind, obj) {
-  const ring = W.marker(kind === "s" ? 0.6 : kind === "w" ? 0.65 : 0.55, { d: 0xffd27a, s: 0xbfe7ff, w: 0xff9a4a }[kind]); ring.position.copy(obj.position); ring.position.y += 0.03; scene.add(ring);
+  const ring = W.marker(kind === "s" ? 0.6 : kind === "w" || kind === "h" ? 0.65 : 0.55, { d: 0xffd27a, s: 0xbfe7ff, w: 0xff9a4a, h: 0xff9a4a }[kind]); ring.position.copy(obj.position); ring.position.y += 0.03; scene.add(ring);
   items.push({ id, kind, obj, ring, pos: obj.position.clone() });
 }
+
+// a resting animal: placed on the ground with its collider
+function parkAnimal(a) { a.m.root.position.set(a.x, W.groundAt(a.x, a.z), a.z); a.m.root.rotation.y = a.yaw; a.col.x = a.x; a.col.z = a.z; a.m.update(0, 0); }
+// signal smoke: soft grey puffs rising and widening above the hill
+function makeSmoke(at) {
+  const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); const gr = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+  gr.addColorStop(0, "rgba(120,112,104,.9)"); gr.addColorStop(0.5, "rgba(140,132,124,.5)"); gr.addColorStop(1, "rgba(150,142,134,0)"); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true, fog: true });
+  const grp = new THREE.Group(); grp.position.copy(at); grp.visible = false; scene.add(grp); const puffs = [];
+  for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(mat.clone()); grp.add(s); puffs.push({ s, k: i / 14 }); }
+  ticks.push(t => { if (!grp.visible) return; for (const p of puffs) { const k = (p.k + t * 0.045) % 1; p.s.position.set(Math.sin(k * 9 + p.k * 20) * (0.5 + k * 3), k * 26, Math.cos(k * 7) * k * 2); p.s.scale.setScalar(1.5 + k * 9); p.s.material.opacity = Math.sin(Math.PI * Math.min(1, k * 1.4)) * 0.75; } });
+  return grp;
+}
+// the caravan: a merchant leads three loaded camels from the open desert to the village
+const CAR_A = new THREE.Vector3(96, 0, 62), CAR_SPEED = 2.3;
+function startCaravan(arrived) {
+  if (caravan) return;
+  const L = CAR_A.distanceTo(V.caravan); caravan = { d: arrived ? L : 0, L, camels: [], lead: null };
+  for (let i = 0; i < 3; i++) { const m = new Mount("camel", { saddle: [0x1f6d6a, 0xb3322a, 0x7a4a9a][i] }); packs(m); scene.add(m.root); caravan.camels.push(m); }
+  const a = new Avatar(lib, { kind: "man", id: "m-thobe-shemagh", name: "التاجر سالم", color: "#E9A23B" }, { shadows: !!QS.shadows });
+  a.load().then(() => { scene.add(a.root); caravan.lead = a; }).catch(e => console.warn("merchant", e));
+  stepCaravan(0);
+}
+const CP = new THREE.Vector3();
+function stepCaravan(dt) {
+  const c = caravan; if (!c) return;
+  const was = c.d; c.d = Math.min(c.L, c.d + dt * CAR_SPEED); const sp = dt > 0 ? (c.d - was) / dt : 0;
+  const dir = V.caravan.clone().sub(CAR_A).normalize(), yaw = Math.atan2(dir.x, dir.z);
+  const at = d => CP.copy(CAR_A).addScaledVector(dir, Math.max(0, d));
+  if (c.lead) { const p = at(c.d); c.lead.root.position.set(p.x, W.groundAt(p.x, p.z), p.z); c.lead.root.rotation.y = sp > 0.1 ? yaw : Math.atan2(V.grandma.x - p.x, V.grandma.z - p.z); c.lead.update(dt, { speed: sp }); }
+  c.camels.forEach((m, i) => { const p = at(c.d - 2.8 * (i + 1)), off = (i % 2 ? 0.5 : -0.5); m.root.position.set(p.x + dir.z * off, W.groundAt(p.x, p.z), p.z - dir.x * off); m.root.rotation.y = yaw; m.update(dt, sp); });
+}
+const caravanHere = () => caravan && caravan.d >= caravan.L;
 
 // a soft light column over the current goal
 const beacon = (() => {
@@ -207,7 +274,7 @@ async function spawnGrandma() {
 /* ---------- game state ---------- */
 const G = {
   started: false, room: null, transport: null, sender: null, roomKey: "solo",
-  world: emptyWorld(), inv: { dates: 0, stones: 0, water: 0, bricks: 0, straw: 0, wood: 0, bowl: 0 }, step: 0, remotes: new Map(), peers: [], dialog: null, near: null, saveAt: 0, intro: 0,
+  world: emptyWorld(), inv: { dates: 0, stones: 0, water: 0, bricks: 0, straw: 0, wood: 0, bowl: 0, hare: 0, fish: 0, torch: 0 }, fishing: null, riding: null, step: 0, remotes: new Map(), peers: [], dialog: null, near: null, saveAt: 0, intro: 0,
 };
 let input = null, player = null, me = null; const sfx = new Sfx();
 
@@ -222,7 +289,7 @@ function selectProfile(p) {
 function progressText(p) {
   const sv = store.get("save-" + p.id + "-solo"); if (!sv?.w) return "لم يبدأ بعد";
   const w = emptyWorld(); mergeWorld(w, sv.w); const i = stepIndex(w);
-  return i >= STEPS.length ? "أنهى الفصل الثاني" : CHAPTERS[chapterOf(i)].split(" · ")[0] + " · " + toAr(i + 1) + "/" + toAr(STEPS.length);
+  return i >= STEPS.length ? "أنهى الرحلة كلها" : CHAPTERS[chapterOf(i)].split(" · ")[0] + " · " + toAr(i + 1) + "/" + toAr(STEPS.length);
 }
 function renderProfiles() {
   const box = $("#profiles"); box.textContent = "";
@@ -311,29 +378,33 @@ function onPeers(peers) {
     }
     if (Array.isArray(s.p) && s.p.length >= 3 && s.p.every(Number.isFinite)) r.target(s.p[0], s.p[1], s.p[2], s.w ? 1 : 0);
     if (Array.isArray(s.c) && s.c.length >= 4) {
-      const c = s.c.slice(0, 8).map(v => Math.max(0, Math.min(9, v | 0))), prev = r.av.gear.state.bucket;
-      r.av.gear.set({ dates: c[0], stones: Math.min(CARRY.stones, c[1]), bucket: Math.min(2, c[2]), tool: Math.min(2, c[3]), bricks: Math.min(CARRY.bricks, c[4] || 0), straw: Math.min(1, c[5] || 0), wood: Math.min(CARRY.wood, c[6] || 0), bowl: Math.min(1, c[7] || 0) });
+      const c = s.c.slice(0, 10).map(v => Math.max(0, Math.min(9, v | 0))), prev = r.av.gear.state.bucket;
+      r.av.gear.set({ dates: c[0], stones: Math.min(CARRY.stones, c[1]), bucket: Math.min(2, c[2]), tool: Math.min(4, c[3]), bricks: Math.min(CARRY.bricks, c[4] || 0), straw: Math.min(1, c[5] || 0), wood: Math.min(CARRY.wood, c[6] || 0), bowl: Math.min(1, c[7] || 0), hare: Math.min(1, c[8] || 0), fish: Math.min(CARRY.fish, c[9] || 0) });
       if (prev === 1 && c[2] === 2 && r.x !== null && Math.hypot(r.x - V.well.x, r.z - V.well.z) < 4) well.pull(); // they drew water
     }
+    // the animal they ride (1 camel, 2 donkey) is their own copy
+    const mk = Math.max(0, Math.min(2, s.m | 0));
+    if (r.mountKind !== mk) { if (r.mount) { r.mount.root.removeFromParent(); r.mount = null; } r.mountKind = mk; if (mk) { r.mount = new Mount(mk === 1 ? "camel" : "donkey", { saddle: 0x3a6ec9 }); scene.add(r.mount.root); } }
   }
-  for (const [id, r] of G.remotes) if (!seen.has(id)) { r.av.dispose(); G.remotes.delete(id); toast(r.name + " غادر"); }
+  for (const [id, r] of G.remotes) if (!seen.has(id)) { r.mount?.root.removeFromParent(); r.av.dispose(); G.remotes.delete(id); toast(r.name + " غادر"); }
   G.peers = peers;
   if (changed) applyWorld();
   updatePlayers();
 }
 function netState() {
-  return { pid, n: profile.name, a: LOOKS[profile.look]?.id, p: [+player.x.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(2)], w: player.workT > 0 ? 1 : 0, c: gearState(), wd: G.world };
+  return { pid, n: profile.name, a: LOOKS[profile.look]?.id, p: [+player.x.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(2)], w: player.workT > 0 ? 1 : 0, c: gearState(), m: player.mount ? (player.mount.kind === "camel" ? 1 : 2) : 0, wd: G.world };
 }
-// what the player holds: [dates, stones, bucket 0 none/1 empty/2 full, tool 1 hoe/2 stirring stick, bricks, straw, wood, bowl]
+// what the player holds: [dates, stones, bucket 0 none/1 empty/2 full, tool 1 hoe/2 stirring stick/3 rod/4 torch, bricks, straw, wood, bowl, hare, fish]
+const BUCKET_STEPS = new Set(["water", "pour", "trough"]);
 function gearState() {
-  const S = STEPS[G.step]?.id, I = G.inv, tool = player.workT > 0 ? { hoe: 1, stir: 2 }[player.tool] || 0 : 0;
-  return [Math.min(9, I.dates), I.stones, S === "water" || S === "pour" ? (I.water ? 2 : 1) : 0, tool, I.bricks, I.straw, I.wood, I.bowl];
+  const S = STEPS[G.step]?.id, I = G.inv, tool = player.workT > 0 && player.tool ? { hoe: 1, stir: 2 }[player.tool] || 0 : G.fishing ? 3 : I.torch ? 4 : 0;
+  return [Math.min(9, I.dates), I.stones, BUCKET_STEPS.has(S) && !player.mount ? (I.water ? 2 : 1) : 0, tool, I.bricks, I.straw, I.wood, I.bowl, I.hare, I.fish];
 }
 
 /* ---------- world progress → visuals ---------- */
 function applyWorld(first = false) {
   const want = STEPS[stepIndex(G.world)]?.target;
-  const ringFor = { d: "dates", s: "stones", w: "wood" };
+  const ringFor = { d: "dates", s: "stones", w: "wood", h: "beacon" };
   for (const it of items) { const got = !!G.world.got[it.id]; it.obj.visible = !got; it.ring.visible = !got && ringFor[it.kind] === want; }
   const dug = total(G.world, "dig"), stones = total(G.world, "stone"), water2 = total(G.world, "water");
   const step = stepIndex(G.world);
@@ -348,12 +419,21 @@ function applyWorld(first = false) {
   // the fire burns in chapter one, goes out overnight, and is lit again with the firewood
   fire.userData.level = step < meet2 ? 1 : step <= woodI ? 0.05 + 0.95 * Math.min(1, wood / GOALS.wood) : 1;
   pot.set({ water: W2("pour") > 0, cooked: Math.min(1, stir / GOALS.stir) });
+  // chapters three and four
+  troughW.set(Math.min(1, W2("trough") / GOALS.trough));
+  hutchHares.forEach((h, i) => { h.visible = i < W2("hutch"); });
+  for (const h of hares) { const got = !!G.world.got[h.id]; if (got && !h.caught) { h.caught = true; h.root.visible = false; } }
+  skewers.forEach((s, i) => { s.visible = i < Math.min(GOALS.fish, W2("grill")) && step <= STEPS.findIndex(x => x.id === "dinner"); });
+  pileB.set(Math.min(4, W2("beacon")));
+  const lit = W2("light") > 0; beaconFire.userData.level = lit ? 1 : 0; smoke.visible = lit;
+  if (lit) startCaravan(first);
   if (step !== G.step) {
     const prev = G.step; G.step = step;
     if (!first && step > prev) {
       const done = STEPS[prev]; sfx.done();
-      if (step >= STEPS.length) win("انتهى الفصل الثاني!", "بيتٌ جديد ونارٌ وعصيدة. بارك الله فيكم.");
-      else if (chapterOf(step) > chapterOf(prev)) win("انتهى الفصل الأول!", "بدأ الفصل الثاني: البيت والنار. كلّم الجدّة حليمة.");
+      const ENDS = { 1: ["انتهى الفصل الأول!", "بدأ الفصل الثاني: البيت والنار. كلّم الجدّة حليمة."], 2: ["انتهى الفصل الثاني!", "بدأ الفصل الثالث: الحيوانات والصيد. كلّم الجدّة حليمة."], 3: ["انتهى الفصل الثالث!", "بدأ الفصل الرابع: التلّ والقافلة. كلّم الجدّة حليمة."] };
+      if (step >= STEPS.length) win("انتهت رحلة الواحة!", "ماءٌ وبيت ونار، وحيوانات وصيد، وقافلة عادت بسلام.");
+      else if (chapterOf(step) > chapterOf(prev)) win(...ENDS[chapterOf(prev)]);
       else win("أحسنت!", done.title + " ✓");
     }
     updateQuest(true);
@@ -369,26 +449,38 @@ addEventListener("pagehide", () => save(true));
 document.addEventListener("visibilitychange", () => { if (document.hidden) save(true); });
 
 /* ---------- interactions ---------- */
-const IC = { talk: "#i-talk", dig: "#i-dig", stone: "#i-stone", drop: "#i-drop", hand: "#i-hand", date: "#i-date", brick: "#i-brick", straw: "#i-straw", wood: "#i-wood", stir: "#i-stir", bowl: "#i-bowl" };
+const IC = { talk: "#i-talk", dig: "#i-dig", stone: "#i-stone", drop: "#i-drop", hand: "#i-hand", date: "#i-date", brick: "#i-brick", straw: "#i-straw", wood: "#i-wood", stir: "#i-stir", bowl: "#i-bowl", ride: "#i-ride", down: "#i-down", fish: "#i-fish", hare: "#i-hare", torch: "#i-torch" };
 const V3 = p => new THREE.Vector3(p.x, 0, p.z);
 function interactables() {
-  const out = [], st = G.step, S = STEPS[st]?.id;
+  const out = [], st = G.step, S = STEPS[st]?.id, I = G.inv;
+  // on an animal: only the things that can be done from the saddle, otherwise «get down»
+  if (player.mount) {
+    if (S === "light" && !I.torch) out.push({ pos: V3(V.fire), r: 3.2, label: "خذ شعلة من النار", icon: "torch", act: takeTorch });
+    if (S === "light" && I.torch) out.push({ pos: V3(V.lookout), r: 3.4, label: "أشعل نار الإشارة", icon: "torch", act: lightBeacon });
+    if (S === "beacon" && I.wood) out.push({ pos: V3(V.lookout), r: 3.4, label: "ضع الشوك في الكومة", icon: "wood", act: placeThorns });
+    const best = out.find(o => Math.hypot(o.pos.x - player.x, o.pos.z - player.z) < o.r);
+    return best ? [best] : [{ pos: V3(player), r: 9, label: "انزل", icon: "down", act: dismount }];
+  }
+  for (const a of animals) if (!a.rider) out.push({ pos: new THREE.Vector3(a.x, 0, a.z), r: a.kind === "camel" ? 2.4 : 2.0, label: a.kind === "camel" ? "اركب الجمل" : "اركب الحمار", icon: "ride", act: () => mountUp(a) });
   const gp = new THREE.Vector3(V.grandma.x, 0, V.grandma.z);
   if (grandma) {
     if (S === "back" && G.inv.dates > 0) out.push({ pos: gp, r: 2.6, label: "أعطِ التمر", icon: "date", act: () => talk("back") });
     else if (S === "serve" && G.inv.bowl) out.push({ pos: gp, r: 2.6, label: "قدّم العصيدة", icon: "bowl", act: () => talk("serve") });
-    else out.push({ pos: gp, r: 2.6, label: "تحدّث", icon: "talk", act: () => talk({ meet: "meet", meet2: "meet2", back: "needDates" }[S] || (st >= STEPS.length ? "done2" : "idle")) });
+    else if (S === "dinner") out.push({ pos: gp, r: 2.6, label: "تعشَّ مع الجدّة", icon: "fish", act: () => talk("dinner") });
+    else if (S === "welcome") out.push({ pos: gp, r: 2.6, label: caravanHere() ? "رحّب بالقافلة" : "تحدّث", icon: "talk", act: () => talk(caravanHere() ? "welcome" : "waitCaravan") });
+    else out.push({ pos: gp, r: 2.6, label: "تحدّث", icon: "talk", act: () => talk({ meet: "meet", meet2: "meet2", meet3: "meet3", meet4: "meet4", back: "needDates" }[S] || (st >= STEPS.length ? "done4" : "idle")) });
   }
   for (const it of items) {
     if (G.world.got[it.id]) continue;
     if (it.kind === "d") out.push({ pos: it.pos, r: 1.5, label: "التقط التمر", icon: "date", act: () => pick(it) });
+    else if (it.kind === "h") { if (S === "beacon") out.push({ pos: it.pos, r: 1.6, label: G.inv.wood >= CARRY.wood ? "يداك ممتلئتان" : "اقطع الشوك اليابس", icon: "wood", act: () => pick(it), off: G.inv.wood >= CARRY.wood }); }
     else if (it.kind === "w") { if (S === "wood") out.push({ pos: it.pos, r: 1.5, label: G.inv.wood >= CARRY.wood ? "يداك ممتلئتان" : "التقط الحطب", icon: "wood", act: () => pick(it), off: G.inv.wood >= CARRY.wood }); }
     else if (S === "stones" && total(G.world, "stone") + G.inv.stones < GOALS.stones + 4) out.push({ pos: it.pos, r: 1.5, label: G.inv.stones >= 3 ? "يداك ممتلئتان" : "احمل الحجر", icon: "stone", act: () => pick(it), off: G.inv.stones >= 3 });
   }
   const wp = new THREE.Vector3(V.well.x, 0, V.well.z);
   if (S === "dig") out.push({ pos: wp, r: 2.5, label: "احفر", icon: "dig", hold: true, act: dig });
   else if (S === "stones" && G.inv.stones > 0) out.push({ pos: wp, r: 2.6, label: "ضع الحجارة", icon: "stone", act: placeStones });
-  else if ((S === "water" || S === "pour") && !G.inv.water && !G.filling) out.push({ pos: wp, r: 2.6, label: "املأ الدلو", icon: "drop", act: fill });
+  else if (BUCKET_STEPS.has(S) && !G.inv.water && !G.filling) out.push({ pos: wp, r: 2.6, label: "املأ الدلو", icon: "drop", act: fill });
   if (S === "water" && G.inv.water) out.push({ pos: V3(V.seedling), r: 2.2, label: "اسقِ النخلة", icon: "drop", act: waterPalm });
   // chapter two
   const pileP = new THREE.Vector3(V.build.x + 3.6, 0, V.build.z + 1.6), hutP = V3(V.build), fireP = V3(V.fire);
@@ -405,6 +497,21 @@ function interactables() {
   if (S === "pour" && G.inv.water) out.push({ pos: fireP, r: 2.4, label: "اسكب الماء في القدر", icon: "drop", act: pour });
   if (S === "stir") out.push({ pos: fireP, r: 2.4, label: "حرّك", icon: "stir", hold: true, act: stirPot });
   if (S === "serve" && !G.inv.bowl) out.push({ pos: fireP, r: 2.4, label: "اغرف العصيدة", icon: "bowl", act: ladle });
+  // chapter three
+  if (S === "trough" && I.water) out.push({ pos: TROUGH, r: 2.3, label: "اسكب في حوض الحيوانات", icon: "drop", act: fillTrough });
+  if (S === "hares" && !I.hare) for (const h of hares) if (!h.caught) out.push({ pos: new THREE.Vector3(h.x, 0, h.z), r: 1.45, label: "امسك الأرنب", icon: "hare", act: () => catchHare(h) });
+  if (I.hare) out.push({ pos: V3(V.hutch), r: 2.2, label: "ضع الأرنب في القفص", icon: "hare", act: putHare });
+  if (S === "fish" || S === "grill") {
+    const f = G.fishing;
+    if (!f) out.push({ pos: J.end, r: 1.7, label: I.fish >= CARRY.fish ? "يداك ممتلئتان" : "ارمِ الصنارة", icon: "fish", act: cast, off: I.fish >= CARRY.fish });
+    else if (f.phase === "bite") out.push({ pos: J.end, r: 2.2, label: "اسحب!", icon: "fish", act: reel });
+    else out.push({ pos: J.end, r: 2.2, label: "انتظر حتى يغطس العوّام…", icon: "fish", act: () => {}, off: true });
+  }
+  if (S === "grill" && I.fish) out.push({ pos: fireP, r: 2.4, label: "اشوِ السمك", icon: "fish", act: grill });
+  // chapter four
+  if (S === "beacon" && I.wood) out.push({ pos: V3(V.lookout), r: 3.2, label: "ضع الشوك في الكومة", icon: "wood", act: placeThorns });
+  if (S === "light" && !I.torch) out.push({ pos: fireP, r: 2.6, label: "خذ شعلة من النار", icon: "torch", act: takeTorch });
+  if (S === "light" && I.torch) out.push({ pos: V3(V.lookout), r: 3.2, label: "أشعل نار الإشارة", icon: "torch", act: lightBeacon });
   return out;
 }
 function nearest() {
@@ -414,10 +521,10 @@ function nearest() {
 }
 function pick(it) {
   if (it.kind === "s" && G.inv.stones >= CARRY.stones) { toast("تستطيع حمل ثلاثة حجارة فقط"); return; }
-  if (it.kind === "w" && G.inv.wood >= CARRY.wood) { toast("تستطيع حمل ثلاثة أعواد فقط"); return; }
+  if ((it.kind === "w" || it.kind === "h") && G.inv.wood >= CARRY.wood) { toast("تستطيع حمل ثلاث حزم فقط"); return; }
   player.face = it.pos; player.doWork(0.45);
   G.world.got[it.id] = 1;
-  if (it.kind === "d") { G.inv.dates++; floatText("+١ تمر"); sfx.pick(); } else if (it.kind === "w") { G.inv.wood++; floatText("+١ حطب"); sfx.pick(); } else { G.inv.stones++; floatText("+١ حجر"); sfx.stone(); }
+  if (it.kind === "d") { G.inv.dates++; floatText("+١ تمر"); sfx.pick(); } else if (it.kind === "w") { G.inv.wood++; floatText("+١ حطب"); sfx.pick(); } else if (it.kind === "h") { G.inv.wood++; floatText("+١ حزمة شوك"); sfx.pick(); } else { G.inv.stones++; floatText("+١ حجر"); sfx.stone(); }
   carried(); updateInv(); applyWorld(); pushNet(true);
 }
 function dig() {
@@ -442,7 +549,7 @@ function waterPalm() {
   const n = total(G.world, "water"); floatText(n >= GOALS.water ? "النخلة ارتوت!" : "سقيتها " + toAr(n) + " / " + toAr(GOALS.water)); updateInv(); applyWorld(); pushNet(true);
 }
 // a loaded player walks a little slower
-function carried() { const I = G.inv; player.carry = I.stones + I.bricks + I.wood + I.straw + I.bowl; }
+function carried() { const I = G.inv; player.carry = I.stones + I.bricks + I.wood + I.straw + I.bowl + I.hare; }
 function workAt(p, sec, tool = null) { player.face = V3(p); player.doWork(sec); player.tool = tool; }
 function takeBrick() {
   if (G.inv.bricks >= CARRY.bricks) return;
@@ -471,6 +578,67 @@ function stirPot() {
   setTimeout(() => { bump(G.world, "stir", pid); sfx.dig(); const n = total(G.world, "stir"); floatText(n >= GOALS.stir ? "نضجت العصيدة!" : toAr(Math.min(n, GOALS.stir)) + " / " + toAr(GOALS.stir)); applyWorld(); pushNet(true); }, 420);
 }
 function ladle() { workAt(V.fire, 0.7); G.inv.bowl = 1; sfx.pick(); floatText("امتلأ الصحن"); carried(); updateInv(); pushNet(true); save(true); }
+/* riding */
+function mountUp(a) {
+  cancelFishing(); a.rider = "me"; a.col.x = 1e6; player.mount = a.m; G.riding = a;
+  player.place(a.x, a.z, a.yaw); sfx.pick(); floatText(a.kind === "camel" ? "ركبت الجمل" : "ركبت الحمار");
+  if (!store.get("rodeOnce")) { store.set("rodeOnce", 1); setTimeout(() => toast("حرّك العصا للسير، واضغط «انزل» للنزول"), 900); }
+  pushNet(true);
+}
+function dismount() {
+  const a = G.riding; if (!a) return;
+  a.x = player.x; a.z = player.z; a.yaw = player.yaw; a.rider = null; player.mount = null; G.riding = null; parkAnimal(a);
+  // step down on the left side, clear of the animal
+  const sx = player.x + Math.cos(player.yaw) * (a.m.radius + 0.6), sz = player.z - Math.sin(player.yaw) * (a.m.radius + 0.6);
+  const [x, z] = collide(player.x, player.z, sx, sz, 0.32); player.place(x, z, player.yaw); sfx.pick(); pushNet(true);
+}
+/* chapter three */
+function fillTrough() { workAt(TROUGH, 1.0); G.inv.water = 0; bump(G.world, "trough", pid); sfx.water(); const n = total(G.world, "trough"); floatText(n >= GOALS.trough ? "ارتوت الحيوانات!" : "الحوض: " + toAr(n) + " / " + toAr(GOALS.trough)); updateInv(); applyWorld(); pushNet(true); }
+function catchHare(h) {
+  if (h.caught || G.inv.hare) return;
+  workAt(h, 0.5); h.caught = true; h.root.visible = false; G.world.got[h.id] = 1; G.inv.hare = 1; sfx.pick(); floatText("أمسكت أرنبًا! خذه إلى القفص");
+  carried(); updateInv(); applyWorld(); pushNet(true); save(true);
+}
+function putHare() { workAt(V.hutch, 0.7); G.inv.hare = 0; bump(G.world, "hutch", pid); sfx.pick(); floatText("في القفص: " + toAr(Math.min(GOALS.hares, total(G.world, "hutch"))) + " / " + toAr(GOALS.hares)); carried(); updateInv(); applyWorld(); pushNet(true); }
+// fishing: cast, wait for the float to dip, pull within about a second
+function cast() {
+  if (G.fishing || G.inv.fish >= CARRY.fish) return;
+  player.face = J.end.clone().addScaledVector(J.dir, 3); player.doWork(0.6); player.tool = null;
+  G.fishing = { phase: "cast", t: 0, bite: 1.6 + Math.random() * 2.6, at: J.end.clone().addScaledVector(J.dir, 3.6 + Math.random()) };
+  G.fishing.at.y = W.POND.y + 0.02; sfx.pick(); pushNet(true);
+}
+function reel() {
+  const f = G.fishing; if (!f || f.phase !== "bite") return;
+  G.fishing = null; player.doWork(0.5); G.inv.fish++; bump(G.world, "fish", pid); sfx.water();
+  floatText("اصطدت سمكة! (" + toAr(G.inv.fish) + ")"); updateInv(); applyWorld(); pushNet(true); save(true);
+}
+function cancelFishing(msg) { if (!G.fishing) return; G.fishing = null; if (msg) toast(msg); pushNet(true); }
+function stepFishing(dt) {
+  const f = G.fishing; bobber.visible = line.visible = !!f;
+  if (!f) return;
+  f.t += dt;
+  if (player.sp > 0.6 || Math.hypot(player.x - J.end.x, player.z - J.end.z) > 2.4) { cancelFishing("سحبت الصنارة"); return; }
+  if (f.phase === "cast" && f.t > 0.5) { f.phase = "wait"; f.t = 0; }
+  if (f.phase === "wait" && f.t > f.bite) { f.phase = "bite"; f.t = 0; sfx.join(); }
+  if (f.phase === "bite" && f.t > 1.3) { G.fishing = null; toast("هربت السمكة! حاول مرة أخرى"); pushNet(true); return; }
+  const k = f.phase === "cast" ? Math.min(1, f.t / 0.5) : 1, tip = me.gear.rod.userData.tip.getWorldPosition(new THREE.Vector3());
+  const dip = f.phase === "bite" ? -0.06 - 0.05 * Math.abs(Math.sin(f.t * 22)) : 0.012 * Math.sin(t * 3);
+  bobber.position.lerpVectors(tip, f.at, k); bobber.position.y = f.phase === "cast" ? tip.y + (f.at.y - tip.y) * k + Math.sin(k * Math.PI) * 1.2 : f.at.y + dip;
+  const pos = line.geometry.attributes.position; pos.setXYZ(0, tip.x, tip.y, tip.z); pos.setXYZ(1, bobber.position.x, bobber.position.y + 0.04, bobber.position.z); pos.needsUpdate = true;
+}
+function grill() {
+  const n = Math.min(G.inv.fish, GOALS.fish - total(G.world, "grill")); if (n <= 0) { G.inv.fish = 0; updateInv(); return; }
+  workAt(V.fire, 1.4); bump(G.world, "grill", pid, n); G.inv.fish -= n; sfx.done(); floatText("السمك على النار: " + toAr(Math.min(GOALS.fish, total(G.world, "grill"))) + " / " + toAr(GOALS.fish));
+  updateInv(); applyWorld(); pushNet(true);
+}
+/* chapter four */
+function placeThorns() {
+  workAt(V.lookout, 0.8); const n = Math.min(G.inv.wood, GOALS.beacon - total(G.world, "beacon"));
+  bump(G.world, "beacon", pid, Math.max(0, n)); G.inv.wood = 0; carried(); sfx.pick();
+  floatText("كومة الإشارة: " + toAr(Math.min(GOALS.beacon, total(G.world, "beacon"))) + " / " + toAr(GOALS.beacon)); updateInv(); applyWorld(); pushNet(true);
+}
+function takeTorch() { if (!player.mount) workAt(V.fire, 0.6); G.inv.torch = 1; sfx.pick(); floatText("حملت شعلة، أسرع إلى التلّ!"); updateInv(); pushNet(true); save(true); }
+function lightBeacon() { if (!player.mount) workAt(V.lookout, 0.8); G.inv.torch = 0; bump(G.world, "light", pid); sfx.done(); floatText("اشتعلت نار الإشارة!"); updateInv(); applyWorld(); pushNet(true); setTimeout(() => toast("انظر إلى الشرق… القافلة رأت الدخان!"), 2500); }
 function talk(kind) {
   if (kind === "needDates") { openDialog(["أين التمر يا صغيري؟ العذوق تحت النخيل، تلمع بحلقة ذهبية."], null); return; }
   const lines = STORY[kind] || STORY.idle;
@@ -479,6 +647,10 @@ function talk(kind) {
     if (kind === "back") { bump(G.world, "gave", pid); G.inv.dates = 0; updateInv(); }
     if (kind === "meet2") bump(G.world, "talkb", pid);
     if (kind === "serve") { bump(G.world, "serve", pid); G.inv.bowl = 0; carried(); updateInv(); }
+    if (kind === "meet3") bump(G.world, "talkc", pid);
+    if (kind === "dinner") bump(G.world, "dinner", pid);
+    if (kind === "meet4") bump(G.world, "talkd", pid);
+    if (kind === "welcome") bump(G.world, "welcome", pid);
     applyWorld(); pushNet(true);
   });
   if (grandma?.real) grandma.emote("wave");
@@ -518,7 +690,7 @@ function win(t, s) { $("#winT").textContent = t; $("#winS").textContent = s; $("
 function updateQuest(changed = false) {
   const st = G.step, S = STEPS[st];
   $("#qChap").textContent = CHAPTERS[chapterOf(st)];
-  if (!S) { $("#qTitle").textContent = "انتهى الفصل الثاني"; $("#qHint").textContent = "تجوّل في الواحة مع عائلتك، والفصول القادمة في الطريق."; $("#qProg").classList.add("hidden"); return; }
+  if (!S) { $("#qTitle").textContent = "انتهت رحلة الواحة"; $("#qHint").textContent = "تجوّل واركب واصطد مع عائلتك كما تحب."; $("#qProg").classList.add("hidden"); return; }
   if (changed) { $("#qTitle").textContent = S.title; $("#qHint").textContent = S.hint; }
   if (S.goal) { const h = Math.min(S.goal, S.have(G.world)); $("#qProg").classList.remove("hidden"); $("#qBar").style.width = (h / S.goal * 100) + "%"; $("#qNum").textContent = toAr(h) + " / " + toAr(S.goal); }
   else $("#qProg").classList.add("hidden");
@@ -532,6 +704,9 @@ function updateInv() {
   if (G.inv.straw) ch.push(`<span><svg><use href="#i-straw"/></svg>حزمة قش</span>`);
   if (G.inv.wood) ch.push(`<span><svg><use href="#i-wood"/></svg>${toAr(G.inv.wood)} حطب</span>`);
   if (G.inv.bowl) ch.push(`<span><svg><use href="#i-bowl"/></svg>صحن عصيدة</span>`);
+  if (G.inv.hare) ch.push(`<span><svg><use href="#i-hare"/></svg>أرنب</span>`);
+  if (G.inv.fish) ch.push(`<span><svg><use href="#i-fish"/></svg>${toAr(G.inv.fish)} سمك</span>`);
+  if (G.inv.torch) ch.push(`<span><svg><use href="#i-torch"/></svg>شعلة</span>`);
   $("#inv").innerHTML = ch.join("");
 }
 function updatePlayers() {
@@ -541,7 +716,10 @@ function updatePlayers() {
   for (const [n, c] of rows) { const li = document.createElement("li"); const i = document.createElement("i"); i.style.background = c; li.append(i, document.createTextNode(n)); ul.append(li); }
 }
 $("#copyCode").onclick = async () => { try { await navigator.clipboard.writeText(G.room); toast("نُسخ الرمز"); } catch { toast("الرمز: " + G.room); } };
-$("#menuBtn").onclick = () => { $("#menu").classList.remove("hidden"); if (input) input.enabled = false; $("#qual").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.q === QT)); };
+// skills the family has learned so far
+const SKILLS = [["dig", "الحفر"], ["brick", "البناء"], ["stir", "الطبخ"], ["ride", "الركوب"], ["hutch", "التسلّل والإمساك"], ["fish", "صيد السمك"], ["grill", "الشواء"], ["light", "إشعال الإشارة"]];
+function renderSkills() { $("#skills").innerHTML = SKILLS.map(([k, t]) => `<span class="${total(G.world, k) > 0 || (k === "ride" && store.get("rodeOnce")) ? "on" : ""}">${t}</span>`).join(""); }
+$("#menuBtn").onclick = () => { renderSkills(); $("#menu").classList.remove("hidden"); if (input) input.enabled = false; $("#qual").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.q === QT)); };
 $("#menuClose").onclick = () => { $("#menu").classList.add("hidden"); if (input && !G.dialog) input.enabled = true; };
 $("#qual").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.q === QT) return; store.set("quality", b.dataset.q); save(true); location.reload(); };
 $("#leave").onclick = () => { save(true); G.transport?.leave(); location.reload(); };
@@ -581,11 +759,21 @@ function goalPos() {
   if (S.target === "straw") return I.straw ? V.build : V.straw;
   if (S.target === "pot") return S.id === "pour" && !I.water ? V.well : V.fire;
   if (S.target === "serve") return I.bowl ? V.grandma : V.fire;
+  const freeAnimal = () => { let b = null, bd = 1e9; for (const a of animals) if (!a.rider) { const d = Math.hypot(a.x - player.x, a.z - player.z); if (d < bd) { bd = d; b = a; } } return b; };
+  if (S.target === "trough") return I.water ? TROUGH : V.well;
+  if (S.target === "meadow") return player.mount ? V.rabbits : freeAnimal() || V.pen;
+  if (S.target === "hill") return player.mount ? V.lookout : freeAnimal() || V.pen;
+  if (S.target === "hares") { if (I.hare) return V.hutch; let b = null, bd = 1e9; for (const h of hares) if (!h.caught) { const d = Math.hypot(h.x - player.x, h.z - player.z); if (d < bd) { bd = d; b = h; } } return b ? { x: b.x, z: b.z } : V.rabbits; }
+  if (S.target === "jetty") return J.end;
+  if (S.target === "grill") return I.fish ? V.fire : J.end;
+  if (S.target === "light") return I.torch ? V.lookout : V.fire;
+  if (S.target === "beacon" && (I.wood >= CARRY.wood || (I.wood && total(G.world, "beacon") + I.wood >= GOALS.beacon))) return V.lookout;
   if (S.target === "wood" && (I.wood >= CARRY.wood || (I.wood && total(G.world, "wood") + I.wood >= GOALS.wood))) return V.fire;
-  const kind = { dates: "d", stones: "s", wood: "w" }[S.target]; if (!kind) return null;
+  const kind = { dates: "d", stones: "s", wood: "w", beacon: "h" }[S.target]; if (!kind) return null;
   let best = null, bd = 1e9; for (const it of items) if (it.kind === kind && !G.world.got[it.id]) { const d = Math.hypot(it.pos.x - player.x, it.pos.z - player.z); if (d < bd) { bd = d; best = it.pos; } }
   if (S.target === "stones" && !best && G.inv.stones) return V.well;
   if (S.target === "wood" && !best && G.inv.wood) return V.fire;
+  if (S.target === "beacon" && !best) return V.lookout;
   return best;
 }
 
@@ -595,12 +783,24 @@ function frame() {
   clock.update(); const dt = Math.min(0.05, clock.getDelta()); t += dt;
   for (const f of ticks) f(t);
   for (const it of items) if (it.ring.visible) { it.obj.rotation.y += dt * 0.6; it.ring.material.opacity = 0.55 + 0.3 * Math.sin(t * 3); }
-  stepDust(dt); well?.tick(dt);
+  stepDust(dt); well?.tick(dt); stepCaravan(dt);
+  for (const a of animals) if (!a.rider) a.m.update(dt, 0);
   if (player) {
     if (player.workT <= 0) player.tool = null;
-    const gs = gearState(); me.gear.set({ dates: gs[0], stones: gs[1], bucket: gs[2], tool: gs[3], bricks: gs[4], straw: gs[5], wood: gs[6], bowl: gs[7] });
+    const gs = gearState(); me.gear.set({ dates: gs[0], stones: gs[1], bucket: gs[2], tool: gs[3], bricks: gs[4], straw: gs[5], wood: gs[6], bowl: gs[7], hare: gs[8], fish: gs[9] });
     player.step(dt, input);
     for (const r of G.remotes.values()) r.step(dt);
+    stepFishing(dt);
+    // hares watch everyone nearby: a walker who creeps slowly gets close, a runner or a rider scares them off
+    if (Math.hypot(player.x - V.rabbits.x, player.z - V.rabbits.z) < 70) {
+      const th = [{ x: player.x, z: player.z, slow: player.sp < 1.5, mounted: !!player.mount }];
+      for (const r of G.remotes.values()) if (r.x !== null) th.push({ x: r.x, z: r.z, slow: r.sp < 1.5, mounted: !!r.mount });
+      for (const h of hares) h.update(dt, th);
+    }
+    // arriving on an animal
+    const S = STEPS[G.step]?.id;
+    if (player.mount && S === "ride" && Math.hypot(player.x - V.rabbits.x, player.z - V.rabbits.z) < 15) { bump(G.world, "ride", pid); floatText("وصلت إلى المرعى!"); applyWorld(); pushNet(true); }
+    if (player.mount && S === "hill" && Math.hypot(player.x - V.lookout.x, player.z - V.lookout.z) < 9) { bump(G.world, "hill", pid); floatText("وصلت إلى القمّة! ما أوسع الصحراء"); applyWorld(); pushNet(true); }
     if (grandma) { const d = Math.hypot(player.x - V.grandma.x, player.z - V.grandma.z); grandma.update(dt, { lookAt: d < 7 ? new THREE.Vector3(player.x, hY(player.x, player.z) + me.height * 0.9, player.z) : null }); }
     // interaction button
     const near = G.dialog ? null : nearest();
@@ -648,6 +848,7 @@ function frame() {
 window.__game = {
   G, W, items, R, cam, get player() { return player; }, get me() { return me; }, get well() { return well; },
   near: () => nearest()?.label || null, act: () => { const n = nearest(); if (n && !n.off) n.act(); return n?.label || null; },
+  hares, animals, J, TROUGH, get fishing() { return G.fishing; }, get caravan() { return caravan; },
   tp: (x, z) => { player.place(x, z, player.yaw); player.camPos.set(x + 3, W.height(x, z) + 3, z + 3); player.intro = 0; },
   dlg: () => { while (G.dialog) $("#dlgNext").click(); }, sendNow: () => pushNet(true), apply: () => applyWorld(), V,
 };
