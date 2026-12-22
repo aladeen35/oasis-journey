@@ -1,0 +1,43 @@
+// «لعبة الرحلة» for Android: a Trusted Web Activity that opens https://journey.albushra.app full screen.
+// The game itself lives on the website, so every push to the site reaches the app at once; this shell only
+// changes when its name, icon, colours or Android version change (then raise versionCode).
+plugins { id "com.android.application" }
+
+def twa = [
+  host: "journey.albushra.app", launchUrl: "/?src=twa",
+  name: "لعبة الرحلة", themeColor: "#0D4B4A", navColor: "#0D4B4A", backgroundColor: "#0D4B4A",
+]
+
+android {
+  namespace "app.albushra.rihla"
+  compileSdk 36
+  defaultConfig {
+    applicationId "app.albushra.rihla"
+    minSdk 24
+    targetSdk 36
+    versionCode 1
+    versionName "1.0.0"
+    resValue "string", "appName", twa.name
+    resValue "string", "launcherName", twa.name
+    resValue "string", "hostName", twa.host
+    resValue "string", "launchUrl", "https://" + twa.host + twa.launchUrl
+    resValue "string", "assetStatements", '[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://' + twa.host + '"}}]'
+    resValue "color", "colorPrimary", twa.themeColor
+    resValue "color", "navigationColor", twa.navColor
+    resValue "color", "backgroundColor", twa.backgroundColor
+    resValue "string", "providerAuthority", "app.albushra.rihla.fileprovider"
+  }
+  // the upload key: from environment variables in GitHub Actions, or from keystore.properties on a computer
+  def props = new Properties(); def pf = rootProject.file("keystore.properties"); if (pf.exists()) pf.withInputStream { props.load(it) }
+  def ks = System.getenv("RIHLA_KEYSTORE") ?: props["storeFile"]
+  signingConfigs {
+    release {
+      if (ks) { storeFile file(ks); storePassword System.getenv("RIHLA_KEYSTORE_PASSWORD") ?: props["storePassword"]; keyAlias System.getenv("RIHLA_KEY_ALIAS") ?: props["keyAlias"] ?: "rihla"; keyPassword System.getenv("RIHLA_KEY_PASSWORD") ?: props["keyPassword"] ?: System.getenv("RIHLA_KEYSTORE_PASSWORD") }
+    }
+  }
+  buildTypes {
+    release { minifyEnabled false; if (ks) signingConfig signingConfigs.release }
+  }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0" }

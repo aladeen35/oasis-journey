@@ -55,6 +55,9 @@ export const AVATARS = [
   { id: "g-friend1", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.55, toub: ["#D9772B", "#F2C14E"], hue: [70, 175] } },
   { id: "g-friend2", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.5, toub: ["#6B4FA0", "#E9C46A"], hue: [70, 175] } },
   { id: "m-nimair", src: "Adults/Male_Adult_15", g: "m", kind: "man", recolor: { skin: 0.54, jalabiya: "#FFFFFF", capWhite: true } },
+  // the tale of «يا حمام يا دمام»: Maryam the Fair in a dove-white toub with blue threads, the envious witch in dusk purple
+  { id: "f-maryam", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.58, toub: ["#EEF3F8", "#5B8FB9"] } },
+  { id: "f-witch", src: "Adults/Female_Adult_10", g: "f", kind: "woman", recolor: { skin: 0.46, toubDark: ["#3E2A48", "#9A7AB0"] } },
 ];
 const CLIPS = {
   idle: "all_animations_max_motextr_static/{g}_idle_neutral_01.max.fbx",

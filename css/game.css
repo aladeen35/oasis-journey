@@ -118,3 +118,14 @@ body.talking #quest{opacity:0;transition:opacity .3s}body.talking #act{display:n
 #sneak.on{background:#1f8f8a}#dodge{background:rgba(200,60,30,.85)}
 body.joyLeft #dodge,body.joyLeft #sneak{right:auto;left:calc(140px + var(--sa-l))}
 body.story #fight,body.story #dodge,body.story #sneak,body.talking #dodge,body.talking #sneak{display:none!important}
+#song{position:absolute;left:calc(10px + var(--sa-l));right:calc(10px + var(--sa-r));bottom:calc(150px + var(--sa-b));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#song .lane{position:relative;width:min(560px,100%);height:64px;border-radius:32px;background:rgba(10,24,40,.62);border:2px solid rgba(255,255,255,.6);overflow:hidden}
+#song .target{position:absolute;right:8px;top:6px;width:52px;height:52px;border-radius:50%;border:4px solid #F2C14E;box-shadow:0 0 14px #F2C14E}
+#notes{position:absolute;inset:0}
+#notes .note{position:absolute;right:8px;top:8px;width:48px;height:48px;color:#fff;display:grid;place-items:center;transition:opacity .2s;will-change:transform}
+#notes .note svg{width:36px;height:36px}#notes .note.hit{color:#F2C14E}#notes .note.miss{color:#e07a6a}
+#lyric{margin:0;font:400 26px Lalezar,serif;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7);direction:rtl}#lyric span{opacity:.55;transition:color .2s,opacity .2s}#lyric span.on{opacity:1;color:#F2C14E}
+#songScore{color:#fff;font:400 22px Lalezar,serif;text-shadow:0 2px 6px rgba(0,0,0,.7)}
+body.talking #song{display:none}
+.sub .slogan{font:400 22px Lalezar,serif;color:var(--deep)}
+.legal{margin:0;text-align:center;font-size:12px}.legal a{color:#7a6a4a}

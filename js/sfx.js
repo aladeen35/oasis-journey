@@ -133,6 +133,11 @@ export class Sfx {
     const bar = () => { const u = 0.15, pat = "DtDtD.tt"; let t = 0; for (const ch of pat) { if (ch === "D") this.tone(90, 0.25, { vol: 0.42, at: t, slide: -35, bus: "music" }); if (ch === "t") this.noise(0.06, { vol: 0.22, freq: 1200, type: "bandpass", q: 1.5, at: t, bus: "music" }); t += u; } };
     bar(); this.battleI = setInterval(bar, 1200);
   }
+  /* ---------- the third tale: doves, crows, bulls ---------- */
+  coo(vol = 1) { const f = 390 + Math.random() * 40; [0, 0.42, 0.78].forEach((at, i) => this.tone(f * (i === 2 ? 0.88 : 1), i === 2 ? 0.5 : 0.28, { vol: 0.08 * vol, at, attack: 0.07, filter: ["lowpass", 800, 0.7] })); }
+  caw(vol = 1) { for (let i = 0; i < 2; i++) this.tone(620, 0.28, { type: "sawtooth", vol: 0.12 * vol, at: i * 0.38, slide: -180, filter: ["bandpass", 1250, 2.2] }); }
+  moo(vol = 1) { this.tone(125, 1.2, { type: "sawtooth", vol: 0.12 * vol, slide: -30, attack: 0.15, filter: ["lowpass", 520, 1.5] }); }
+  clapHands() { this.noise(0.05, { vol: 0.35, freq: 2200, type: "bandpass", q: 0.8 }); this.noise(0.05, { vol: 0.3, freq: 2000, type: "bandpass", q: 0.8, at: 0.16 }); }
   crackle(vol = 1) { for (let i = 0; i < 4; i++) this.noise(0.012, { vol: (0.1 + Math.random() * 0.2) * vol, freq: 2500 + Math.random() * 3000, type: "highpass", at: Math.random() * 0.4, bus: "amb" }); }
   bubble(vol = 1) { for (let i = 0; i < 3; i++) this.tone(250 + Math.random() * 350, 0.06, { vol: 0.08 * vol, at: Math.random() * 0.3, slide: 250, bus: "amb" }); }
   creak(vol = 1) { this.tone(95 + Math.random() * 30, 0.9, { type: "sawtooth", vol: 0.05 * vol, slide: 40, filter: ["bandpass", 650, 6], bus: "amb", attack: 0.15 }); }

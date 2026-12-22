@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T20:56:42.999Z",
+ "generated": "2026-12-22T21:43:00.460Z",
  "avatars": [
   {
    "id": "m-thobe-shemagh",
@@ -231,6 +231,26 @@
    "kb": 300,
    "hip": 0.895,
    "src": "Adults/Male_Adult_15"
+  },
+  {
+   "id": "f-maryam",
+   "kind": "woman",
+   "g": "f",
+   "file": "models/avatars/f-maryam.glb",
+   "tris": 6992,
+   "kb": 729,
+   "hip": 0.923,
+   "src": "Adults/Female_Adult_06"
+  },
+  {
+   "id": "f-witch",
+   "kind": "woman",
+   "g": "f",
+   "file": "models/avatars/f-witch.glb",
+   "tris": 6460,
+   "kb": 479,
+   "hip": 0.923,
+   "src": "Adults/Female_Adult_10"
   }
  ],
  "anims": {

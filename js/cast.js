@@ -20,5 +20,10 @@ export const CAST = {
   friend1: { id: "g-friend1", kind: "girl", name: "آمنة", color: "#D9772B", acc: [], h: 1.0 },
   friend2: { id: "g-friend2", kind: "girl", name: "حوّاء", color: "#6B4FA0", acc: [], h: 0.97 },
   nimair: { id: "m-nimair", kind: "man", name: "ود النمير", color: "#B03A2E", acc: ["imma", "shawl:#B03A2E:#F2C14E", "sword"], h: 1.0 },
+  // «يا حمام يا دمام»
+  maryam: { id: "f-maryam", kind: "woman", name: "مريم السمحة", color: "#5B8FB9", acc: [], h: 0.96 },
+  witch: { id: "f-witch", kind: "woman", name: "الساحرة الحسودة", color: "#9A7AB0", acc: [], h: 0.97 },
+  aunt: { id: "f-toub-green", kind: "woman", name: "العمّة زينب", color: "#2E7D4F", acc: [], h: 0.98 },
+  healer: { id: "f-sudan-toub-teal", kind: "woman", name: "الشيخة نفيسة", color: "#0F6E6A", acc: [], h: 0.94 },
   grandma: { id: "f-sudan-toub-orange", kind: "woman", name: "الجدّة حليمة", color: "#E9A23B", acc: [], h: 0.97 },
 };

@@ -1,0 +1,20 @@
+{
+  "name": "لعبة الرحلة: الأحاجي السودانية في لعبة",
+  "short_name": "لعبة الرحلة",
+  "description": "الأحاجي السودانية في لعبة… عشان ما ننسى ماضينا. حكايات تحكيها الجدّة حليمة عند النار، وتعيشها أنت وعائلتك في عالم ثلاثي الأبعاد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?src=app",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0D4B4A",
+  "theme_color": "#0D4B4A",
+  "categories": ["games", "kids", "education"],
+  "icons": [
+    { "src": "assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/brand/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
