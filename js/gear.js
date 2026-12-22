@@ -118,6 +118,9 @@ function axeTool() {
   g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
 }
 
+// the wooden staff Wad al-Nimair gives: a straight stick with a knob, held in the right hand
+function stickTool() { const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.7 }); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.022, 1.15, 8), m); s.position.y = 0.45; g.add(s); const k = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), m); k.position.y = 1.03; g.add(k); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; }
+
 const KEYS = ["dates", "stones", "bucket", "tool", "bricks", "straw", "wood", "bowl", "hare", "fish", "eggs", "bundle"];
 export class Gear {
   constructor(av) {
@@ -126,8 +129,8 @@ export class Gear {
     this.bricks = bricks(); this.sticks = sticks(); this.bowl = bowl(); this.stirrer = stirrer();
     this.straw = strawBundle(); this.straw.scale.set(0.42, 0.5, 0.5);
     this.hare = heldHare(); this.rod = rod(); this.torch = torch(); this.fish = fishString();
-    this.eggB = eggBasket(); this.bundles = bundles(); this.fan = fanMesh(); this.axe = axeTool();
-    this.all = [this.basket, this.stones, this.hoe, this.bricks, this.sticks, this.bowl, this.stirrer, this.straw, this.hare, this.rod, this.torch, this.fish, this.eggB, this.bundles, this.fan, this.axe];
+    this.eggB = eggBasket(); this.bundles = bundles(); this.fan = fanMesh(); this.axe = axeTool(); this.stick = stickTool();
+    this.all = [this.basket, this.stones, this.hoe, this.bricks, this.sticks, this.bowl, this.stirrer, this.straw, this.hare, this.rod, this.torch, this.fish, this.eggB, this.bundles, this.fan, this.axe, this.stick];
     for (const o of this.all) { o.visible = false; av.root.add(o); }
     bucket(av.kind === "boy" || av.kind === "girl" ? 0.58 : 0.72).then(b => { this.bucket = b; b.visible = false; av.root.add(b); this.set(this.state, true); }).catch(e => console.warn("bucket", e));
     av.gear = this;
@@ -144,7 +147,7 @@ export class Gear {
     this.sticks.visible = n.wood > 0; this.sticks.userData.items.forEach((d, i) => { d.visible = i < n.wood; });
     this.bowl.visible = !!n.bowl; this.straw.visible = !!n.straw;
     this.hoe.visible = n.tool === 1; this.stirrer.visible = n.tool === 2; this.rod.visible = n.tool === 3; this.torch.visible = n.tool === 4;
-    this.fan.visible = n.tool === 5; this.axe.visible = n.tool === 6;
+    this.fan.visible = n.tool === 5; this.axe.visible = n.tool === 6; this.stick.visible = n.tool === 7;
     this.eggB.visible = n.eggs > 0; this.eggB.userData.eggs.forEach((d, i) => { d.visible = i < n.eggs; });
     this.bundles.visible = n.bundle > 0; this.bundles.userData.items.forEach((d, i) => { d.visible = i < n.bundle; });
     this.hare.visible = !!n.hare; this.fish.visible = n.fish > 0; this.fish.userData.items.forEach((d, i) => { d.visible = i < n.fish; });
@@ -168,6 +171,7 @@ export class Gear {
     if (this.bowl.visible) hug(this.bowl, 0.0);
     if (this.eggB.visible) { this.eggB.position.copy(toLocal(L.clone())); this.eggB.position.y -= this.eggB.userData.top - 0.02; this.eggB.position.x += 0.02; }
     if (this.bundles.visible) { this.bundles.position.copy(toLocal((this.eggB.visible ? R : L).clone())); }
+    if (this.stick.visible) { this.stick.position.copy(toLocal(R.clone())); const sw = av.workStyle === "strike" && av.workW > 0.2; this.stick.quaternion.setFromUnitVectors(UP, V3.set(0.05, sw ? 0.3 : -0.55, sw ? 1 : 0.5).normalize()); if (!sw) this.stick.position.y -= 0.02; }
     if (this.fan.visible) { const t = performance.now() * 0.001; this.fan.position.copy(toLocal(R.clone())); this.fan.quaternion.setFromUnitVectors(UP, V3.set(0.1 + 0.5 * Math.sin(t * 14), 0.5, 0.8).normalize()); }
     if (this.hare.visible) { hug(this.hare, -0.02); this.hare.rotation.y = 0; }
     if (this.fish.visible) { this.fish.position.copy(toLocal(L.clone())); this.fish.position.x += 0.02; }

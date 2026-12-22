@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T18:06:34.016Z",
+ "generated": "2026-12-22T20:56:42.999Z",
  "avatars": [
   {
    "id": "m-thobe-shemagh",
@@ -171,6 +171,66 @@
    "kb": 311,
    "hip": 0.707,
    "src": "Children/Male_Child_02"
+  },
+  {
+   "id": "f-fatna",
+   "kind": "woman",
+   "g": "f",
+   "file": "models/avatars/f-fatna.glb",
+   "tris": 6992,
+   "kb": 702,
+   "hip": 0.923,
+   "src": "Adults/Female_Adult_06"
+  },
+  {
+   "id": "f-mother",
+   "kind": "woman",
+   "g": "f",
+   "file": "models/avatars/f-mother.glb",
+   "tris": 6460,
+   "kb": 583,
+   "hip": 0.923,
+   "src": "Adults/Female_Adult_10"
+  },
+  {
+   "id": "f-oldwoman",
+   "kind": "woman",
+   "g": "f",
+   "file": "models/avatars/f-oldwoman.glb",
+   "tris": 6460,
+   "kb": 395,
+   "hip": 0.923,
+   "src": "Adults/Female_Adult_10"
+  },
+  {
+   "id": "g-friend1",
+   "kind": "girl",
+   "g": "f",
+   "file": "models/avatars/g-friend1.glb",
+   "tris": 6870,
+   "kb": 386,
+   "hip": 0.757,
+   "src": "Children/Female_Child_02"
+  },
+  {
+   "id": "g-friend2",
+   "kind": "girl",
+   "g": "f",
+   "file": "models/avatars/g-friend2.glb",
+   "tris": 6870,
+   "kb": 458,
+   "hip": 0.757,
+   "src": "Children/Female_Child_02"
+  },
+  {
+   "id": "m-nimair",
+   "kind": "man",
+   "g": "m",
+   "file": "models/avatars/m-nimair.glb",
+   "tris": 7292,
+   "kb": 300,
+   "hip": 0.895,
+   "src": "Adults/Male_Adult_15"
   }
  ],
  "anims": {

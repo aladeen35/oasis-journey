@@ -311,6 +311,8 @@ export class Avatar {
     const right = new THREE.Vector3(fwd.z, 0, -fwd.x);
     this.root.updateMatrixWorld(true);
     worldRotate(b.Bip01_Spine1, right, this.lean * 0.6);
+    this.sneakW = (this.sneakW || 0) + ((this.sneak ? 1 : 0) - (this.sneakW || 0)) * (1 - Math.exp(-dt * 6));
+    if (this.sneakW > 0.01) { worldRotate(b.Bip01_Spine1, right, 0.42 * this.sneakW); worldRotate(b.Bip01_Spine2 || b.Bip01_Spine1, right, 0.15 * this.sneakW); worldRotate(b.Bip01_Head, right, -0.45 * this.sneakW); worldRotate(b.Bip01_L_UpperArm, right, -0.3 * this.sneakW); worldRotate(b.Bip01_R_UpperArm, right, -0.3 * this.sneakW); }
     worldRotate(b.Bip01_Spine1, fwd, this.bank);
     const want = lookAt && !sitting ? 1 : 0; this.lookW += (want - this.lookW) * (1 - Math.exp(-dt * 3));
     if (lookAt) this._lastLook = lookAt;
@@ -327,6 +329,13 @@ export class Avatar {
     const b = this.bones, w = this.workW, sw = Math.sin(this.workT * 7.5);
     const fwd = tmpV.set(Math.sin(this.root.rotation.y), 0, Math.cos(this.root.rotation.y)), right = new THREE.Vector3(fwd.z, 0, -fwd.x);
     if (this.workStyle === "pick") return; // the crouch pose does the bending
+    if (this.workStyle === "strike") {
+      // one-handed overhead strike with the stick: raise, then bring it down hard
+      const ph = Math.min(1, this.workT * 2.4 % 1.2), up = ph < 0.45 ? ph / 0.45 : 1 - (ph - 0.45) / 0.25, e = Math.max(0, Math.min(1, up));
+      worldRotate(b.Bip01_R_UpperArm, right, -w * (0.6 + 2.0 * e)); worldRotate(b.Bip01_R_Forearm, right, -w * 0.5 * e);
+      worldRotate(b.Bip01_Spine1, right, w * (0.25 - 0.35 * e)); worldRotate(b.Bip01_Spine1, UP, -w * 0.25);
+      return;
+    }
     if (this.workStyle === "chop") {
       // a two-handed side swing at waist height: wind up over the right shoulder, cut across to the left
       const ph = (this.workT * 1.35) % 1, k = ph < 0.6 ? -Math.sin(ph / 0.6 * Math.PI / 2) : -1 + 2 * Math.pow((ph - 0.6) / 0.4, 0.6), sw2 = THREE.MathUtils.clamp(k, -1, 1);

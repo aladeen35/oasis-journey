@@ -13,5 +13,12 @@ export const CAST = {
   woman1: { id: "f-toub-blue", kind: "woman", acc: [], h: 1.0 },
   woman2: { id: "f-toub-green", kind: "woman", acc: [], h: 0.98 },
   boy1: { id: "b-village", kind: "boy", acc: [], h: 1.0 },
+  // «فاطمة السمحة والغول»
+  fatna: { id: "f-fatna", kind: "woman", name: "فاطمة السمحة", color: "#F2C14E", acc: [], h: 0.95 },
+  mother: { id: "f-mother", kind: "woman", name: "أم فاطمة", color: "#2E6B5E", acc: [], h: 0.99 },
+  oldwoman: { id: "f-oldwoman", kind: "woman", name: "العجوز", color: "#7d6a4e", acc: [], h: 0.93 },
+  friend1: { id: "g-friend1", kind: "girl", name: "آمنة", color: "#D9772B", acc: [], h: 1.0 },
+  friend2: { id: "g-friend2", kind: "girl", name: "حوّاء", color: "#6B4FA0", acc: [], h: 0.97 },
+  nimair: { id: "m-nimair", kind: "man", name: "ود النمير", color: "#B03A2E", acc: ["imma", "shawl:#B03A2E:#F2C14E", "sword"], h: 1.0 },
   grandma: { id: "f-sudan-toub-orange", kind: "woman", name: "الجدّة حليمة", color: "#E9A23B", acc: [], h: 0.97 },
 };

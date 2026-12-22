@@ -2,7 +2,7 @@
 
 A 3D family game in Arabic that tells Sudanese folk tales (الأحاجي). Grandma Halima tells each tale at night by the fire, and the players step into it.
 
-**The tales:** 1. «ود السلطان» in the Sultan's town on the Nile (`?r=nile`, `js/nile.js`, `js/tale-sultan.js`, cast in `js/cast.js`). Next: «فاطمة السمحة والغول» (stealth, disguise and a duel to free Fatna).
+**The tales:** 1. «ود السلطان» in the Sultan's town on the Nile (`?r=nile`, `js/nile.js`, `js/tale-sultan.js`, cast in `js/cast.js`). 2. «فاطمة السمحة والغول» in the wilderness (`?r=wild`, `js/wild.js`, `js/tale-fatna.js`): tracking footprints, unmasking the ghoula by her clues, sneaking past hyenas, and a duel of dodges and strikes (hearts, kid mode in the settings).
 
 **Training (the oasis, can be skipped):** walk through a desert oasis, help Grandma Halima, collect dates, dig a well
 together, build its stone rim and water a young palm. Chapter two: build a mud-brick hut and thatch its roof,
@@ -21,7 +21,7 @@ welcome the lost caravan. Up to four players share one room by a 4-letter code.
 basket, stones, bucket, hoe; sent to other players as `c` in the presence state) · `js/player.js` controls and camera ·
 `js/quests.js` world state and quest chain · `js/net.js` online rooms · `js/main.js` boot, HUD, loop ·
 `tools/` one-off asset preparation (`make-looks.mjs` renders the start-screen portraits `assets/looks/*.webp`) · `tests/` Playwright checks (`smoke.mjs`, `play.mjs`: full chapter with two
-players, a late joiner and a reload; `chapter2.mjs`: the hut and the cooking; `chapter3.mjs`: chapters three and four; `tale-sultan.mjs`: the first tale from the storyteller's fire to the end). `tools/cast.html` shows the cast side by side; `tools/build-avatars.mjs` rebuilds the characters from Microsoft Rocketbox (needs `npm i three sharp @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer` locally).
+players, a late joiner and a reload; `chapter2.mjs`: the hut and the cooking; `chapter3.mjs`: chapters three and four; `tale-sultan.mjs` and `tale-fatna.mjs`: each tale from the storyteller's fire to the end). `tools/cast.html` shows the cast side by side; `tools/build-avatars.mjs` rebuilds the characters from Microsoft Rocketbox (needs `npm i three sharp @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer` locally).
 
 ## Artifact page
 Artifact pages cannot serve `.glb`; the models are uploaded as page assets and `assets/blobs.json` (published

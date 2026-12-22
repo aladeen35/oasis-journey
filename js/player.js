@@ -99,11 +99,13 @@ export class Player {
     const s = Math.sin(this.camYaw), c = Math.cos(this.camYaw); let dx = 0, dz = 0;
     if (mag) { dx = -s * (-jy) + c * jx; dz = -c * (-jy) - s * jx; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; }
     const kid = this.av.kind === "boy" || this.av.kind === "girl", M = this.mount;
-    const top = M ? 2.6 * M.speedK * (run || mag > 0.92 ? 1.25 : 1) : (kid ? 2.2 : 2.6) * (run || mag > 0.92 ? 1.25 : 1) * (this.carry ? 0.72 : 1);
+    const top = (this.speedK ?? 1) * (M ? 2.6 * M.speedK * (run || mag > 0.92 ? 1.25 : 1) : (kid ? 2.2 : 2.6) * (run || mag > 0.92 ? 1.25 : 1) * (this.carry ? 0.72 : 1));
     const tv = top * Math.pow(mag, 1.2), k = M ? (mag ? 2.2 : 3.5) : mag ? 5 : 8, a = 1 - Math.exp(-dt * k);
     const pvx = this.vx, pvz = this.vz;
     this.vx += (dx * tv - this.vx) * a; this.vz += (dz * tv - this.vz) * a;
     const ox = this.x, oz = this.z;
+    // a dodge or a knock-back: a short burst along a fixed direction, ignoring the stick
+    if (this.dash?.t > 0) { this.dash.t -= dt; const k = Math.max(0, this.dash.t) / 0.35; this.vx = this.dash.vx * (0.4 + 0.6 * k); this.vz = this.dash.vz * (0.4 + 0.6 * k); }
     [this.x, this.z] = collide(ox, oz, ox + this.vx * dt, oz + this.vz * dt, M ? M.radius : kid ? 0.26 : 0.32);
     if (dt > 0) { this.vx = (this.x - ox) / dt; this.vz = (this.z - oz) / dt; }
     this.sp = Math.hypot(this.vx, this.vz);
@@ -125,7 +127,7 @@ export class Player {
     if (this.cine) {
       const k = reduceMotion() ? 1 : 1 - Math.exp(-dt * 2.6);
       this.camPos.lerp(this.cine.from, k); this.camLook.lerp(this.cine.look, k);
-      this.cam.position.copy(this.camPos); this.cam.lookAt(this.camLook); return;
+      this.cam.position.copy(this.camPos); this.cam.lookAt(this.camLook); this._shake(dt); return;
     }
     const H = this.av.height, portrait = innerWidth / innerHeight < 0.8, M = this.mount;
     const dist = (portrait ? 5.6 : 5.0) * this.zoom * (M ? 1.5 : 1);
@@ -154,8 +156,10 @@ export class Player {
     } else {
       const kk = reduceMotion() ? 1 : 1 - Math.exp(-dt * 9); this.camPos.lerp(this.want, kk); this.camLook.lerp(this.tgt, reduceMotion() ? 1 : 1 - Math.exp(-dt * 12));
     }
-    this.cam.position.copy(this.camPos); this.cam.lookAt(this.camLook);
+    this.cam.position.copy(this.camPos); this.cam.lookAt(this.camLook); this._shake(dt);
   }
+  // a short camera shake when hit (skipped with reduced motion)
+  _shake(dt) { if (!(this.shakeA > 0.001) || reduceMotion()) return; this.shakeA *= Math.exp(-dt * 6); const a = this.shakeA * 0.12; this.cam.position.x += (Math.random() - 0.5) * a; this.cam.position.y += (Math.random() - 0.5) * a; }
 }
 
 // a rider sits on the saddle: the animal walks at the controller's speed and the avatar plays its sitting pose

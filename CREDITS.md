@@ -19,6 +19,7 @@ The game logo (`assets/brand/logo.png`, icons derived from it) was supplied by t
 | Source | Author | License | Used for |
 |---|---|---|---|
 | «ود السلطان» (the Sultan's son and the three eggs), a Sudanese folk tale (أحجية) | Oral tradition; collected among others by Abdullah al-Tayyib in «الأحاجي السودانية» (Khartoum University Press) | Folk tale (public domain). The book's wording is not used: the tale is retold in our own words | The first tale (`js/tale-sultan.js`) |
+| «فاطمة السمحة والغول» (Fatna the Beautiful and the ghoul), a Sudanese folk tale | Oral tradition; collected among others by Abdullah al-Tayyib in «الأحاجي السودانية» | Folk tale (public domain), retold in our own words and softened for children (nobody is eaten or hurt; the ghoul runs away) | The second tale (`js/tale-fatna.js`) |
 | The opening and closing formulas «حجيتكم ما بجيتكم / خيرًا جانا وجاكم» and «انحترت وانبترت في جحر الصغيّر فينا» | Sudanese oral tradition | Public domain | The storyteller's scenes |
 
-The Sultan's town (houses, palace, throne, angareebs, zeer stand, sagia, felucca, trees, hens), the turbans, shawls, sword, cane, axe and prayer beads, and every sound and melody are made in code.
+The Sultan's town (houses, palace, throne, angareebs, zeer stand, sagia, felucca, trees, hens), the wilderness (baobab, rocks, cave, wells, footprints), the ghoul and the hyenas, the turbans, shawls, sword, cane, axe and prayer beads, and every sound and melody are made in code.

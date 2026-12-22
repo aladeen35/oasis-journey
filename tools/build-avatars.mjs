@@ -47,6 +47,14 @@ export const AVATARS = [
   { id: "f-toub-blue", src: "Adults/Female_Adult_10", g: "f", kind: "woman", recolor: { skin: 0.5, toubDark: ["#25477E", "#F2C14E"] } },
   { id: "f-toub-green", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.52, toub: ["#2E7D4F", "#F4D27A"] } },
   { id: "b-village", src: "Children/Male_Child_02", g: "m", kind: "boy" },
+  // the tale of Fatna the Beautiful: Fatna in a white toub with gold threads, her mother, the "old woman"
+  // (the ghoula in disguise), Fatna's two friends, and Wad al-Nimair
+  { id: "f-fatna", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.6, toub: ["#F7F1E3", "#C9A24B"] } },
+  { id: "f-mother", src: "Adults/Female_Adult_10", g: "f", kind: "woman", recolor: { skin: 0.5, toubDark: ["#2E6B5E", "#E9C46A"] } },
+  { id: "f-oldwoman", src: "Adults/Female_Adult_10", g: "f", kind: "woman", recolor: { skin: 0.4, toubDark: ["#4A3B30", "#7d6a4e"] } },
+  { id: "g-friend1", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.55, toub: ["#D9772B", "#F2C14E"], hue: [70, 175] } },
+  { id: "g-friend2", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.5, toub: ["#6B4FA0", "#E9C46A"], hue: [70, 175] } },
+  { id: "m-nimair", src: "Adults/Male_Adult_15", g: "m", kind: "man", recolor: { skin: 0.54, jalabiya: "#FFFFFF", capWhite: true } },
 ];
 const CLIPS = {
   idle: "all_animations_max_motextr_static/{g}_idle_neutral_01.max.fbx",
@@ -113,7 +121,8 @@ function recolor(img, rc, role) {
     const skin = role !== "opacity" && hu < 45 && sa > 0.16 && sa < 0.85 && va > 0.12;
     let cloth = false, ref = 0.8;
     if (base) {
-      if (role === "body" && hu >= 40 && hu <= 95 && sa > 0.12) { cloth = true; ref = 0.5; }
+      const [h0, h1] = rc.hue || [40, 95];
+      if (role === "body" && hu >= h0 && hu <= h1 && sa > 0.12) { cloth = true; ref = 0.5; }
       if (role === "head" && sa < 0.24 && va > 0.42 && !(u < 0.36 && v > 0.82)) { cloth = true; ref = 0.85; }
       if (role === "body" && sa < 0.2 && va > 0.55 && !skin) { cloth = true; ref = 0.85; }
       if (role === "opacity") { cloth = true; ref = 0.85; }

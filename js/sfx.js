@@ -107,6 +107,32 @@ export class Sfx {
       o.start(t0); trill.start(t0); o.stop(t0 + dur + 0.05); trill.stop(t0 + dur + 0.05);
     }
   }
+  /* ---------- the second tale: the ghoul, hyenas, the duel ---------- */
+  // a deep growl that swells into a roar: low sawtooth through a moving formant, with breathy noise
+  roar(vol = 1) {
+    const c = this.ctx; if (!c || !this.on) return;
+    const t0 = c.currentTime, dur = 1.5, o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = "sawtooth"; o2.type = "square"; o.frequency.setValueAtTime(70, t0); o.frequency.linearRampToValueAtTime(115, t0 + 0.5); o.frequency.linearRampToValueAtTime(60, t0 + dur);
+    o2.frequency.setValueAtTime(72.5, t0); o2.frequency.linearRampToValueAtTime(118, t0 + 0.5); o2.frequency.linearRampToValueAtTime(58, t0 + dur);
+    f.type = "bandpass"; f.Q.value = 2.5; f.frequency.setValueAtTime(350, t0); f.frequency.linearRampToValueAtTime(900, t0 + 0.45); f.frequency.linearRampToValueAtTime(300, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.5 * vol, t0 + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(this._out("sfx")); o.start(t0); o2.start(t0); o.stop(t0 + dur); o2.stop(t0 + dur);
+    this.noise(dur * 0.9, { vol: 0.25 * vol, freq: 600, type: "bandpass", q: 0.8 });
+  }
+  whoosh(vol = 1) { this.noise(0.28, { vol: 0.3 * vol, freq: 900, type: "bandpass", q: 0.9 }); this.noise(0.2, { vol: 0.18 * vol, freq: 1700, type: "bandpass", q: 1.2, at: 0.06 }); }
+  thwack(vol = 1) { this.noise(0.05, { vol: 0.45 * vol, freq: 2400, type: "bandpass", q: 1 }); this.tone(120, 0.16, { type: "triangle", vol: 0.4 * vol, slide: -40 }); this.noise(0.12, { vol: 0.2 * vol, freq: 500, at: 0.02 }); }
+  thud(vol = 1) { this.tone(60, 0.35, { type: "sine", vol: 0.55 * vol, slide: -20 }); this.noise(0.3, { vol: 0.3 * vol, freq: 300 }); }
+  hurt() { this.tone(300, 0.18, { type: "triangle", vol: 0.25, slide: -140 }); this.noise(0.1, { vol: 0.2, freq: 500 }); }
+  snore(vol = 1) { this.noise(1.1, { vol: 0.12 * vol, freq: 260, type: "bandpass", q: 3 }); this.tone(55, 1.0, { type: "sawtooth", vol: 0.05 * vol, filter: ["lowpass", 300, 1], attack: 0.4 }); }
+  // a hyena's cackle: short rising-falling yelps, faster and faster
+  hyena(vol = 0.7) { let t = 0; for (let i = 0; i < 7; i++) { const f = 700 + Math.random() * 250; this.tone(f, 0.09, { type: "sawtooth", vol: 0.1 * vol, at: t, slide: 300, filter: ["bandpass", 1300, 3] }); t += 0.13 - i * 0.008; } }
+  owl() { this.tone(380, 0.35, { vol: 0.05, attack: 0.08, bus: "amb", filter: ["lowpass", 700, 0.7] }); this.tone(360, 0.6, { vol: 0.05, at: 0.5, attack: 0.1, bus: "amb", filter: ["lowpass", 700, 0.7] }); }
+  // battle drums: a fast daluka pattern repeated while the duel lasts
+  battle(on) {
+    clearInterval(this.battleI); this.battleI = null; if (!on || !this.ctx) return;
+    const bar = () => { const u = 0.15, pat = "DtDtD.tt"; let t = 0; for (const ch of pat) { if (ch === "D") this.tone(90, 0.25, { vol: 0.42, at: t, slide: -35, bus: "music" }); if (ch === "t") this.noise(0.06, { vol: 0.22, freq: 1200, type: "bandpass", q: 1.5, at: t, bus: "music" }); t += u; } };
+    bar(); this.battleI = setInterval(bar, 1200);
+  }
   crackle(vol = 1) { for (let i = 0; i < 4; i++) this.noise(0.012, { vol: (0.1 + Math.random() * 0.2) * vol, freq: 2500 + Math.random() * 3000, type: "highpass", at: Math.random() * 0.4, bus: "amb" }); }
   bubble(vol = 1) { for (let i = 0; i < 3; i++) this.tone(250 + Math.random() * 350, 0.06, { vol: 0.08 * vol, at: Math.random() * 0.3, slide: 250, bus: "amb" }); }
   creak(vol = 1) { this.tone(95 + Math.random() * 30, 0.9, { type: "sawtooth", vol: 0.05 * vol, slide: 40, filter: ["bandpass", 650, 6], bus: "amb", attack: 0.15 }); }
@@ -131,6 +157,7 @@ export class Sfx {
     };
     if (kind === "nile") { loop("river", 520, "lowpass", 0.6, 0.16, 0.11, 0.35); loop("ripple", 1900, "bandpass", 1.2, 0.025, 0.31, 0.6); }
     if (kind === "oasis") loop("wind", 380, "bandpass", 0.5, 0.07, 0.05, 0.6);
+    if (kind === "wild") { loop("wind", 320, "bandpass", 0.6, 0.09, 0.04, 0.7); loop("gust", 900, "bandpass", 1.5, 0.02, 0.07, 0.9); }
     if (kind === "night") loop("wind", 300, "bandpass", 0.5, 0.04, 0.04, 0.5);
   }
   // per frame: one-shot ambience and distance-faded loops. near: { river, fire, sagia, pot } distances in metres
@@ -142,6 +169,7 @@ export class Sfx {
       if (every("sparrow", 1.5, 5)) { const n = 2 + Math.floor(Math.random() * 4), f = 3200 + Math.random() * 1500; for (let i = 0; i < n; i++) this.tone(f + Math.random() * 400, 0.05, { vol: 0.03, at: i * 0.09, slide: -900, bus: "amb" }); }
       if (every("dove", 9, 18)) { const f = 400 + Math.random() * 30; [0, 0.5, 0.85].forEach((at, i) => this.tone(f * (i === 2 ? 0.9 : 1), i === 2 ? 0.55 : 0.3, { vol: 0.045, at, attack: 0.08, bus: "amb", filter: ["lowpass", 900, 0.7] })); }
     }
+    if (this.amb === "wild") { if (every("wbird", 6, 14)) { const f = 1800 + Math.random() * 500; for (let i = 0; i < 2; i++) this.tone(f, 0.12, { vol: 0.03, at: i * 0.2, slide: -400, bus: "amb" }); } if (every("owl", 18, 34)) this.owl(); }
     if (this.amb === "oasis" && every("bird", 4, 10)) { const f = 2500 + Math.random() * 1200; for (let i = 0; i < 3; i++) this.tone(f, 0.08, { vol: 0.025, at: i * 0.14, slide: 600, bus: "amb" }); }
     if (this.amb === "night" && every("cricket", 0.4, 1.2)) { const f = 4300 + Math.random() * 600, n = 3 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) this.tone(f, 0.025, { vol: 0.03, at: i * 0.055, type: "triangle", bus: "amb" }); }
     if (near.fire !== undefined && near.fire < 9 && every("crk", 0.12, 0.45)) this.crackle(Math.max(0, 1 - near.fire / 9) * (near.fireLevel ?? 1));

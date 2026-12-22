@@ -38,7 +38,7 @@
       <div id="paths" class="paths" role="radiogroup" aria-label="المسار">
         <button type="button" role="radio" data-path="training"><b>التدريب · الواحة</b><small>تعلّم الحفر والبناء والطبخ والركوب والصيد. يمكنك تخطّيه.</small></button>
         <button type="button" role="radio" data-path="tale:sultan"><b>الحكاية الأولى · ود السلطان <i id="taleDone"></i></b><small>من الأحاجي السودانية: من هو الصاحب الحقيقي؟</small></button>
-        <button type="button" role="radio" data-path="tale:fatna" disabled><b>الحكاية الثانية · فاطمة السمحة والغول</b><small>قريبًا: التسلّل والتنكّر والنزال لإنقاذ فاطنة</small></button>
+        <button type="button" role="radio" data-path="tale:fatna"><b>الحكاية الثانية · فاطمة السمحة والغول <i id="taleDone2"></i></b><small>تتبّع الأثر، واكشف الغولة، وتسلّل، ونازل الغول لإنقاذ فاطمة</small></button>
       </div>
     </div>
     <div class="modes">
@@ -69,6 +69,9 @@
   <canvas id="mini" width="220" height="220" aria-label="خريطة صغيرة"></canvas>
   <div id="inv"></div>
   <div id="joy" aria-label="عصا التحكم"><i></i></div>
+  <section id="fight" class="hidden" aria-live="polite"><span id="hearts" aria-label="القلوب"></span><div class="gbar"><small>الغول</small><u><i id="ghoulBar"></i></u></div></section>
+  <button id="dodge" class="hidden"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><use href="#i-dodge"/></svg><span>تفادَ</span></button>
+  <button id="sneak" class="hidden" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><use href="#i-sneak"/></svg><span>تسلّل</span></button>
   <button id="act" class="hidden"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><use id="actIco" href="#i-hand"/></svg><span id="actTxt"></span></button>
   <button id="menuBtn" aria-label="القائمة"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button>
   <div id="toasts" aria-live="polite"></div>
@@ -90,6 +93,7 @@
       <label class="chk"><input type="checkbox" data-k="joyLeft"> عصا التحكم على اليمين</label>
       <label class="chk"><input type="checkbox" data-k="reduce"> حركة أقل للكاميرا</label>
       <label class="chk"><input type="checkbox" data-k="vibrate"> اهتزاز الجوال</label>
+      <label class="chk"><input type="checkbox" data-k="kid"> وضع الصغار: غول أقل إخافة ونزال أسهل</label>
     </details>
     <button id="mapOpen" class="btn">الخريطة</button>
     <p class="note">التحكم: عصا التحكم أو الأسهم/WASD للمشي (Shift للركض)، اسحب الشاشة للنظر، قرّب بإصبعين أو بعجلة الفأرة، زر الإجراء أو المسافة للتفاعل.</p>
@@ -115,6 +119,10 @@
   <symbol id="i-bundle" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3l3 3 3-3 1 4-2 1a8 8 0 0 1 6 7c0 3.6-3.6 6-8 6s-8-2.4-8-6a8 8 0 0 1 6-7L8 7Z"/></symbol>
   <symbol id="i-fan" viewBox="0 0 24 24"><path fill="currentColor" d="M5 3h14c1 3 1 7-1 10H6C4 10 4 6 5 3Zm6 11h2v8h-2z"/></symbol>
   <symbol id="i-axe" viewBox="0 0 24 24"><path fill="currentColor" d="M14 2c4 0 7 3 7 7l-5 1-2-2-9.6 9.6-2-2L12 6l-2-2 1-1c1-.6 2-1 3-1ZM4.8 18 6 19.2 3.4 21.8 2.2 20.6Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path fill="currentColor" d="M12 5c5 0 9 4.5 10 7-1 2.5-5 7-10 7S3 14.5 2 12c1-2.5 5-7 10-7Zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></symbol>
+  <symbol id="i-stick" viewBox="0 0 24 24"><path fill="currentColor" d="M18.5 2.5a2 2 0 1 1 1 3.8L6 19.8 4.2 18Z M3.5 18.7l1.8 1.8L3.6 22 2 20.4Z"/></symbol>
+  <symbol id="i-dodge" viewBox="0 0 24 24"><path fill="currentColor" d="M4 12 9 7v3h6V7l5 5-5 5v-3H9v3Z"/></symbol>
+  <symbol id="i-sneak" viewBox="0 0 24 24"><path fill="currentColor" d="M13 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm-3 5h4l3 4 3 1-1 2-4-1-1-1-1 3 2 2v4h-2v-3l-3-2-2 5H6l3-8-3 1-1-2Z"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a2 2 0 0 1 2 2v6h1V5a2 2 0 1 1 4 0v9a8 8 0 0 1-16 0v-3a2 2 0 1 1 4 0v1h1V4a2 2 0 0 1 2-2Z"/></symbol>
   <symbol id="i-dig" viewBox="0 0 24 24"><path fill="currentColor" d="M14.6 2.3 21.7 9.4l-1.4 1.4-2.1-2.1-6.4 6.4 1.4 1.4-4.9 4.9a2 2 0 0 1-2.8 0l-2.6-2.6a2 2 0 0 1 0-2.8l4.9-4.9 1.4 1.4 6.4-6.4-2.1-2.1z"/></symbol>
   <symbol id="i-talk" viewBox="0 0 24 24"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 6v2h2V9Zm4 0v2h2V9Zm4 0v2h2V9Z"/></symbol>
