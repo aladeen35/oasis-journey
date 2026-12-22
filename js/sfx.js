@@ -1,28 +1,151 @@
-// Tiny synthesized sound effects (no audio files). Audio starts after the first tap, as browsers require.
+// Sound, all synthesized with Web Audio (no recordings): effects, ambience per place and time of day, and short
+// melodies on a plucked string in a Sudanese pentatonic scale. Four buses (master, effects, music, ambience) follow
+// the settings sliders. Audio starts after the first tap, as browsers require.
+const PENTA = { A3: 220, B3: 246.94, D4: 293.66, E4: 329.63, "F#4": 369.99, A4: 440, B4: 493.88, D5: 587.33, E5: 659.25, "F#5": 739.99, A5: 880, B5: 987.77 };
 export class Sfx {
-  constructor() { this.ctx = null; this.on = true; }
+  constructor() { this.ctx = null; this.on = true; this.vol = { master: 0.8, sfx: 0.9, music: 0.7, amb: 0.6 }; this.amb = null; this.loops = {}; this.t = 0; this.next = {}; }
   unlock() {
-    if (this.ctx) return;
-    try { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = 0.5; this.master.connect(this.ctx.destination); } catch { this.ctx = null; }
+    if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; const c = this.ctx = new AC();
+      this.master = c.createGain(); this.master.connect(c.destination);
+      // a gentle compressor keeps the drums and the ululation from clipping on phone speakers
+      const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3; comp.connect(this.master);
+      this.bus = {}; for (const k of ["sfx", "music", "amb"]) { const g = c.createGain(); g.connect(comp); this.bus[k] = g; }
+      this.noiseBuf = this._noise(2);
+      this.setVolumes(this.vol);
+      if (this.pendingAmb) this.setAmbience(this.pendingAmb);
+    } catch { this.ctx = null; }
   }
-  tone(freq, dur, { type = "sine", vol = 0.3, at = 0, slide = 0 } = {}) {
+  setVolumes(v) { Object.assign(this.vol, v); if (!this.ctx) return; const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(this.on ? this.vol.master * 0.7 : 0, t, 0.05); for (const k of ["sfx", "music", "amb"]) this.bus[k].gain.setTargetAtTime(this.vol[k], t, 0.05); }
+  _noise(sec) { const c = this.ctx, n = Math.floor(c.sampleRate * sec), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return b; }
+  _out(bus = "sfx") { return this.bus?.[bus] || this.master; }
+  tone(freq, dur, { type = "sine", vol = 0.3, at = 0, slide = 0, bus = "sfx", attack = 0.01, filter = null } = {}) {
     const c = this.ctx; if (!c || !this.on) return;
     const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.02);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let n = o; if (filter) { const f = c.createBiquadFilter(); f.type = filter[0]; f.frequency.value = filter[1]; f.Q.value = filter[2] || 1; o.connect(f); n = f; }
+    n.connect(g); g.connect(this._out(bus)); o.start(t); o.stop(t + dur + 0.02); return o;
   }
-  noise(dur, { vol = 0.3, freq = 800, at = 0 } = {}) {
+  noise(dur, { vol = 0.3, freq = 800, at = 0, type = "lowpass", q = 0.7, bus = "sfx", decay = 2 } = {}) {
     const c = this.ctx; if (!c || !this.on) return;
-    const n = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; f.type = "lowpass"; f.frequency.value = freq; g.gain.value = vol;
-    s.connect(f); f.connect(g); g.connect(this.master); s.start(c.currentTime + at);
+    const t = c.currentTime + at, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(this._out(bus)); s.start(t, Math.random() * 1.5, dur + 0.05);
   }
-  pick() { this.tone(660, 0.12, { vol: 0.25 }); this.tone(990, 0.18, { vol: 0.2, at: 0.08 }); }
+  /* ---------- the old effects, kept ---------- */
+  pick() { this.tone(660, 0.12, { vol: 0.22 }); this.tone(990, 0.18, { vol: 0.18, at: 0.08 }); }
   stone() { this.noise(0.12, { vol: 0.5, freq: 1200 }); this.tone(140, 0.15, { type: "triangle", vol: 0.25 }); }
   dig() { this.noise(0.25, { vol: 0.6, freq: 600 }); this.tone(90, 0.2, { type: "triangle", vol: 0.3, slide: -30 }); }
-  water() { for (let i = 0; i < 4; i++) this.tone(500 + Math.random() * 500, 0.1, { vol: 0.12, at: i * 0.07, slide: 300 }); }
-  join() { this.tone(520, 0.14, { vol: 0.18 }); this.tone(780, 0.2, { vol: 0.15, at: 0.1 }); }
-  done() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.3, { vol: 0.2, at: i * 0.11, type: "triangle" })); }
+  water() { for (let i = 0; i < 4; i++) this.tone(500 + Math.random() * 500, 0.1, { vol: 0.1, at: i * 0.07, slide: 300 }); this.noise(0.35, { vol: 0.12, freq: 2200, type: "bandpass", q: 0.8 }); }
+  join() { this.tone(520, 0.14, { vol: 0.16 }); this.tone(780, 0.2, { vol: 0.13, at: 0.1 }); }
+  done() { this.melody(["D5", "E5", "F#5", "A5"], [0.11, 0.11, 0.11, 0.4], { vol: 0.32, bus: "sfx" }); }
+  ui() { this.tone(880, 0.05, { vol: 0.08, type: "triangle" }); }
+  /* ---------- the tale's objects ---------- */
+  tok() { this.tone(1800, 0.04, { vol: 0.12, type: "triangle" }); this.tone(1300, 0.05, { vol: 0.08, at: 0.03 }); } // an egg set down on a mat
+  crack() { this.noise(0.04, { vol: 0.25, freq: 3500, type: "highpass" }); this.noise(0.06, { vol: 0.12, freq: 2500, type: "bandpass", at: 0.05 }); }
+  cloth() { this.noise(0.22, { vol: 0.12, freq: 1800, type: "bandpass", q: 0.5 }); this.noise(0.12, { vol: 0.08, freq: 3000, type: "bandpass", at: 0.15 }); }
+  fan() { for (let i = 0; i < 3; i++) this.noise(0.12, { vol: 0.14, freq: 500 + i * 80, type: "bandpass", q: 0.6, at: i * 0.17 }); this.crackle(0.5); }
+  wood() { this.noise(0.08, { vol: 0.35, freq: 900 }); this.tone(180, 0.12, { type: "triangle", vol: 0.2, at: 0.02 }); this.noise(0.07, { vol: 0.25, freq: 1300, at: 0.12 }); }
+  // an axe biting into dry wood: a hard click, the knock of the trunk, a short crackle of splinters
+  chop(vol = 1, dist = 0) {
+    const v = vol * Math.max(0.05, 1 - dist / 30);
+    this.noise(0.03, { vol: 0.5 * v, freq: 4000, type: "highpass" }); this.tone(150, 0.14, { type: "triangle", vol: 0.45 * v, slide: -50 });
+    this.noise(0.18, { vol: 0.25 * v, freq: 1100, type: "bandpass", q: 1.2, at: 0.02 });
+  }
+  fall() { this.noise(0.9, { vol: 0.4, freq: 500, decay: 1 }); this.tone(70, 0.6, { type: "triangle", vol: 0.4, at: 0.6, slide: -25 }); this.noise(0.4, { vol: 0.35, freq: 900, at: 0.62 }); }
+  // a hen: a few short clucks, sometimes the long «bagawk»
+  cluck(vol = 1) {
+    const n = 2 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) this.tone(420 + Math.random() * 80, 0.07, { type: "sawtooth", vol: 0.12 * vol, at: i * 0.13, slide: -140, filter: ["bandpass", 1100, 2.5] });
+    if (Math.random() < 0.4) this.tone(640, 0.3, { type: "sawtooth", vol: 0.13 * vol, at: n * 0.13 + 0.05, slide: 200, filter: ["bandpass", 1300, 2] });
+  }
+  rooster(vol = 1) {
+    const seq = [[560, 0.12, 80], [700, 0.12, 60], [820, 0.18, -40], [760, 0.75, -180]]; let t = 0;
+    for (const [f, d, s] of seq) { this.tone(f, d, { type: "sawtooth", vol: 0.14 * vol, at: t, slide: s, filter: ["bandpass", 1500, 3], attack: 0.02 }); t += d + 0.03; }
+  }
+  // plucked string (Karplus–Strong) and a melody in the pentatonic scale
+  pluck(freq, at = 0, { vol = 0.3, bus = "music", dur = 1.6 } = {}) {
+    const c = this.ctx; if (!c || !this.on) return;
+    this.pl = this.pl || new Map(); const key = Math.round(freq);
+    if (!this.pl.has(key)) {
+      const sr = c.sampleRate, N = Math.round(sr / freq), len = Math.floor(sr * dur), b = c.createBuffer(1, len, sr), d = b.getChannelData(0);
+      for (let i = 0; i < N; i++) d[i] = Math.random() * 2 - 1;
+      for (let i = N; i < len; i++) d[i] = 0.497 * (d[i - N] + d[i - N + 1 < i ? i - N + 1 : i - N]);
+      this.pl.set(key, b);
+    }
+    const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(); s.buffer = this.pl.get(key); f.type = "lowpass"; f.frequency.value = 3200; g.gain.value = vol;
+    s.connect(f); f.connect(g); g.connect(this._out(bus)); s.start(c.currentTime + at);
+  }
+  melody(notes, durs, { vol = 0.3, bus = "music", at = 0 } = {}) { let t = at; notes.forEach((n, i) => { if (n) this.pluck(PENTA[n] || n, t, { vol, bus }); t += durs[i % durs.length]; }); return t; }
+  // the tale's theme: a lilting 6/8 phrase, answered an octave lower
+  theme() { const t = this.melody(["A4", "B4", "D5", "E5", "D5", "B4", "A4", null, "F#4", "A4", "B4", "A4"], [0.22, 0.22, 0.44, 0.22, 0.22, 0.44, 0.44, 0.22, 0.22, 0.22, 0.22, 0.9], { vol: 0.3 }); this.melody(["D4", null, "A3", null, "D4", null, "E4", "D4"], [0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.44, 0.9], { vol: 0.2 }); return t; }
+  chime() { this.melody(["E5", "B4", "A4"], [0.18, 0.18, 0.6], { vol: 0.25 }); }
+  // the daluka drum: deep strokes in the centre, bright slaps at the rim, a 6/8 dance pattern
+  drums(bars = 2) {
+    const c = this.ctx; if (!c) return; const u = 0.19, pat = "D.tD.t.tD.tt"; let t = 0;
+    for (let b = 0; b < bars; b++) for (const ch of pat) {
+      if (ch === "D") { this.tone(95, 0.34, { type: "sine", vol: 0.5, at: t, slide: -40, bus: "music" }); this.noise(0.05, { vol: 0.15, freq: 300, at: t, bus: "music" }); }
+      if (ch === "t") { this.noise(0.07, { vol: 0.25, freq: 1100, type: "bandpass", q: 1.5, at: t, bus: "music" }); this.tone(330, 0.06, { vol: 0.08, at: t, type: "triangle", bus: "music" }); }
+      t += u;
+    }
+  }
+  // the zaghrouta: a high voice trilled fast with the tongue, several women together, rising at the end
+  zaghrouta(voices = 3) {
+    const c = this.ctx; if (!c || !this.on) return;
+    for (let v = 0; v < voices; v++) {
+      const t0 = c.currentTime + v * 0.18 + Math.random() * 0.1, dur = 1.9 + Math.random() * 0.5, f0 = 1150 + v * 90 + Math.random() * 60;
+      const o = c.createOscillator(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(), g = c.createGain(), trill = c.createOscillator(), tg = c.createGain(), env = c.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(f0 * 0.8, t0); o.frequency.linearRampToValueAtTime(f0, t0 + 0.25); o.frequency.linearRampToValueAtTime(f0 * 1.12, t0 + dur);
+      f1.type = "bandpass"; f1.frequency.value = 2600; f1.Q.value = 5; f2.type = "bandpass"; f2.frequency.value = f0 * 1.05; f2.Q.value = 2; // the bright «ii» of the voice
+      trill.frequency.value = 7.5 + Math.random(); tg.gain.value = 0.5; g.gain.value = 0.5; trill.connect(tg); tg.connect(g.gain); // tongue trill: the loudness flutters
+      const vib = c.createGain(); vib.gain.value = 25; trill.connect(vib); vib.connect(o.frequency);
+      env.gain.setValueAtTime(0.0001, t0); env.gain.exponentialRampToValueAtTime(0.16, t0 + 0.15); env.gain.setValueAtTime(0.16, t0 + dur - 0.25); env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(env); env.connect(this._out("music"));
+      o.start(t0); trill.start(t0); o.stop(t0 + dur + 0.05); trill.stop(t0 + dur + 0.05);
+    }
+  }
+  crackle(vol = 1) { for (let i = 0; i < 4; i++) this.noise(0.012, { vol: (0.1 + Math.random() * 0.2) * vol, freq: 2500 + Math.random() * 3000, type: "highpass", at: Math.random() * 0.4, bus: "amb" }); }
+  bubble(vol = 1) { for (let i = 0; i < 3; i++) this.tone(250 + Math.random() * 350, 0.06, { vol: 0.08 * vol, at: Math.random() * 0.3, slide: 250, bus: "amb" }); }
+  creak(vol = 1) { this.tone(95 + Math.random() * 30, 0.9, { type: "sawtooth", vol: 0.05 * vol, slide: 40, filter: ["bandpass", 650, 6], bus: "amb", attack: 0.15 }); }
+  // footsteps: soft on sand, firmer on packed earth, a thud for camel feet
+  step(surface = "sand", vol = 1) {
+    if (surface === "camel") { this.tone(70, 0.12, { type: "triangle", vol: 0.12 * vol, slide: -20 }); this.noise(0.08, { vol: 0.08 * vol, freq: 400 }); return; }
+    this.noise(surface === "earth" ? 0.06 : 0.09, { vol: (surface === "earth" ? 0.09 : 0.07) * vol, freq: surface === "earth" ? 1400 : 900, type: "lowpass" });
+  }
+  /* ---------- ambience ---------- */
+  // kind: "oasis" (wind, a few birds), "nile" (river, sparrows, doves), "night" (crickets, soft wind)
+  setAmbience(kind) {
+    if (!this.ctx) { this.pendingAmb = kind; return; }
+    if (this.amb === kind) return; this.amb = kind;
+    for (const l of Object.values(this.loops)) { try { l.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.4); l.src.stop(this.ctx.currentTime + 1.5); } catch { /* already stopped */ } }
+    this.loops = {};
+    const c = this.ctx, loop = (name, freq, type, q, vol, lfoF = 0.07, lfoD = 0.3) => {
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), l = c.createOscillator(), lg = c.createGain();
+      s.buffer = this.noiseBuf; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q; g.gain.value = 0;
+      l.frequency.value = lfoF; lg.gain.value = vol * lfoD; l.connect(lg); lg.connect(g.gain);
+      s.connect(f); f.connect(g); g.connect(this._out("amb")); s.start(); l.start(); g.gain.setTargetAtTime(vol, c.currentTime, 1.2);
+      this.loops[name] = { src: s, g, base: vol };
+    };
+    if (kind === "nile") { loop("river", 520, "lowpass", 0.6, 0.16, 0.11, 0.35); loop("ripple", 1900, "bandpass", 1.2, 0.025, 0.31, 0.6); }
+    if (kind === "oasis") loop("wind", 380, "bandpass", 0.5, 0.07, 0.05, 0.6);
+    if (kind === "night") loop("wind", 300, "bandpass", 0.5, 0.04, 0.04, 0.5);
+  }
+  // per frame: one-shot ambience and distance-faded loops. near: { river, fire, sagia, pot } distances in metres
+  update(dt, near = {}) {
+    if (!this.ctx || !this.on) return;
+    this.t += dt; const every = (k, a, b) => { if ((this.next[k] ?? 0) > this.t) return false; this.next[k] = this.t + a + Math.random() * (b - a); return true; };
+    if (this.loops.river && near.river !== undefined) this.loops.river.g.gain.setTargetAtTime(this.loops.river.base * Math.max(0.25, 1 - near.river / 60), this.ctx.currentTime, 0.5);
+    if (this.amb === "nile") {
+      if (every("sparrow", 1.5, 5)) { const n = 2 + Math.floor(Math.random() * 4), f = 3200 + Math.random() * 1500; for (let i = 0; i < n; i++) this.tone(f + Math.random() * 400, 0.05, { vol: 0.03, at: i * 0.09, slide: -900, bus: "amb" }); }
+      if (every("dove", 9, 18)) { const f = 400 + Math.random() * 30; [0, 0.5, 0.85].forEach((at, i) => this.tone(f * (i === 2 ? 0.9 : 1), i === 2 ? 0.55 : 0.3, { vol: 0.045, at, attack: 0.08, bus: "amb", filter: ["lowpass", 900, 0.7] })); }
+    }
+    if (this.amb === "oasis" && every("bird", 4, 10)) { const f = 2500 + Math.random() * 1200; for (let i = 0; i < 3; i++) this.tone(f, 0.08, { vol: 0.025, at: i * 0.14, slide: 600, bus: "amb" }); }
+    if (this.amb === "night" && every("cricket", 0.4, 1.2)) { const f = 4300 + Math.random() * 600, n = 3 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) this.tone(f, 0.025, { vol: 0.03, at: i * 0.055, type: "triangle", bus: "amb" }); }
+    if (near.fire !== undefined && near.fire < 9 && every("crk", 0.12, 0.45)) this.crackle(Math.max(0, 1 - near.fire / 9) * (near.fireLevel ?? 1));
+    if (near.pot !== undefined && near.pot < 6 && near.boil > 0 && every("bub", 0.25, 0.6)) this.bubble((1 - near.pot / 6) * near.boil);
+    if (near.sagia !== undefined && near.sagia < 22 && every("sagia", 2.6, 4.2)) this.creak(1 - near.sagia / 22);
+  }
 }

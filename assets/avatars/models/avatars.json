@@ -1,5 +1,5 @@
 {
- "generated": "2026-10-25T01:38:08.312Z",
+ "generated": "2026-12-22T18:06:34.016Z",
  "avatars": [
   {
    "id": "m-thobe-shemagh",
@@ -71,13 +71,113 @@
    "kb": 293,
    "hip": 0.757,
    "src": "Children/Female_Child_02"
+  },
+  {
+   "id": "m-sultan",
+   "kind": "man",
+   "g": "m",
+   "file": "models/avatars/m-sultan.glb",
+   "tris": 7292,
+   "kb": 300,
+   "hip": 0.895,
+   "src": "Adults/Male_Adult_15"
+  },
+  {
+   "id": "m-prince",
+   "kind": "man",
+   "g": "m",
+   "file": "models/avatars/m-prince.glb",
+   "tris": 7292,
+   "kb": 300,
+   "hip": 0.895,
+   "src": "Adults/Male_Adult_15"
+  },
+  {
+   "id": "m-wazir-son",
+   "kind": "man",
+   "g": "m",
+   "file": "models/avatars/m-wazir-son.glb",
+   "tris": 7292,
+   "kb": 300,
+   "hip": 0.895,
+   "src": "Adults/Male_Adult_15"
+  },
+  {
+   "id": "m-qadi-son",
+   "kind": "man",
+   "g": "m",
+   "file": "models/avatars/m-qadi-son.glb",
+   "tris": 7292,
+   "kb": 297,
+   "hip": 0.895,
+   "src": "Adults/Male_Adult_15"
+  },
+  {
+   "id": "m-hattab-son",
+   "kind": "man",
+   "g": "m",
+   "file": "models/avatars/m-hattab-son.glb",
+   "tris": 7292,
+   "kb": 288,
+   "hip": 0.895,
+   "src": "Adults/Male_Adult_15"
+  },
+  {
+   "id": "m-villager",
+   "kind": "man",
+   "g": "m",
+   "file": "models/avatars/m-villager.glb",
+   "tris": 7292,
+   "kb": 299,
+   "hip": 0.895,
+   "src": "Adults/Male_Adult_15"
+  },
+  {
+   "id": "f-sultana",
+   "kind": "woman",
+   "g": "f",
+   "file": "models/avatars/f-sultana.glb",
+   "tris": 6460,
+   "kb": 573,
+   "hip": 0.923,
+   "src": "Adults/Female_Adult_10"
+  },
+  {
+   "id": "f-toub-blue",
+   "kind": "woman",
+   "g": "f",
+   "file": "models/avatars/f-toub-blue.glb",
+   "tris": 6460,
+   "kb": 619,
+   "hip": 0.923,
+   "src": "Adults/Female_Adult_10"
+  },
+  {
+   "id": "f-toub-green",
+   "kind": "woman",
+   "g": "f",
+   "file": "models/avatars/f-toub-green.glb",
+   "tris": 6992,
+   "kb": 708,
+   "hip": 0.923,
+   "src": "Adults/Female_Adult_06"
+  },
+  {
+   "id": "b-village",
+   "kind": "boy",
+   "g": "m",
+   "file": "models/avatars/b-village.glb",
+   "tris": 7310,
+   "kb": 311,
+   "hip": 0.707,
+   "src": "Children/Male_Child_02"
   }
  ],
  "anims": {
   "m": {
    "g": "m",
    "file": "models/anims-m.glb",
-   "kb": 357,
+   "kb": 617,
    "clips": {
     "idle": {
      "speed": 0,
@@ -113,13 +213,43 @@
      "speed": 0,
      "hip": 0.594,
      "duration": 9.967
+    },
+    "talk": {
+     "speed": 0,
+     "hip": 0.894,
+     "duration": 5.967
+    },
+    "listen": {
+     "speed": 0,
+     "hip": 0.893,
+     "duration": 4.967
+    },
+    "crouch": {
+     "speed": 0,
+     "hip": 0.421,
+     "duration": 3.967
+    },
+    "cheer": {
+     "speed": 0,
+     "hip": 0.872,
+     "duration": 4.467
+    },
+    "shrug": {
+     "speed": 0,
+     "hip": 0.895,
+     "duration": 1.833
+    },
+    "think": {
+     "speed": 0,
+     "hip": 0.896,
+     "duration": 4.967
     }
    }
   },
   "f": {
    "g": "f",
    "file": "models/anims-f.glb",
-   "kb": 350,
+   "kb": 620,
    "clips": {
     "idle": {
      "speed": 0,
@@ -155,6 +285,36 @@
      "speed": 0,
      "hip": 0.611,
      "duration": 9.967
+    },
+    "talk": {
+     "speed": 0,
+     "hip": 0.921,
+     "duration": 5.967
+    },
+    "listen": {
+     "speed": 0,
+     "hip": 0.916,
+     "duration": 4.967
+    },
+    "crouch": {
+     "speed": 0,
+     "hip": 0.328,
+     "duration": 3.967
+    },
+    "cheer": {
+     "speed": 0,
+     "hip": 0.92,
+     "duration": 4.467
+    },
+    "shrug": {
+     "speed": 0,
+     "hip": 0.921,
+     "duration": 1.833
+    },
+    "think": {
+     "speed": 0,
+     "hip": 0.919,
+     "duration": 4.967
     }
    }
   }

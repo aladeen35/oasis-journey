@@ -101,7 +101,7 @@ await p.evaluate(() => { __game.caravan.d = __game.caravan.L - 6; }); await p.wa
 await view("c4-caravan", V.caravan.x - 9, V.caravan.z - 6, V.caravan.x + 4, V.caravan.z + 3, 1.4, 0.3);
 ok((await talk()) === "رحّب بالقافلة", "welcome button");
 ok((await step()) === 25, "journey complete");
-ok(await p.evaluate(() => document.querySelector("#qTitle").textContent.includes("انتهت")), "final quest text");
+ok(await p.evaluate(() => document.querySelector("#qTitle").textContent.includes("انتهى")), "final quest text");
 await p.click("#menuBtn"); await p.waitForTimeout(300); await p.screenshot({ path: out + "/c4-skills.png" });
 ok(await p.evaluate(() => document.querySelectorAll("#skills .on").length >= 8), "all skills learned");
 ok(errs.length === 0, "no page errors " + errs.slice(0, 3).join(" | "));

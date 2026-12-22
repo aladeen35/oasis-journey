@@ -1,0 +1,17 @@
+// The people of the tales. Each one is a Rocketbox base model recoloured for Sudan (see tools/build-avatars.mjs)
+// plus accessories the app fixes to its bones: turban (imma), shawl over the shoulders, sword, cane, axe, prayer beads.
+export const CAST = {
+  sultan: { id: "m-sultan", kind: "man", name: "السلطان", color: "#C9A24B", acc: ["immaBig", "shawl:#F3E7C8:#C9A24B", "cane"], h: 1.0 },
+  sultana: { id: "f-sultana", kind: "woman", name: "السلطانة", color: "#C9A24B", acc: [], h: 1.0 },
+  prince: { id: "m-prince", kind: "man", name: "ود السلطان", color: "#E9B85A", acc: ["imma", "shawl:#1F6D6A:#E9B85A", "sword"], h: 0.985 },
+  wazir: { id: "m-wazir-son", kind: "man", name: "ود الوزير", color: "#7A4A9A", acc: ["imma", "shawl:#6B3F8C:#E9B85A"], h: 1.0 },
+  qadi: { id: "m-qadi-son", kind: "man", name: "ود القاضي", color: "#3D3A36", acc: ["imma", "shawl:#3A3632:#d9cdb4", "beads"], h: 0.99 },
+  hattab: { id: "m-hattab-son", kind: "man", name: "ود الحطّاب", color: "#8a5a32", acc: ["axe"], h: 0.975 },
+  // townsfolk (no name tags)
+  man1: { id: "m-villager", kind: "man", acc: ["imma"], h: 1.0 },
+  man2: { id: "m-villager", kind: "man", acc: ["imma", "shawl:#E9E3D3"], h: 0.97 },
+  woman1: { id: "f-toub-blue", kind: "woman", acc: [], h: 1.0 },
+  woman2: { id: "f-toub-green", kind: "woman", acc: [], h: 0.98 },
+  boy1: { id: "b-village", kind: "boy", acc: [], h: 1.0 },
+  grandma: { id: "f-sudan-toub-orange", kind: "woman", name: "الجدّة حليمة", color: "#E9A23B", acc: [], h: 0.97 },
+};

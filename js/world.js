@@ -18,9 +18,10 @@ export function pbr(name, rep, extra = {}) {
   return new THREE.MeshStandardMaterial({ map: tex(`tex/${name}/diff.jpg`, { srgb: true, rep }), normalMap: tex(`tex/${name}/nor.jpg`, { rep }), roughness: 0.9, ...extra });
 }
 // seeded RNG so the world is the same for every player
+export const sstepX = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const N = new ImprovedNoise();
-const fbm = (x, z, o = 4) => { let a = 0, f = 1, w = 0.5; for (let i = 0; i < o; i++) { a += w * N.noise(x * f, 0.37 * i, z * f); f *= 2.03; w *= 0.5; } return a; };
+export const fbm = (x, z, o = 4) => { let a = 0, f = 1, w = 0.5; for (let i = 0; i < o; i++) { a += w * N.noise(x * f, 0.37 * i, z * f); f *= 2.03; w *= 0.5; } return a; };
 const sstep = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 
 /* ---------------- layout ---------------- */
@@ -35,6 +36,14 @@ export const SPOTS = {
 export const BOUNDS = { x: 4, z: 8, r: 78 };
 // solid circles {x, z, r} for the character controller and the camera
 export const COLLIDERS = [];
+// solid wall segments {ax, az, bx, bz, r} (half thickness): house walls, the palace enclosure
+export const WALLS = [];
+// a solid rectangle centred at (cx, cz), w along its local x, d along local z, turned by ry
+export function wallRect(cx, cz, w, d, ry = 0, r = 0.15) {
+  const c = Math.cos(ry), s = Math.sin(ry), P = (x, z) => [cx + x * c + z * s, cz - x * s + z * c];
+  const q = [P(-w / 2, -d / 2), P(w / 2, -d / 2), P(w / 2, d / 2), P(-w / 2, d / 2)];
+  for (let i = 0; i < 4; i++) { const [ax, az] = q[i], [bx, bz] = q[(i + 1) % 4]; WALLS.push({ ax, az, bx, bz, r }); }
+}
 export function pondR(x, z) { const a = Math.atan2(z - POND.z, x - POND.x); return 15 + 2.6 * Math.sin(3 * a + 1) + 1.8 * Math.cos(5 * a) + 1.2 * Math.sin(7 * a + 2); }
 const FLATS = [[SPOTS.village, 13], [SPOTS.build, 7], [SPOTS.well, 6], [SPOTS.seedling, 3], [SPOTS.rabbits, 11, 2.2], [SPOTS.pen, 6]];
 // the fishing jetty: from the bank toward the middle of the pond, its deck walkable over deep water
@@ -45,10 +54,20 @@ export const JETTY = (() => {
 })();
 // ground height, including walkable decks
 export function groundAt(x, z) {
+  if (REGION.ground) return REGION.ground(x, z);
+  if (REGION.height) return REGION.height(x, z);
   const h = height(x, z), J = JETTY, dx = x - J.root.x, dz = z - J.root.z, t = dx * J.dir.x + dz * J.dir.z, s = dx * J.dir.z - dz * J.dir.x;
   return t > -0.2 && t < J.len && Math.abs(s) < J.w / 2 ? Math.max(h, J.y) : h;
 }
+// regions: the oasis (training) is built here; another region registers its own ground and play area
+export const REGION = { id: "oasis", height: null, ground: null };
+export function setRegion(id, { height: h = null, ground = null, bounds = null, water = null } = {}) {
+  REGION.id = id; REGION.height = h; REGION.ground = ground;
+  if (bounds) Object.assign(BOUNDS, bounds);
+  if (water !== null) POND.y = water;
+}
 export function height(x, z) {
+  if (REGION.height) return REGION.height(x, z);
   const r = Math.hypot(x - 4, z);
   const wx = x * 0.010, wz = z * 0.010;
   const warp = 0.9 * N.noise(wx * 0.7, 1.3, wz * 0.7);
@@ -65,16 +84,17 @@ export function height(x, z) {
 
 /* ---------------- terrain ---------------- */
 // a grid that is dense near the oasis (about 1 m) and coarse at the horizon
-export function terrain({ seg = 256, size = 1000 } = {}) {
+export function terrain({ seg = 256, size = 1000, center = [4, 8], wet = null, dirt: dirtFn = null, dig = null } = {}) {
   const half = size / 2, a = 0.22, warp = u => Math.sign(u) * (a * Math.abs(u) + (1 - a) * Math.abs(u) ** 3) * half;
   const n = seg + 1, pos = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), spl = new Float32Array(n * n), uv = new Float32Array(n * n * 2);
   const c = new THREE.Color(), wetC = new THREE.Color(0.55, 0.47, 0.38);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const k = j * n + i, x = 4 + warp(i / seg * 2 - 1), z = 8 + warp(j / seg * 2 - 1), y = height(x, z);
+    const k = j * n + i, x = center[0] + warp(i / seg * 2 - 1), z = center[1] + warp(j / seg * 2 - 1), y = height(x, z);
     pos.set([x, y, z], k * 3); uv.set([x / 10, z / 10], k * 2);
-    const r = Math.hypot(x - 4, z), pd = Math.hypot(x - POND.x, z - POND.z) - pondR(x, z);
-    let dirt = (1 - sstep(30, 62, r + fbm(x * 0.05, z * 0.05, 3) * 22)) * 0.95;
-    for (const [q, rr, base] of FLATS) if (!base) dirt = Math.max(dirt, 1 - sstep(rr - 2, rr + 6, Math.hypot(x - q.x, z - q.z)));
+    const r = Math.hypot(x - 4, z), pd = wet ? wet(x, z) : Math.hypot(x - POND.x, z - POND.z) - pondR(x, z);
+    let dirt;
+    if (dirtFn) dirt = dirtFn(x, z, fbm);
+    else { dirt = (1 - sstep(30, 62, r + fbm(x * 0.05, z * 0.05, 3) * 22)) * 0.95; for (const [q, rr, base] of FLATS) if (!base) dirt = Math.max(dirt, 1 - sstep(rr - 2, rr + 6, Math.hypot(x - q.x, z - q.z))); }
     spl[k] = dirt;
     const v = fbm(x * 0.006, z * 0.006, 3);
     c.setRGB(1.0 + v * 0.22, 1.0 + v * 0.18, 1.0 + v * 0.1);
@@ -90,7 +110,7 @@ export function terrain({ seg = 256, size = 1000 } = {}) {
   const m = new THREE.MeshStandardMaterial({ map: tex("tex/sand_03/diff.jpg", { srgb: true }), normalMap: tex("tex/sand_03/nor.jpg"), vertexColors: true, roughness: 0.95 });
   const dirt = tex("tex/dry_ground_01/diff.jpg", { srgb: true }), dirtN = tex("tex/dry_ground_01/nor.jpg"), earth = tex("tex/coast_sand_01/diff.jpg", { srgb: true });
   const ripple = rippleNormals();
-  const U = { digC: { value: new THREE.Vector2(SPOTS.well.x, SPOTS.well.z) }, digR: { value: 0 }, tDirt: { value: dirt }, tDirtN: { value: dirtN }, tRip: { value: ripple }, tEarth: { value: earth } };
+  const U = { digC: { value: dig ? new THREE.Vector2(dig[0], dig[1]) : new THREE.Vector2(SPOTS.well.x, SPOTS.well.z) }, digR: { value: 0 }, tDirt: { value: dirt }, tDirtN: { value: dirtN }, tRip: { value: ripple }, tEarth: { value: earth } };
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float splat; varying float vSplat; varying vec3 vWp; varying vec3 vWn;")
@@ -143,11 +163,11 @@ export function waterNormals(size = 256) {
   return normalTex(H, size, 2.2);
 }
 // cheaper water for phones: env reflections + two scrolling normal maps, no reflection render pass
-export function simpleWater(radius = 30) {
+export function simpleWater(radius = 30, geo = null) {
   const nt = waterNormals();
   const m = new THREE.MeshPhysicalMaterial({ color: 0x0b3c33, roughness: 0.06, metalness: 0.0, normalMap: nt, normalScale: new THREE.Vector2(0.35, 0.35), clearcoat: 1, clearcoatRoughness: 0.08, transparent: true, opacity: 0.94 });
   nt.repeat.set(10, 10);
-  const mesh = new THREE.Mesh(new THREE.CircleGeometry(radius, 72), m); mesh.rotation.x = -Math.PI / 2; mesh.position.set(POND.x, POND.y, POND.z);
+  const mesh = new THREE.Mesh(geo || new THREE.CircleGeometry(radius, 72), m); mesh.rotation.x = -Math.PI / 2; mesh.position.set(geo ? 0 : POND.x, POND.y, geo ? 0 : POND.z);
   mesh.userData.tick = t => { nt.offset.set(t * 0.006, t * 0.004); };
   return mesh;
 }

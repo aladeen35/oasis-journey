@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { model, mats, dateCluster, stonePickup, strawBundle, branch } from "./world.js";
 import { heldHare, fish } from "./animals.js";
+import { eggMesh, bundleMesh, fanMesh } from "./nile.js";
 
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const BASKET_DATES = 6;
@@ -102,7 +103,22 @@ function fishString() {
   g.userData.items = out; return g;
 }
 
-const KEYS = ["dates", "stones", "bucket", "tool", "bricks", "straw", "wood", "bowl", "hare", "fish"];
+// a basket of eggs (the date basket with eggs inside)
+function eggBasket() {
+  const g = basket(); g.userData.dates.forEach(d => d.removeFromParent()); const eggs = [];
+  for (let i = 0; i < 9; i++) { const e = eggMesh(); const a = i * 2.4, r = 0.035 * (i % 3); e.position.set(Math.cos(a) * r, 0.035 + Math.floor(i / 3) * 0.04, Math.sin(a) * r); e.rotation.z = 1.3; e.visible = false; g.add(e); eggs.push(e); }
+  g.userData.eggs = eggs; return g;
+}
+function bundles() { const g = new THREE.Group(), out = []; for (let i = 0; i < 3; i++) { const b = bundleMesh([0xC8501E, 0x1f6d6a, 0x7a4a9a][i]); b.scale.setScalar(0.85); b.position.set((i - 1) * 0.08, -0.17 - (i % 2) * 0.03, 0.02 * i); b.visible = false; g.add(b); out.push(b); } g.userData.items = out; return g; }
+function axeTool() {
+  const g = new THREE.Group(); const wood = new THREE.MeshStandardMaterial({ color: 0x7a5434, roughness: 0.7 }), iron = new THREE.MeshStandardMaterial({ color: 0x5c5c5e, roughness: 0.45, metalness: 0.7 });
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.02, 0.85, 8), wood); h.position.y = 0.42; g.add(h);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.1, 0.16), iron); b.position.set(0, 0.8, 0.07); g.add(b);
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.15, 0.03), iron); edge.position.set(0, 0.8, 0.16); g.add(edge);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+
+const KEYS = ["dates", "stones", "bucket", "tool", "bricks", "straw", "wood", "bowl", "hare", "fish", "eggs", "bundle"];
 export class Gear {
   constructor(av) {
     this.av = av; this.state = Object.fromEntries(KEYS.map(k => [k, 0]));
@@ -110,7 +126,8 @@ export class Gear {
     this.bricks = bricks(); this.sticks = sticks(); this.bowl = bowl(); this.stirrer = stirrer();
     this.straw = strawBundle(); this.straw.scale.set(0.42, 0.5, 0.5);
     this.hare = heldHare(); this.rod = rod(); this.torch = torch(); this.fish = fishString();
-    this.all = [this.basket, this.stones, this.hoe, this.bricks, this.sticks, this.bowl, this.stirrer, this.straw, this.hare, this.rod, this.torch, this.fish];
+    this.eggB = eggBasket(); this.bundles = bundles(); this.fan = fanMesh(); this.axe = axeTool();
+    this.all = [this.basket, this.stones, this.hoe, this.bricks, this.sticks, this.bowl, this.stirrer, this.straw, this.hare, this.rod, this.torch, this.fish, this.eggB, this.bundles, this.fan, this.axe];
     for (const o of this.all) { o.visible = false; av.root.add(o); }
     bucket(av.kind === "boy" || av.kind === "girl" ? 0.58 : 0.72).then(b => { this.bucket = b; b.visible = false; av.root.add(b); this.set(this.state, true); }).catch(e => console.warn("bucket", e));
     av.gear = this;
@@ -127,6 +144,9 @@ export class Gear {
     this.sticks.visible = n.wood > 0; this.sticks.userData.items.forEach((d, i) => { d.visible = i < n.wood; });
     this.bowl.visible = !!n.bowl; this.straw.visible = !!n.straw;
     this.hoe.visible = n.tool === 1; this.stirrer.visible = n.tool === 2; this.rod.visible = n.tool === 3; this.torch.visible = n.tool === 4;
+    this.fan.visible = n.tool === 5; this.axe.visible = n.tool === 6;
+    this.eggB.visible = n.eggs > 0; this.eggB.userData.eggs.forEach((d, i) => { d.visible = i < n.eggs; });
+    this.bundles.visible = n.bundle > 0; this.bundles.userData.items.forEach((d, i) => { d.visible = i < n.bundle; });
     this.hare.visible = !!n.hare; this.fish.visible = n.fish > 0; this.fish.userData.items.forEach((d, i) => { d.visible = i < n.fish; });
     if (this.bucket) { this.bucket.visible = n.bucket > 0 && !n.tool; this.bucket.userData.water.visible = n.bucket === 2; }
     this.av.carryW = n.stones > 0 || n.bricks > 0 || n.wood > 0 || n.bowl || n.hare ? 1 : 0;
@@ -146,12 +166,15 @@ export class Gear {
     if (this.bricks.visible) hug(this.bricks, 0.0);
     if (this.sticks.visible) hug(this.sticks, 0.02);
     if (this.bowl.visible) hug(this.bowl, 0.0);
+    if (this.eggB.visible) { this.eggB.position.copy(toLocal(L.clone())); this.eggB.position.y -= this.eggB.userData.top - 0.02; this.eggB.position.x += 0.02; }
+    if (this.bundles.visible) { this.bundles.position.copy(toLocal((this.eggB.visible ? R : L).clone())); }
+    if (this.fan.visible) { const t = performance.now() * 0.001; this.fan.position.copy(toLocal(R.clone())); this.fan.quaternion.setFromUnitVectors(UP, V3.set(0.1 + 0.5 * Math.sin(t * 14), 0.5, 0.8).normalize()); }
     if (this.hare.visible) { hug(this.hare, -0.02); this.hare.rotation.y = 0; }
     if (this.fish.visible) { this.fish.position.copy(toLocal(L.clone())); this.fish.position.x += 0.02; }
     if (this.rod.visible) { this.rod.position.copy(toLocal(R.clone())); this.rod.quaternion.setFromUnitVectors(UP, V3.set(0.08, 0.75, 0.65).normalize()); }
     if (this.torch.visible) { this.torch.position.copy(toLocal(R.clone())); this.torch.position.y -= 0.12; this.torch.quaternion.setFromUnitVectors(UP, V3.set(-0.1, 0.95, 0.3).normalize()); const f = this.torch.userData.flame, t = performance.now() * 0.001; f.scale.set(1 + 0.15 * Math.sin(t * 17), 1 + 0.25 * Math.sin(t * 11), 1 + 0.15 * Math.cos(t * 13)); }
     if (this.straw.visible) { const h = toLocal(av.headTop(V3)); this.straw.position.set(h.x, h.y - 0.02, h.z); }
-    for (const tool of [this.hoe, this.stirrer]) if (tool.visible) {
+    for (const tool of [this.hoe, this.stirrer, this.axe]) if (tool.visible) {
       // the handle runs from behind the hands, through them, toward the ground in front
       const hands = toLocal(L.clone().add(R).multiplyScalar(0.5)), chest = V3.set(0, av.height * 0.72, 0.05);
       const dir = hands.clone().sub(chest).normalize();

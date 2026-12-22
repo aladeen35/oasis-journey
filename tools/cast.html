@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cast lineup</title>
+<!-- Shows every character of the tales side by side (front and three-quarter), to check outfits and accessories.
+     ?pose=talk|listen|crouch|walk  ?ids=prince,wazir -->
+<script type="importmap">{ "imports": { "three": "../vendor/three.js", "three/addons": "../vendor/addons.js" } }</script>
+<style>body{margin:0;background:#c9b493}</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { AvatarLib, Avatar } from "../js/avatars.js";
+import { CAST } from "../js/cast.js";
+const q = new URLSearchParams(location.search);
+const ids = (q.get("ids") || "sultan,sultana,prince,wazir,qadi,hattab,man1,man2,woman1,woman2,boy1").split(",");
+const W = 1800, H = 900;
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.setPixelRatio(1);
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.85; R.shadowMap.enabled = true;
+document.body.append(R.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xd9c4a0);
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0xa07a50, 1.4));
+const key = new THREE.DirectionalLight(0xfff0d8, 3); key.position.set(3, 6, 6); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -12, right: 12, top: 6, bottom: -2 }); scene.add(key);
+const fl = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshStandardMaterial({ color: 0xc8a878 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl);
+const lib = new AvatarLib("../assets/avatars/"); await lib.init();
+const av = []; const n = ids.length, gap = 1.25;
+for (let i = 0; i < n; i++) {
+  const c = CAST[ids[i]]; const a = new Avatar(lib, { ...c, name: q.get("names") ? c.name : "" }, { shadows: true }); await a.load();
+  a.root.position.set((i - (n - 1) / 2) * gap, 0, 0); a.root.rotation.y = q.get("turn") ? +q.get("turn") : (i % 2 ? 0.45 : -0.2); scene.add(a.root); av.push(a);
+  if (q.get("pose") && q.get("pose") !== "walk") a.setPose(q.get("pose"));
+}
+const cam = new THREE.PerspectiveCamera(q.get("zoom") ? 14 : 26, W / H, 0.1, 100);
+const cy = +(q.get("cy") || 0.95); cam.position.set(0, cy + 0.4, q.get("zoom") ? 22 : 15.5); cam.lookAt(0, cy, 0);
+const sp = q.get("pose") === "walk" ? 1.35 : 0;
+for (let k = 0; k < 90; k++) for (const a of av) a.update(1 / 30, { speed: sp });
+R.render(scene, cam); document.body.dataset.done = "1";
+</script>
+</body>
+</html>

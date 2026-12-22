@@ -1,6 +1,6 @@
 // Input (joystick, keys, drag to look, pinch/wheel to zoom), the walking controller and the follow camera.
 import * as THREE from "three";
-import { height, groundAt, COLLIDERS, BOUNDS, POND } from "./world.js";
+import { height, groundAt, COLLIDERS, WALLS, BOUNDS, POND } from "./world.js";
 
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -58,6 +58,12 @@ export function collide(ox, oz, nx, nz, r = 0.32) {
     const dx = nx - c.x, dz = nz - c.z, rr = c.r + r, d2 = dx * dx + dz * dz;
     if (d2 < rr * rr) { const d = Math.sqrt(d2) || 1e-4; nx = c.x + dx / d * rr; nz = c.z + dz / d * rr; }
   }
+  for (const w of WALLS) {
+    const ex = w.bx - w.ax, ez = w.bz - w.az, L2 = ex * ex + ez * ez || 1e-6;
+    const t = Math.max(0, Math.min(1, ((nx - w.ax) * ex + (nz - w.az) * ez) / L2)), px = w.ax + ex * t, pz = w.az + ez * t;
+    const dx = nx - px, dz = nz - pz, rr = w.r + r, d2 = dx * dx + dz * dz;
+    if (d2 < rr * rr) { const d = Math.sqrt(d2) || 1e-4; nx = px + dx / d * rr; nz = pz + dz / d * rr; }
+  }
   const deep = (x, z) => groundAt(x, z) < POND.y - 0.45;
   if (deep(nx, nz)) { if (!deep(nx, oz)) nz = oz; else if (!deep(ox, nz)) nx = ox; else { nx = ox; nz = oz; } }
   const bx = nx - BOUNDS.x, bz = nz - BOUNDS.z, bd = Math.hypot(bx, bz);
@@ -84,7 +90,7 @@ export class Player {
     const [jx, jy, run] = input.move();
     // camera controls
     const L = input.look;
-    if (L.dx || L.dy) { this.camYawT -= L.dx * 0.006; this.pitchT = THREE.MathUtils.clamp(this.pitchT + L.dy * 0.004, -0.05, 1.1); L.dx = L.dy = 0; }
+    if (L.dx || L.dy) { const ks = Player.sens || 1; this.camYawT -= L.dx * 0.006 * ks; this.pitchT = THREE.MathUtils.clamp(this.pitchT + L.dy * 0.004 * ks, -0.05, 1.1); L.dx = L.dy = 0; }
     if (L.zoom) { this.zoomT = THREE.MathUtils.clamp(this.zoomT + L.zoom, 0.55, 2.2); L.zoom = 0; }
     const cs = 1 - Math.exp(-dt * 10); this.camYaw += (this.camYawT - this.camYaw) * cs; this.pitch += (this.pitchT - this.pitch) * cs; this.zoom += (this.zoomT - this.zoom) * cs;
     // walking: input is relative to the camera
@@ -115,6 +121,12 @@ export class Player {
     return { moving: this.sp > 0.2 };
   }
   updateCamera(dt, y) {
+    // a scene camera (dialogue, picnic, story by the fire) overrides the follow camera
+    if (this.cine) {
+      const k = reduceMotion() ? 1 : 1 - Math.exp(-dt * 2.6);
+      this.camPos.lerp(this.cine.from, k); this.camLook.lerp(this.cine.look, k);
+      this.cam.position.copy(this.camPos); this.cam.lookAt(this.camLook); return;
+    }
     const H = this.av.height, portrait = innerWidth / innerHeight < 0.8, M = this.mount;
     const dist = (portrait ? 5.6 : 5.0) * this.zoom * (M ? 1.5 : 1);
     this.tgt.set(this.x, y + (M ? M.seat.y + H * 0.45 : H * 0.85) + 0.25 * this.zoom, this.z);
@@ -126,6 +138,12 @@ export class Player {
       const ex = this.x - c.x, ez = this.z - c.z, hx = Math.sin(this.camYaw), hz = Math.cos(this.camYaw);
       const b = ex * hx + ez * hz, cc = ex * ex + ez * ez - (c.r + 0.25) ** 2, disc = b * b - cc;
       if (cc > 0 && disc > 0) { const sHit = -b - Math.sqrt(disc), t = sHit / Math.max(cp, 0.2); if (sHit > 0 && t / dist < f) f = Math.max(0.25, t / dist - 0.04); }
+    }
+    // walls: march along the boom and stop before the first wall it would pass through
+    if (WALLS.length) for (let i = 1; i <= 14; i++) {
+      const t = i / 14 * dist * f * cp, px = this.x + Math.sin(this.camYaw) * t, pz = this.z + Math.cos(this.camYaw) * t;
+      let hit = false; for (const w of WALLS) { const ex = w.bx - w.ax, ez = w.bz - w.az, L2 = ex * ex + ez * ez || 1e-6, u = Math.max(0, Math.min(1, ((px - w.ax) * ex + (pz - w.az) * ez) / L2)); if (Math.hypot(px - w.ax - ex * u, pz - w.az - ez * u) < w.r + 0.25 && (w.h ?? 9) > this.tgt.y - groundAt(px, pz) - 0.6 + Math.sin(this.pitch) * t) { hit = true; break; } }
+      if (hit) { f = Math.max(0.2, (i - 1) / 14 * f); break; }
     }
     for (let i = 1; i <= 6; i++) { const t = i / 6 * dist * f, px = this.tgt.x + ux * t, pz = this.tgt.z + uz * t; if (height(px, pz) + 0.35 > this.tgt.y + uy * t) { f = Math.max(0.25, (i - 1) / 6 * f); break; } }
     this.want.set(this.tgt.x + ux * dist * f, this.tgt.y + uy * dist * f, this.tgt.z + uz * dist * f);

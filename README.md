@@ -1,6 +1,10 @@
-# رحلة الواحة — Oasis Journey (chapters one to four)
+# رحلة الواحة — Oasis Journey: Sudanese tales you play
 
-A 3D open-world family game in Arabic: walk through a desert oasis, help Grandma Halima, collect dates, dig a well
+A 3D family game in Arabic that tells Sudanese folk tales (الأحاجي). Grandma Halima tells each tale at night by the fire, and the players step into it.
+
+**The tales:** 1. «ود السلطان» in the Sultan's town on the Nile (`?r=nile`, `js/nile.js`, `js/tale-sultan.js`, cast in `js/cast.js`). Next: «فاطمة السمحة والغول» (stealth, disguise and a duel to free Fatna).
+
+**Training (the oasis, can be skipped):** walk through a desert oasis, help Grandma Halima, collect dates, dig a well
 together, build its stone rim and water a young palm. Chapter two: build a mud-brick hut and thatch its roof,
 gather firewood, cook porridge (عصيدة) over the fire and serve it to Grandma. Chapter three: water the animals, ride
 a camel or a donkey to the meadow, creep up on hares and bring them to the hutch, fish from the jetty and grill the catch.
@@ -17,7 +21,7 @@ welcome the lost caravan. Up to four players share one room by a 4-letter code.
 basket, stones, bucket, hoe; sent to other players as `c` in the presence state) · `js/player.js` controls and camera ·
 `js/quests.js` world state and quest chain · `js/net.js` online rooms · `js/main.js` boot, HUD, loop ·
 `tools/` one-off asset preparation (`make-looks.mjs` renders the start-screen portraits `assets/looks/*.webp`) · `tests/` Playwright checks (`smoke.mjs`, `play.mjs`: full chapter with two
-players, a late joiner and a reload; `chapter2.mjs`: the hut and the cooking; `chapter3.mjs`: chapters three and four).
+players, a late joiner and a reload; `chapter2.mjs`: the hut and the cooking; `chapter3.mjs`: chapters three and four; `tale-sultan.mjs`: the first tale from the storyteller's fire to the end). `tools/cast.html` shows the cast side by side; `tools/build-avatars.mjs` rebuilds the characters from Microsoft Rocketbox (needs `npm i three sharp @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer` locally).
 
 ## Artifact page
 Artifact pages cannot serve `.glb`; the models are uploaded as page assets and `assets/blobs.json` (published

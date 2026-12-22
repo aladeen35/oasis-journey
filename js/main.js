@@ -1,10 +1,14 @@
-// «رحلة الواحة» — Oasis Journey, chapters one to four. Boot, world, quests, online play and the frame loop.
+// «رحلة الواحة» — Oasis Journey: the training oasis (chapters one to four) and the tales, starting with «ود السلطان».
+// Boot, regions, quests, story scenes, online play and the frame loop.
 import * as THREE from "three";
 import { Water, EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from "three/addons";
 import * as W from "./world.js";
 import { AvatarLib, Avatar } from "./avatars.js";
 import { Gear } from "./gear.js";
 import { Input, Player, Remote, collide } from "./player.js";
+import { buildNile, nileHeight, nileWet, nileDirt, NILE, NILE_BOUNDS, WATER_Y, angareeb, zEdge, zFar } from "./nile.js";
+import * as TALE from "./tale-sultan.js";
+import { CAST } from "./cast.js";
 import { Mount, Hare, fish as fishMesh, trough as troughMesh, hutch as hutchMesh, jetty as jettyMesh, packs, thornBush, signalPile, heldHare } from "./animals.js";
 import { connect, newCode, cleanCode, Sender, MAX_PLAYERS } from "./net.js";
 import { emptyWorld, mergeWorld, total, bump, STEPS, STORY, stepIndex, GOALS, CARRY, CHAPTERS, chapterOf } from "./quests.js";
@@ -28,6 +32,15 @@ const Q = {
   high: { dpr: 2, shadows: 2048, palms: 95, grass: 4800, shrubs: 45, water: "reflect", post: true, seg: 300, lod: true },
 }[TIER] || null;
 const QT = Q ? TIER : "medium", QS = Q || { dpr: 1.5, shadows: 1024, palms: 80, grass: 2600, shrubs: 0, water: "simple", post: false, seg: 224, lod: false };
+// which place this page shows: the oasis (training, and the storyteller's fire) or the town of the first tale
+const REG = q.get("r") === "nile" ? "nile" : "oasis";
+const OUTRO = REG === "oasis" ? q.get("outro") : null;
+if (REG === "nile") W.setRegion("nile", { height: nileHeight, bounds: NILE_BOUNDS, water: WATER_Y });
+const settings = Object.assign({ music: 0.7, sfx: 0.9, amb: 0.6, text: "normal", sens: 1, joyLeft: false, reduce: false, vibrate: true, names: true }, store.get("settings", {}));
+function applySettings() {
+  document.body.classList.toggle("bigText", settings.text === "big"); document.body.classList.toggle("joyLeft", !!settings.joyLeft); document.body.classList.toggle("reduce", !!settings.reduce);
+  Player.sens = settings.sens; sfx?.setVolumes({ music: settings.music, sfx: settings.sfx, amb: settings.amb });
+}
 
 /* ---------- renderer ---------- */
 const canvas = $("#gl");
@@ -62,7 +75,7 @@ const sun = new THREE.DirectionalLight(0xffffff, 4.2); sun.castShadow = !!QS.sha
 if (QS.shadows) { sun.shadow.mapSize.set(QS.shadows, QS.shadows); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; const s = QS.shadows > 1024 ? 30 : 22; Object.assign(sun.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 220 }); sun.shadow.camera.updateProjectionMatrix(); }
 scene.add(sun, sun.target);
 // soft sky/ground fill so walls in shade keep their colour
-scene.add(new THREE.HemisphereLight(0xdfe8ff, 0xc89a66, 0.55));
+const hemi = new THREE.HemisphereLight(0xdfe8ff, 0xc89a66, 0.55); scene.add(hemi);
 const sunDir = new THREE.Vector3(0.5, 0.6, 0.3).normalize();
 // the sky ships as an 8-bit log-encoded PNG (artifact pages serve no .hdr): decode it back to linear floats
 async function sky() {
@@ -90,10 +103,29 @@ const ticks = [];
 let ground, water, well, sapling, grandma = null, fire, hut, pot, pile, heap;
 let troughW, hutchHares = [], hares = [], animals = [], pileB, beaconFire, smoke, skewers = [], bobber, line, caravan = null;
 const TROUGH = new THREE.Vector3(V.pen.x + 2.6, 0, V.pen.z + 1.2), J = W.JETTY;
-const items = []; // {id, kind: "d" date | "s" stone | "w" firewood, obj, ring, pos}
+const items = []; // {id, kind: "d" date | "s" stone | "w" firewood | "h" thorns | "e" egg nest, obj, ring, pos}
+const STORY_SEATS = {};
 const statics = new THREE.Group(); scene.add(statics); // never moves: merged after building
 function put(o, x, z, ry = 0, y = 0, parent = scene) { o.position.set(x, hY(x, z) + y, z); o.rotation.y = ry; parent.add(o); return o; }
+/* ---------- the town of the first tale ---------- */
+let tale = null, NW = null;
+async function buildNileWorld() {
+  ground = W.terrain({ seg: QS.seg, center: [0, 8], wet: nileWet, dirt: nileDirt, dig: [9999, 9999] }); scene.add(ground);
+  water = W.simpleWater(0, new THREE.PlaneGeometry(1400, 1400)); ticks.push(water.userData.tick); scene.add(water);
+  NW = buildNile(scene, statics, { palmsQ: Math.round(QS.palms * 0.8), lod: QS.lod, shadows: !!QS.shadows });
+  let last = 0; for (const f of NW.ticks) ticks.push(tt => { f(tt, Math.min(0.05, tt - last)); last = tt; });
+  // the palace kitchen: a small fire under a pot on the hearth stones
+  const kf = W.campfire(scene, new THREE.Vector3(NILE.kitchen.x, hY(NILE.kitchen.x, NILE.kitchen.z) + 0.04, NILE.kitchen.z)); kf.scale.setScalar(0.5); kf.userData.level = 0.25; ticks.push(kf.userData.tick); NW.fire = kf;
+  const kp = W.cookPot(); kp.group.scale.setScalar(0.6); put(kp.group, NILE.kitchen.x, NILE.kitchen.z, 0, 0.37); ticks.push(kp.tick); NW.pot = kp;
+  // grass along the bank and the field edges
+  const r = W.rng(5), gp = [];
+  for (let i = 0; i < QS.grass * 2 && gp.length < QS.grass * 0.6; i++) { const x = -60 + r() * 120, z = zEdge(x) + r() * 22; if (Math.abs(x) < 3 || [NILE.river, NILE.landing, NILE.sagia].some(p => Math.hypot(x - p.x, z - p.z) < 3.5)) continue; gp.push({ x, z, ry: r() * 6.28, s: 0.5 + r() * 0.7 }); }
+  W.grass(scene, gp);
+  tale = TALE.createTale(ctx); await tale.build(NW);
+  const m = mergeStatic(statics); console.info("static meshes", m.before, "->", m.after);
+}
 async function buildWorld() {
+  if (REG === "nile") return buildNileWorld();
   ground = W.terrain({ seg: QS.seg }); scene.add(ground);
   if (QS.water === "reflect") {
     water = new Water(new THREE.CircleGeometry(30, 72), { textureWidth: 512, textureHeight: 512, waterNormals: W.waterNormals(), sunDirection: sunDir.clone(), sunColor: 0xfff0d0, waterColor: 0x0a3a31, distortionScale: 1.1, fog: true });
@@ -111,6 +143,8 @@ async function buildWorld() {
   fire = W.campfire(scene, new THREE.Vector3(V.fire.x, hY(V.fire.x, V.fire.z) + 0.05, V.fire.z)); ticks.push(fire.userData.tick);
   pot = W.cookPot(); put(pot.group, V.fire.x, V.fire.z, 0, 0.62); ticks.push(pot.tick);
   W.COLLIDERS.push({ x: V.fire.x, z: V.fire.z, r: 0.95 });
+  // two angareebs by the fire: the storyteller's, and the children's across from it
+  for (const [k, dx, dz, ry] of [["teller", -2.7, 0.4, Math.PI / 2], ["kids", 2.8, 0.2, -Math.PI / 2]]) { const x = V.fire.x + dx, z = V.fire.z + dz; put(angareeb(), x, z, ry, 0, statics); W.wallRect(x, z, 1.95, 0.9, ry, 0.05); for (let i = 1; i <= 4; i++) W.WALLS.at(-i).h = 0.5; STORY_SEATS[k] = { x, z, ry, y: hY(x, z) + 0.45 }; }
   // chapter two's hut: it grows with the shared work
   hut = W.hutSite({ door: 0.9, bricks: GOALS.bricks, straw: GOALS.straw }); put(hut.group, V.build.x, V.build.z, 0, -0.1); W.COLLIDERS.push({ x: V.build.x, z: V.build.z, r: 2.7 });
   pile = put(W.brickPile(50, 4), V.build.x + 3.6, V.build.z + 1.6, 0.6); W.COLLIDERS.push({ x: V.build.x + 3.6, z: V.build.z + 1.6, r: 0.7 });
@@ -198,7 +232,7 @@ async function buildWorld() {
   const m = mergeStatic(statics); console.info("static meshes", m.before, "->", m.after);
 }
 function addItem(id, kind, obj) {
-  const ring = W.marker(kind === "s" ? 0.6 : kind === "w" || kind === "h" ? 0.65 : 0.55, { d: 0xffd27a, s: 0xbfe7ff, w: 0xff9a4a, h: 0xff9a4a }[kind]); ring.position.copy(obj.position); ring.position.y += 0.03; scene.add(ring);
+  const ring = W.marker(kind === "s" ? 0.6 : kind === "w" || kind === "h" ? 0.65 : kind === "e" ? 0.45 : 0.55, { d: 0xffd27a, s: 0xbfe7ff, w: 0xff9a4a, h: 0xff9a4a, e: 0xfff3a0 }[kind]); ring.position.copy(obj.position); ring.position.y += 0.03; scene.add(ring);
   items.push({ id, kind, obj, ring, pos: obj.position.clone() });
 }
 
@@ -274,9 +308,17 @@ async function spawnGrandma() {
 /* ---------- game state ---------- */
 const G = {
   started: false, room: null, transport: null, sender: null, roomKey: "solo",
-  world: emptyWorld(), inv: { dates: 0, stones: 0, water: 0, bricks: 0, straw: 0, wood: 0, bowl: 0, hare: 0, fish: 0, torch: 0 }, fishing: null, riding: null, step: 0, remotes: new Map(), peers: [], dialog: null, near: null, saveAt: 0, intro: 0,
+  world: emptyWorld(), inv: { dates: 0, stones: 0, water: 0, bricks: 0, straw: 0, wood: 0, bowl: 0, hare: 0, fish: 0, torch: 0, eggs: 0, bundles: 0 }, fishing: null, riding: null, posR: {}, step: 0, remotes: new Map(), peers: [], dialog: null, near: null, saveAt: 0, intro: 0,
 };
-let input = null, player = null, me = null; const sfx = new Sfx();
+let input = null, player = null, me = null; const sfx = new Sfx(); applySettings();
+// what the tale module may use from here
+const ctx = {
+  scene, statics, G, W, sfx, lib, Avatar, QS, items, hY, collide, colliders: W.COLLIDERS, bump,
+  put: (o, x, z, ry, y, parent) => put(o, x, z, ry, y, parent), addItem: (...a) => addItem(...a), toast: x => toast(x), floatText: x => floatText(x), toAr: n => toAr(n),
+  time: () => t, dist: n => Math.hypot(n.x - player.x, n.z - player.z), get player() { return player; }, get pid() { return pid; },
+  say: (...a) => say(...a), cine: c => cine(c), applyWorld: f => applyWorld(f), pushNet: f => pushNet(f), workAt: (p, s2, tool) => workAt(p, s2, tool),
+  carried: () => carried(), updateInv: () => updateInv(), crouch: s2 => crouch(s2), pickEgg: it => pickEgg(it), vibrate: ms => { if (settings.vibrate) navigator.vibrate?.(ms); },
+};
 
 /* ---------- start screen ---------- */
 function selectProfile(p) {
@@ -287,9 +329,10 @@ function selectProfile(p) {
 }
 // how far a player has got (solo save), for the player cards
 function progressText(p) {
-  const sv = store.get("save-" + p.id + "-solo"); if (!sv?.w) return "لم يبدأ بعد";
+  const sv = store.get("save-" + p.id + "-solo"); if (!sv?.w) return store.get("tale-sultan-" + p.id) ? "ود السلطان ✓" : "لم يبدأ بعد";
   const w = emptyWorld(); mergeWorld(w, sv.w); const i = stepIndex(w);
-  return i >= STEPS.length ? "أنهى الرحلة كلها" : CHAPTERS[chapterOf(i)].split(" · ")[0] + " · " + toAr(i + 1) + "/" + toAr(STEPS.length);
+  const tl = store.get("tale-sultan-" + p.id) ? " · ود السلطان ✓" : "";
+  return (i >= STEPS.length ? "أنهى التدريب" : CHAPTERS[chapterOf(i)].split(" · ")[0] + " · " + toAr(i + 1) + "/" + toAr(STEPS.length)) + tl;
 }
 function renderProfiles() {
   const box = $("#profiles"); box.textContent = "";
@@ -315,12 +358,20 @@ function startScreen() {
   $("#name").onchange = () => { profile.name = ($("#name").value || "").trim().slice(0, 14); store.set("profiles", profiles); renderProfiles(); };
   renderProfiles();
   const last = store.get("lastRoom"); if (last) $("#code").value = last;
+  // the path: training in the oasis, or a tale
+  const paths = $("#paths");
+  const mark = () => paths.querySelectorAll("button[data-path]").forEach(b => b.setAttribute("aria-checked", b.dataset.path === (profile.path || "training")));
+  paths.onclick = e => { const b = e.target.closest("button[data-path]"); if (!b || b.disabled) return; profile.path = b.dataset.path; store.set("profiles", profiles); mark(); sfx.unlock(); sfx.ui(); };
+  if (REG === "nile" && !profile.path?.startsWith("tale")) profile.path = "tale:sultan";
+  mark();
   $("#solo").onclick = () => begin(null);
   $("#create").onclick = () => begin(newCode());
   $("#joinForm").onsubmit = e => { e.preventDefault(); const c = cleanCode($("#code").value); if (c.length !== 4) { $("#startMsg").textContent = "رمز الغرفة أربعة أحرف إنجليزية"; return; } begin(c); };
   $("#code").oninput = e => { e.target.value = cleanCode(e.target.value); };
   $("#load").classList.add("hidden"); $("#start").classList.remove("hidden");
   if (q.get("auto")) begin(q.get("room") ? cleanCode(q.get("room")) : null);
+  // nothing selected in this browser yet: a first visit starts in the training oasis
+  $("#taleDone").textContent = store.get("tale-sultan-" + pid) ? "✓" : "";
 }
 
 async function begin(code) {
@@ -336,14 +387,18 @@ async function begin(code) {
   }
   // restore progress for this room (or solo)
   const saved = store.get(saveKey(G.roomKey));
-  if (saved) { mergeWorld(G.world, saved.w); Object.assign(G.inv, saved.inv || {}); }
+  if (saved) { mergeWorld(G.world, saved.w); Object.assign(G.inv, saved.inv || {}); G.posR = saved.posR || (saved.pos ? { oasis: saved.pos } : {}); }
+  // the chosen path may live in the other region: go there (the room code travels along)
+  const wantTale = (profile.path || "training").startsWith("tale");
+  if (REG === "nile" && !wantTale) { goTo("oasis"); return; }
   me = new Avatar(lib, { kind: look.kind, id: look.id, name: "", color: colorOf(pid) }, { shadows: !!QS.shadows });
   await me.load(); scene.add(me.root); new Gear(me);
   player = new Player(me, cam);
-  const sp = saved?.pos || [V.spawn.x, V.spawn.z, Math.atan2(V.grandma.x - V.spawn.x, V.grandma.z - V.spawn.z)];
+  const sp = G.posR[REG] || (REG === "nile" ? [NILE.spawn.x, NILE.spawn.z, 0] : [V.spawn.x, V.spawn.z, Math.atan2(V.grandma.x - V.spawn.x, V.grandma.z - V.spawn.z)]);
   player.place(sp[0], sp[1], sp[2]);
   for (const k of Object.keys(G.inv)) G.inv[k] = Math.max(0, Math.min(9, G.inv[k] | 0)); carried();
-  player.camPos.copy(cam.position); player.camLook.set(V.village.x, 2, V.village.z); player.intro = 3;
+  player.camPos.copy(cam.position); player.camLook.set(REG === "nile" ? NILE.square.x : V.village.x, 2, REG === "nile" ? NILE.square.z : V.village.z); player.intro = 3;
+  sfx.setAmbience(REG);
   input = new Input(canvas, $("#joy"), $("#act"));
   $("#start").classList.add("hidden"); $("#hud").classList.remove("hidden");
   if (G.transport) {
@@ -357,15 +412,29 @@ async function begin(code) {
     if (G.transport.kind === "local" && !globalThis.claude) toast("وضع تجريبي: الغرفة تعمل بين نوافذ هذا المتصفح فقط");
     else toast("شارك الرمز " + G.room + " مع عائلتك");
   }
-  G.step = stepIndex(G.world); applyWorld(true); updateQuest(true); updatePlayers(); updateInv();
-  if (G.step === 0) setTimeout(() => toast("اذهب إلى الجدّة حليمة قرب النار"), 3200);
+  G.step = stepIdx(); applyWorld(true); updateQuest(true); updatePlayers(); updateInv();
+  if (REG === "oasis" && OUTRO) { storyScene(TALE.outro(store.get("guess-sultan-" + pid)), afterOutro); return; }
+  if (REG === "oasis" && wantTale) { storyScene(TALE.INTRO, () => goTo("nile")); return; }
+  if (REG === "nile" && G.step === 0) { sfx.theme(); setTimeout(() => toast("ادخل القصر وقابل السلطانة"), 3200); }
+  else if (G.step === 0) setTimeout(() => toast("اذهب إلى الجدّة حليمة قرب النار"), 3200);
 }
+const stepIdx = () => REG === "nile" ? ((i => i < 0 ? TALE.STEPS.length : i)(TALE.STEPS.findIndex(s2 => !s2.done(G.world)))) : stepIndex(G.world);
+const QSTEPS = () => REG === "nile" ? TALE.STEPS : STEPS;
+// move to the other region: the page reloads there and starts at once, in the same room
+function goTo(region, extra = "") {
+  save(true); G.transport?.leave(); fade(true);
+  const p = new URLSearchParams(); if (region === "nile") p.set("r", "nile"); p.set("auto", "1"); if (G.room) p.set("room", G.room); if (q.get("q")) p.set("q", q.get("q")); if (q.get("net")) p.set("net", q.get("net"));
+  for (const [k, v] of new URLSearchParams(extra)) p.set(k, v);
+  setTimeout(() => location.assign("?" + p.toString()), 700);
+}
+function fade(on, text = "") { const f = $("#fade"); f.querySelector("b").textContent = text; f.classList.toggle("on", on); }
 
 /* ---------- online ---------- */
 function onPeers(peers) {
   const seen = new Set(); let changed = false;
   for (const p of peers.slice(0, MAX_PLAYERS - 1)) {
     const s = p.state; if (!s || typeof s !== "object") continue;
+    if ((s.rg || "oasis") !== REG) { if (mergeWorld(G.world, s.wd)) changed = true; continue; } // in the other region: share progress, no avatar
     const id = String(s.pid || p.id).slice(0, 24); seen.add(id);
     if (mergeWorld(G.world, s.wd)) changed = true;
     let r = G.remotes.get(id);
@@ -378,9 +447,10 @@ function onPeers(peers) {
     }
     if (Array.isArray(s.p) && s.p.length >= 3 && s.p.every(Number.isFinite)) r.target(s.p[0], s.p[1], s.p[2], s.w ? 1 : 0);
     if (Array.isArray(s.c) && s.c.length >= 4) {
-      const c = s.c.slice(0, 10).map(v => Math.max(0, Math.min(9, v | 0))), prev = r.av.gear.state.bucket;
-      r.av.gear.set({ dates: c[0], stones: Math.min(CARRY.stones, c[1]), bucket: Math.min(2, c[2]), tool: Math.min(4, c[3]), bricks: Math.min(CARRY.bricks, c[4] || 0), straw: Math.min(1, c[5] || 0), wood: Math.min(CARRY.wood, c[6] || 0), bowl: Math.min(1, c[7] || 0), hare: Math.min(1, c[8] || 0), fish: Math.min(CARRY.fish, c[9] || 0) });
-      if (prev === 1 && c[2] === 2 && r.x !== null && Math.hypot(r.x - V.well.x, r.z - V.well.z) < 4) well.pull(); // they drew water
+      const c = s.c.slice(0, 12).map(v => Math.max(0, Math.min(9, v | 0))), prev = r.av.gear.state.bucket;
+      r.av.gear.set({ dates: c[0], stones: Math.min(CARRY.stones, c[1]), bucket: Math.min(2, c[2]), tool: Math.min(6, c[3]), bricks: Math.min(CARRY.bricks, c[4] || 0), straw: Math.min(1, c[5] || 0), wood: Math.min(CARRY.wood, c[6] || 0), bowl: Math.min(1, c[7] || 0), hare: Math.min(1, c[8] || 0), fish: Math.min(CARRY.fish, c[9] || 0), eggs: c[10] || 0, bundle: Math.min(3, c[11] || 0) });
+      r.av.workStyle = c[3] === 6 ? "chop" : c[3] === 5 ? "fan" : null;
+      if (REG === "oasis" && prev === 1 && c[2] === 2 && r.x !== null && Math.hypot(r.x - V.well.x, r.z - V.well.z) < 4) well.pull(); // they drew water
     }
     // the animal they ride (1 camel, 2 donkey) is their own copy
     const mk = Math.max(0, Math.min(2, s.m | 0));
@@ -392,17 +462,19 @@ function onPeers(peers) {
   updatePlayers();
 }
 function netState() {
-  return { pid, n: profile.name, a: LOOKS[profile.look]?.id, p: [+player.x.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(2)], w: player.workT > 0 ? 1 : 0, c: gearState(), m: player.mount ? (player.mount.kind === "camel" ? 1 : 2) : 0, wd: G.world };
+  return { pid, n: profile.name, a: LOOKS[profile.look]?.id, p: [+player.x.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(2)], w: player.workT > 0 ? 1 : 0, c: gearState(), m: player.mount ? (player.mount.kind === "camel" ? 1 : 2) : 0, rg: REG, wd: G.world };
 }
 // what the player holds: [dates, stones, bucket 0 none/1 empty/2 full, tool 1 hoe/2 stirring stick/3 rod/4 torch, bricks, straw, wood, bowl, hare, fish]
 const BUCKET_STEPS = new Set(["water", "pour", "trough"]);
 function gearState() {
+  if (REG === "nile") { const g = tale.gear(); return [0, 0, g.bucket, g.tool, 0, 0, g.wood, 0, 0, 0, g.eggs, g.bundle]; }
   const S = STEPS[G.step]?.id, I = G.inv, tool = player.workT > 0 && player.tool ? { hoe: 1, stir: 2 }[player.tool] || 0 : G.fishing ? 3 : I.torch ? 4 : 0;
-  return [Math.min(9, I.dates), I.stones, BUCKET_STEPS.has(S) && !player.mount ? (I.water ? 2 : 1) : 0, tool, I.bricks, I.straw, I.wood, I.bowl, I.hare, I.fish];
+  return [Math.min(9, I.dates), I.stones, BUCKET_STEPS.has(S) && !player.mount ? (I.water ? 2 : 1) : 0, tool, I.bricks, I.straw, I.wood, I.bowl, I.hare, I.fish, 0, 0];
 }
 
 /* ---------- world progress → visuals ---------- */
 function applyWorld(first = false) {
+  if (REG === "nile") return applyTale(first);
   const want = STEPS[stepIndex(G.world)]?.target;
   const ringFor = { d: "dates", s: "stones", w: "wood", h: "beacon" };
   for (const it of items) { const got = !!G.world.got[it.id]; it.obj.visible = !got; it.ring.visible = !got && ringFor[it.kind] === want; }
@@ -440,18 +512,38 @@ function applyWorld(first = false) {
   } else updateQuest();
   save();
 }
+function applyTale(first) {
+  const step = stepIdx(), st = TALE.STEPS[step]?.id;
+  for (const it of items) { const got = !!G.world.got[it.id]; if (it.kind === "e") { it.obj.userData.egg.visible = !got; it.ring.visible = !got && st === "eggs"; } }
+  tale.apply(first);
+  if (step !== G.step) {
+    const prev = G.step; G.step = step;
+    if (!first && step > prev) { sfx.done(); if (step >= TALE.STEPS.length) taleEnd(); else win("أحسنت!", TALE.STEPS[prev].title + " ✓"); }
+    updateQuest(true);
+  } else updateQuest();
+  save();
+}
+// the tale is told: celebrate, then back to the storyteller's fire for the ending
+function taleEnd() {
+  store.set("tale-sultan-" + pid, 1);
+  win("انتهت الحكاية!", "عرف ود السلطان صاحبه الحقيقي");
+  setTimeout(() => { fade(true, "…"); setTimeout(() => goTo("oasis", "outro=sultan"), 1600); }, 7000);
+}
 function save(force = false) {
   if (G.resetting) return;
   const now = performance.now(); if (!force && now - G.saveAt < 2500) return; G.saveAt = now;
-  if (player) store.set(saveKey(G.roomKey), { w: G.world, inv: G.inv, pos: [+player.x.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(2)] });
+  if (player && !G.story) { G.posR[REG] = [+player.x.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(2)]; store.set(saveKey(G.roomKey), { w: G.world, inv: G.inv, posR: G.posR }); }
+  else if (player) store.set(saveKey(G.roomKey), { w: G.world, inv: G.inv, posR: G.posR });
 }
 addEventListener("pagehide", () => save(true));
 document.addEventListener("visibilitychange", () => { if (document.hidden) save(true); });
 
 /* ---------- interactions ---------- */
-const IC = { talk: "#i-talk", dig: "#i-dig", stone: "#i-stone", drop: "#i-drop", hand: "#i-hand", date: "#i-date", brick: "#i-brick", straw: "#i-straw", wood: "#i-wood", stir: "#i-stir", bowl: "#i-bowl", ride: "#i-ride", down: "#i-down", fish: "#i-fish", hare: "#i-hare", torch: "#i-torch" };
+const IC = { egg: "#i-egg", bundle: "#i-bundle", fan: "#i-fan", axe: "#i-axe", talk: "#i-talk", dig: "#i-dig", stone: "#i-stone", drop: "#i-drop", hand: "#i-hand", date: "#i-date", brick: "#i-brick", straw: "#i-straw", wood: "#i-wood", stir: "#i-stir", bowl: "#i-bowl", ride: "#i-ride", down: "#i-down", fish: "#i-fish", hare: "#i-hare", torch: "#i-torch" };
 const V3 = p => new THREE.Vector3(p.x, 0, p.z);
 function interactables() {
+  if (REG === "nile") return G.story ? [] : tale.interactables();
+  if (G.story) return [];
   const out = [], st = G.step, S = STEPS[st]?.id, I = G.inv;
   // on an animal: only the things that can be done from the saddle, otherwise «get down»
   if (player.mount) {
@@ -550,7 +642,14 @@ function waterPalm() {
 }
 // a loaded player walks a little slower
 function carried() { const I = G.inv; player.carry = I.stones + I.bricks + I.wood + I.straw + I.bowl + I.hare; }
-function workAt(p, sec, tool = null) { player.face = V3(p); player.doWork(sec); player.tool = tool; }
+function workAt(p, sec, tool = null) { player.face = V3(p); player.doWork(sec); player.tool = tool; me.workStyle = tool === "axe" ? "chop" : tool === "fan" ? "fan" : null; }
+// kneel for a moment (picking up from the ground)
+function crouch(sec = 0.9) { me.workStyle = "pick"; me.setPose("crouch"); clearTimeout(crouch.t); crouch.t = setTimeout(() => { me.setPose(null); me.workStyle = null; }, sec * 1000); }
+function pickEgg(it) {
+  if (G.world.got[it.id] || player.workT > 0) return;
+  player.face = it.pos; player.doWork(0.9); player.tool = null; crouch(0.9);
+  setTimeout(() => { G.world.got[it.id] = 1; G.inv.eggs = Math.min(9, (G.inv.eggs || 0) + 1); sfx.tok(); floatText("+١ بيضة (" + toAr(G.inv.eggs) + ")"); updateInv(); applyWorld(); pushNet(true); }, 420);
+}
 function takeBrick() {
   if (G.inv.bricks >= CARRY.bricks) return;
   workAt({ x: V.build.x + 3.6, z: V.build.z + 1.6 }, 0.45); G.inv.bricks++; sfx.stone(); floatText("+١ طوبة");
@@ -655,15 +754,78 @@ function talk(kind) {
   });
   if (grandma?.real) grandma.emote("wave");
 }
-function openDialog(lines, done) {
-  G.dialog = { lines, i: 0, done }; input.enabled = false;
-  $("#dlg").classList.remove("hidden"); $("#dlgTxt").textContent = lines[0]; $("#dlgNext").textContent = lines.length > 1 ? "التالي" : "حسنًا"; $("#dlgNext").focus({ preventScroll: true });
+function openDialog(lines, done) { say(lines.map(t2 => ({ who: "grandma", t: t2 })), done); }
+/* ---------- dialogue: who speaks, what they do, the camera on them ---------- */
+const NAMES = { grandma: "الجدّة حليمة", narr: "الراوية" };
+function speakerAv(who) { if (who === "grandma") return grandma; if (who === "me") return me; return tale?.speakers(who) || null; }
+// lines: strings or { who, t, act, eggs, choose: [[key, label]...], reply }
+function say(lines, done, opts = {}) {
+  lines = lines.map(l => typeof l === "string" ? { who: "grandma", t: l } : l);
+  G.dialog = { lines, i: -1, done, opts, cast: new Set(lines.map(l => speakerAv(l.who)).filter(Boolean)), auto: !player?.cine };
+  if (input) input.enabled = false; document.body.classList.add("talking");
+  $("#dlg").classList.remove("hidden"); nextLine();
 }
-$("#dlgNext").onclick = () => {
+function nextLine() {
   const d = G.dialog; if (!d) return; d.i++;
-  if (d.i < d.lines.length) { $("#dlgTxt").textContent = d.lines[d.i]; $("#dlgNext").textContent = d.i === d.lines.length - 1 ? "حسنًا" : "التالي"; return; }
-  $("#dlg").classList.add("hidden"); G.dialog = null; input.enabled = true; canvas.focus({ preventScroll: true }); d.done?.();
-};
+  for (const a of d.cast) a.setPose?.(null);
+  if (d.i >= d.lines.length) {
+    $("#dlg").classList.add("hidden"); G.dialog = null; document.body.classList.remove("talking"); if (input && !G.story) input.enabled = true; if (d.auto) cine(null);
+    canvas.focus({ preventScroll: true }); d.done?.(d.choice); return;
+  }
+  const L = d.lines[d.i], sp = speakerAv(L.who);
+  $("#dlgWho").textContent = L.who === "me" ? profile.name : CAST[L.who]?.name || NAMES[L.who] || "";
+  $("#dlg").classList.toggle("narr", L.who === "narr");
+  $("#dlgTxt").textContent = L.t;
+  const box = $("#dlgChoices"); box.textContent = "";
+  if (L.choose) {
+    $("#dlgNext").classList.add("hidden");
+    for (const [key, label] of L.choose) { const b = document.createElement("button"); b.className = "btn"; b.textContent = label; b.onclick = () => { d.choice = key; store.set("guess-sultan-" + pid, key); sfx.ui(); $("#dlgNext").classList.remove("hidden"); nextLine(); }; box.append(b); }
+  } else { $("#dlgNext").classList.remove("hidden"); $("#dlgNext").textContent = L.reply || (d.i === d.lines.length - 1 ? "حسنًا" : "التالي"); $("#dlgNext").focus({ preventScroll: true }); }
+  // the speaker talks with their hands, the others listen; a gesture on some lines
+  for (const a of d.cast) if (a !== sp) a.setPose?.("listen");
+  if (sp) { sp.setPose?.("talk"); if (L.act) sp.emote?.(L.act); }
+  if (L.eggs && tale) tale.eggs(L.eggs, d.opts.A, d.opts.B);
+  // frame the speaker when no scene camera is set
+  if (d.auto && sp && sp !== me && player) {
+    const p = sp.root.position, dx = player.x - p.x, dz = player.z - p.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l;
+    cine({ from: new THREE.Vector3(p.x + ux * 2.3 - uz * 0.9, p.y + sp.height * 0.95, p.z + uz * 2.3 + ux * 0.9), look: new THREE.Vector3(p.x, p.y + sp.height * 0.86, p.z) });
+  }
+  sfx.ui();
+}
+$("#dlgNext").onclick = () => nextLine();
+function cine(c) { if (player) player.cine = c; }
+
+/* ---------- night by the storyteller's fire: the opening and the ending of every tale ---------- */
+const DAY = { sun: 4.2, hemi: 0.55, env: 0.9, exp: 0.62 };
+const stars = (() => {
+  const n = 1400, pos = new Float32Array(n * 3), r = W.rng(77);
+  for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, y = 0.08 + Math.pow(r(), 0.7) * 0.92, k = Math.sqrt(1 - y * y); pos.set([Math.cos(a) * k * 700, y * 700, Math.sin(a) * k * 700], i * 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.9, fog: false, toneMapped: false })); p.visible = false; p.frustumCulled = false; scene.add(p); return p;
+})();
+function setNight(on) {
+  sun.intensity = on ? 0.45 : DAY.sun; sun.color.set(on ? 0x9fb4ff : 0xfff4e6); hemi.intensity = on ? 0.22 : DAY.hemi; hemi.color.set(on ? 0x5a6ea8 : 0xdfe8ff);
+  scene.environmentIntensity = on ? 0.12 : DAY.env; scene.backgroundIntensity = on ? 0.04 : 1; R.toneMappingExposure = on ? 1.05 : DAY.exp;
+  if (scene.fog) scene.fog.color.set(on ? 0x0c1226 : 0xe9c9a2); stars.visible = on;
+  if (fire) fire.userData.level = on ? 1.25 : fire.userData.level;
+  sfx.setAmbience(on ? "night" : REG);
+}
+// the player and the storyteller sit on the angareebs by the fire, the camera close behind the children
+function storyScene(lines, done) {
+  G.story = true; setNight(true); input.enabled = false; document.body.classList.add("story"); updateQuest(true);
+  const T = STORY_SEATS.teller, K = STORY_SEATS.kids;
+  player.place(K.x, K.z, K.ry); G.seated = K;
+  if (grandma) { grandma.root.position.set(T.x, T.y - 0.47, T.z); grandma.root.rotation.y = T.ry; G.grandmaSeat = T; }
+  const fx = V.fire.x, fz = V.fire.z, gy = hY(fx, fz);
+  cine({ from: new THREE.Vector3(K.x + 1.2, gy + 1.45, K.z + 2.3), look: new THREE.Vector3(T.x, gy + 0.75, T.z) });
+  player.camPos.set(K.x + 4, gy + 3, K.z + 4); player.camLook.set(fx, gy + 1, fz);
+  sfx.chime(); setTimeout(() => say(lines, () => done?.()), 1200);
+}
+function afterOutro() {
+  const lines = 2; void lines;
+  win("دفتر الحكايات", "أُضيفت حكاية «ود السلطان» ومهارة «حسن الاختيار»"); sfx.theme();
+  setTimeout(() => { G.story = false; G.seated = null; G.grandmaSeat = null; setNight(false); document.body.classList.remove("story"); updateQuest(true); cine(null); input.enabled = true; history.replaceState(null, "", location.pathname + (q.get("q") ? "?q=" + q.get("q") : "")); if (grandma) grandma.root.position.set(V.grandma.x, hY(V.grandma.x, V.grandma.z), V.grandma.z); player.place(V.spawn.x, V.spawn.z, player.yaw); }, 4200);
+}
 function pushNet(force = false) { if (G.sender && player) G.sender.push(netState(), force); }
 
 /* ---------- small effects ---------- */
@@ -688,9 +850,9 @@ const floatText = toast;
 let winT = 0;
 function win(t, s) { $("#winT").textContent = t; $("#winS").textContent = s; $("#win").classList.remove("hidden"); clearTimeout(winT); winT = setTimeout(() => $("#win").classList.add("hidden"), 3800); }
 function updateQuest(changed = false) {
-  const st = G.step, S = STEPS[st];
-  $("#qChap").textContent = CHAPTERS[chapterOf(st)];
-  if (!S) { $("#qTitle").textContent = "انتهت رحلة الواحة"; $("#qHint").textContent = "تجوّل واركب واصطد مع عائلتك كما تحب."; $("#qProg").classList.add("hidden"); return; }
+  const st = G.step, S = QSTEPS()[st];
+  $("#qChap").textContent = REG === "nile" ? TALE.TALE_TITLE : G.story ? "حكايات الجدّة" : CHAPTERS[chapterOf(st)];
+  if (!S) { $("#qTitle").textContent = REG === "nile" ? "انتهت الحكاية" : "انتهى التدريب"; $("#qHint").textContent = REG === "nile" ? "عُد إلى الجدّة لتسمع آخر الحكاية." : "اختر حكاية من القائمة، أو تجوّل واركب واصطد كما تحب."; $("#qProg").classList.add("hidden"); return; }
   if (changed) { $("#qTitle").textContent = S.title; $("#qHint").textContent = S.hint; }
   if (S.goal) { const h = Math.min(S.goal, S.have(G.world)); $("#qProg").classList.remove("hidden"); $("#qBar").style.width = (h / S.goal * 100) + "%"; $("#qNum").textContent = toAr(h) + " / " + toAr(S.goal); }
   else $("#qProg").classList.add("hidden");
@@ -707,6 +869,8 @@ function updateInv() {
   if (G.inv.hare) ch.push(`<span><svg><use href="#i-hare"/></svg>أرنب</span>`);
   if (G.inv.fish) ch.push(`<span><svg><use href="#i-fish"/></svg>${toAr(G.inv.fish)} سمك</span>`);
   if (G.inv.torch) ch.push(`<span><svg><use href="#i-torch"/></svg>شعلة</span>`);
+  if (G.inv.eggs) ch.push(`<span><svg><use href="#i-egg"/></svg>${toAr(G.inv.eggs)} بيض</span>`);
+  if (G.inv.bundles) ch.push(`<span><svg><use href="#i-bundle"/></svg>${toAr(G.inv.bundles)} صُرَر</span>`);
   $("#inv").innerHTML = ch.join("");
 }
 function updatePlayers() {
@@ -720,6 +884,49 @@ $("#copyCode").onclick = async () => { try { await navigator.clipboard.writeText
 const SKILLS = [["dig", "الحفر"], ["brick", "البناء"], ["stir", "الطبخ"], ["ride", "الركوب"], ["hutch", "التسلّل والإمساك"], ["fish", "صيد السمك"], ["grill", "الشواء"], ["light", "إشعال الإشارة"]];
 function renderSkills() { $("#skills").innerHTML = SKILLS.map(([k, t]) => `<span class="${total(G.world, k) > 0 || (k === "ride" && store.get("rodeOnce")) ? "on" : ""}">${t}</span>`).join(""); }
 $("#menuBtn").onclick = () => { renderSkills(); $("#menu").classList.remove("hidden"); if (input) input.enabled = false; $("#qual").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.q === QT)); };
+// settings: sliders and switches, saved on this device
+{
+  const box = $("#settings");
+  for (const el of box.querySelectorAll("input")) {
+    const k = el.dataset.k;
+    if (el.type === "range") el.value = settings[k]; else el.checked = k === "bigText" ? settings.text === "big" : !!settings[k];
+    el.oninput = el.onchange = () => {
+      if (el.type === "range") settings[k] = +el.value; else if (k === "bigText") settings.text = el.checked ? "big" : "normal"; else settings[k] = el.checked;
+      store.set("settings", settings); applySettings(); if (k === "sfx") sfx.pick();
+    };
+  }
+}
+/* ---------- the big map: this place, and the world of the tales ---------- */
+let mapTab = "here";
+$("#mapOpen").onclick = () => { $("#menu").classList.add("hidden"); openMap(); };
+$("#mini").onclick = () => openMap();
+$("#mapClose").onclick = () => { $("#map").classList.add("hidden"); if (input && !G.dialog && !G.story) input.enabled = true; };
+$("#mapTabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; mapTab = b.dataset.t; $("#mapTabs").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawMap(); };
+function openMap() { if (!player) return; $("#map").classList.remove("hidden"); if (input) input.enabled = false; drawMap(); }
+function drawMap() {
+  const c = $("#mapC"), g = c.getContext("2d"), S = c.width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
+  g.font = "700 26px Tajawal, sans-serif"; g.textAlign = "center"; g.direction = "rtl";
+  if (mapTab === "world") {
+    // the regions as an illustrated chart: the oasis, the town on the Nile, the wilderness of the ghoul
+    g.fillStyle = "#e7c98f"; g.fillRect(0, 0, S, S);
+    g.fillStyle = "#3d8fa0"; g.beginPath(); g.moveTo(0, 170); g.bezierCurveTo(300, 120, 600, 250, S, 150); g.lineTo(S, 250); g.bezierCurveTo(600, 340, 300, 220, 0, 270); g.fill();
+    const R2 = [[220, 560, "الواحة", "التدريب", "#9bb36a", true], [640, 380, "مدينة السلطان", "ود السلطان", "#c8a070", true], [660, 720, "الخلاء والجبل", "فاطمة السمحة · قريبًا", "#b9a27a", false]];
+    g.strokeStyle = "rgba(90,60,20,.6)"; g.setLineDash([10, 10]); g.lineWidth = 5; g.beginPath(); g.moveTo(220, 560); g.quadraticCurveTo(420, 520, 640, 380); g.moveTo(220, 560); g.quadraticCurveTo(420, 700, 660, 720); g.stroke(); g.setLineDash([]);
+    for (const [x, y, n, sub, col, open] of R2) { g.fillStyle = col; g.globalAlpha = open ? 1 : 0.55; g.beginPath(); g.arc(x, y, 95, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = "#2a1a08"; g.font = "800 30px Tajawal, sans-serif"; g.fillText(n, x, y - 4); g.font = "600 22px Tajawal, sans-serif"; g.fillText(sub, x, y + 30); if ((REG === "nile") === (n === "مدينة السلطان") && open) { g.strokeStyle = "#E5482F"; g.lineWidth = 6; g.beginPath(); g.arc(x, y, 104, 0, 7); g.stroke(); } }
+    g.font = "600 22px Tajawal, sans-serif"; g.fillStyle = "#2a1a08"; g.fillText("النيل", 520, 215); g.fillText("أنت هنا ↺ الدائرة الحمراء", S / 2, S - 30);
+    return;
+  }
+  // this place, north up, the whole play area
+  const B = REG === "nile" ? NILE_BOUNDS : W.BOUNDS, span = B.r * 2 + 16, sc = S / span, m = (x, z) => [S / 2 + (x - B.x) * sc, S / 2 + (z - B.z) * sc];
+  if (REG === "nile") drawTown(g, m, sc, S);
+  else { g.fillStyle = "#dcb57c"; g.fillRect(0, 0, S, S); g.fillStyle = "#9bb36a"; { const [x, y] = m(4, 2); g.beginPath(); g.arc(x, y, 50 * sc, 0, 7); g.fill(); } g.fillStyle = "#2f8f9a"; g.beginPath(); for (let a = 0; a <= 6.3; a += 0.15) { const r = W.pondR(W.POND.x + Math.cos(a), W.POND.z + Math.sin(a)) - 3; const [x, y] = m(W.POND.x + Math.cos(a) * r, W.POND.z + Math.sin(a) * r); a ? g.lineTo(x, y) : g.moveTo(x, y); } g.fill(); g.fillStyle = "#8a5a32"; for (const c2 of W.COLLIDERS) if (c2.r > 1.2) { const [x, y] = m(c2.x, c2.z); g.beginPath(); g.arc(x, y, c2.r * sc, 0, 7); g.fill(); } }
+  const labels = REG === "nile" ? [[NILE.palace, "قصر السلطان"], [NILE.square, "السوق"], [NILE.wazir, "بيت الوزير"], [NILE.qadi, "بيت القاضي"], [NILE.river, "شجرة الحراز"], [NILE.grove, "النخيل"], [NILE.woods, "الغابة"], [NILE.sagia, "الساقية"], [NILE.landing, "المشرع"]]
+    : [[V.village, "القرية"], [V.well, "البئر"], [V.build, "الكوخ الجديد"], [V.pen, "الحظيرة"], [V.rabbits, "مرعى الأرانب"], [V.lookout, "التلّ"], [W.JETTY.end, "الرصيف"]];
+  g.font = "700 24px Tajawal, sans-serif"; g.lineWidth = 6; g.strokeStyle = "rgba(255,248,232,.9)"; g.fillStyle = "#2a1a08";
+  for (const [p, n] of labels) { const [x, y] = m(p.x, p.z); g.strokeText(n, x, y - 12); g.fillText(n, x, y - 12); }
+  const gp = goalPos(); g.save(); drawMarks(g, m, gp, 0); g.restore();
+  g.save(); const [px, py] = m(player.x, player.z); g.translate(px, py); g.rotate(-player.yaw + Math.PI); g.fillStyle = "#fff"; g.strokeStyle = "#E5482F"; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -16); g.lineTo(11, 12); g.lineTo(0, 6); g.lineTo(-11, 12); g.closePath(); g.fill(); g.stroke(); g.restore();
+}
 $("#menuClose").onclick = () => { $("#menu").classList.add("hidden"); if (input && !G.dialog) input.enabled = true; };
 $("#qual").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.q === QT) return; store.set("quality", b.dataset.q); save(true); location.reload(); };
 $("#leave").onclick = () => { save(true); G.transport?.leave(); location.reload(); };
@@ -738,6 +945,7 @@ function drawMini(target) {
   const S = mini.width, C = S / 2, sc = C / 45, px = player.x, pz = player.z;
   const m = (x, z) => [C + (x - px) * sc, C + (z - pz) * sc];
   mg.save(); mg.clearRect(0, 0, S, S); mg.beginPath(); mg.arc(C, C, C, 0, 7); mg.clip();
+  if (REG === "nile") { drawTown(mg, m, sc, S); drawMarks(mg, m, target, C); mg.restore(); return; }
   mg.fillStyle = "#dcb57c"; mg.fillRect(0, 0, S, S);
   mg.fillStyle = "#9bb36a"; mg.beginPath(); { const [x, y] = m(4, 2); mg.arc(x, y, 50 * sc, 0, 7); } mg.fill();
   mg.fillStyle = "#2f8f9a"; mg.beginPath(); for (let a = 0; a <= 6.3; a += 0.2) { const r = W.pondR(W.POND.x + Math.cos(a), W.POND.z + Math.sin(a)) - 3; const [x, y] = m(W.POND.x + Math.cos(a) * r, W.POND.z + Math.sin(a) * r); a ? mg.lineTo(x, y) : mg.moveTo(x, y); } mg.fill();
@@ -748,7 +956,24 @@ function drawMini(target) {
   mg.translate(C, C); mg.rotate(-player.yaw + Math.PI); mg.fillStyle = "#fff"; mg.strokeStyle = "#E5482F"; mg.lineWidth = 3; mg.beginPath(); mg.moveTo(0, -10); mg.lineTo(7, 8); mg.lineTo(0, 4); mg.lineTo(-7, 8); mg.closePath(); mg.fill(); mg.stroke();
   mg.restore();
 }
+// the town on a map: sand, the fields, the river, every wall, the palace courtyard
+function drawTown(g, m, sc, S) {
+  g.fillStyle = "#dcb57c"; g.fillRect(0, 0, 4000, 4000);
+  g.fillStyle = "#9bb36a"; g.beginPath(); for (let x = -80; x <= 80; x += 4) { const [a, b] = m(x, zEdge(x) + 22); x === -80 ? g.moveTo(a, b) : g.lineTo(a, b); } for (let x = 80; x >= -80; x -= 4) { const [a, b] = m(x, zEdge(x)); g.lineTo(a, b); } g.fill();
+  g.fillStyle = "#2f8f9a"; g.beginPath(); for (let x = -200; x <= 200; x += 5) { const [a, b] = m(x, zEdge(x)); x === -200 ? g.moveTo(a, b) : g.lineTo(a, b); } for (let x = 200; x >= -200; x -= 5) { const [a, b] = m(x, zFar(x)); g.lineTo(a, b); } g.fill();
+  { const [a, b] = m(NILE.palace.x - 13, NILE.palace.z - 10); g.fillStyle = "#c8a070"; g.fillRect(a, b, 26 * sc, 20 * sc); }
+  g.strokeStyle = "#8a5a32"; g.lineWidth = Math.max(2, 0.6 * sc); g.lineCap = "round";
+  for (const w of W.WALLS) { if ((w.h ?? 9) < 1) continue; const [a, b] = m(w.ax, w.az), [c, d] = m(w.bx, w.bz); g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }
+  g.fillStyle = "#8a5a32"; for (const c of W.COLLIDERS) if (c.r > 1.1 && !c.palm) { const [x, y] = m(c.x, c.z); g.beginPath(); g.arc(x, y, c.r * sc, 0, 7); g.fill(); }
+}
+function drawMarks(g, m, target, C) {
+  if (target) { const [x, y] = m(target.x, target.z); g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.fillStyle = "#E9A23B"; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); }
+  for (const [id, r] of G.remotes) if (r.x !== null) { const [x, y] = m(r.x, r.z); g.fillStyle = colorOf(id); g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.stroke(); }
+  g.translate(C, C); g.rotate(-player.yaw + Math.PI); g.fillStyle = "#fff"; g.strokeStyle = "#E5482F"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -10); g.lineTo(7, 8); g.lineTo(0, 4); g.lineTo(-7, 8); g.closePath(); g.fill(); g.stroke();
+}
 function goalPos() {
+  if (G.story) return null;
+  if (REG === "nile") return tale.goalPos();
   const S = STEPS[G.step]; if (!S) return null;
   if (S.target === "grandma") return V.grandma;
   if (S.target === "well") return V.well;
@@ -782,15 +1007,20 @@ const clock = new THREE.Timer(); let t = 0, fpsAcc = 0, fpsN = 0, hudAt = 0, las
 function frame() {
   clock.update(); const dt = Math.min(0.05, clock.getDelta()); t += dt;
   for (const f of ticks) f(t);
-  for (const it of items) if (it.ring.visible) { it.obj.rotation.y += dt * 0.6; it.ring.material.opacity = 0.55 + 0.3 * Math.sin(t * 3); }
+  for (const it of items) if (it.ring.visible) { if (it.kind !== "e") it.obj.rotation.y += dt * 0.6; it.ring.material.opacity = 0.55 + 0.3 * Math.sin(t * 3); }
   stepDust(dt); well?.tick(dt); stepCaravan(dt);
   for (const a of animals) if (!a.rider) a.m.update(dt, 0);
   if (player) {
     if (player.workT <= 0) player.tool = null;
-    const gs = gearState(); me.gear.set({ dates: gs[0], stones: gs[1], bucket: gs[2], tool: gs[3], bricks: gs[4], straw: gs[5], wood: gs[6], bowl: gs[7], hare: gs[8], fish: gs[9] });
-    player.step(dt, input);
+    const gs = gearState(); me.gear.set({ dates: gs[0], stones: gs[1], bucket: gs[2], tool: gs[3], bricks: gs[4], straw: gs[5], wood: gs[6], bowl: gs[7], hare: gs[8], fish: gs[9], eggs: gs[10], bundle: gs[11] });
+    if (G.seated) { const K = G.seated; me.root.position.set(K.x, K.y - 0.47, K.z); me.root.rotation.y = K.ry; me.update(dt, { sitting: true }); player.updateCamera(dt, hY(K.x, K.z)); }
+    else player.step(dt, input);
+    if (G.grandmaSeat && grandma) { const T2 = G.grandmaSeat; grandma.root.position.set(T2.x, T2.y - 0.47, T2.z); grandma.root.rotation.y = T2.ry; }
+    // footsteps, timed to the distance walked
+    G.stepAcc = (G.stepAcc || 0) + player.sp * dt; const stride = player.mount ? 1.7 : player.sp > 3 ? 0.95 : 0.72;
+    if (G.stepAcc > stride && !G.seated) { G.stepAcc = 0; sfx.step(player.mount?.kind === "camel" ? "camel" : REG === "nile" && nileDirt(player.x, player.z, W.fbm) > 0.5 ? "earth" : "sand", Math.min(1, player.sp / 2)); }
     for (const r of G.remotes.values()) r.step(dt);
-    stepFishing(dt);
+    if (REG === "oasis") stepFishing(dt);
     // hares watch everyone nearby: a walker who creeps slowly gets close, a runner or a rider scares them off
     if (Math.hypot(player.x - V.rabbits.x, player.z - V.rabbits.z) < 70) {
       const th = [{ x: player.x, z: player.z, slow: player.sp < 1.5, mounted: !!player.mount }];
@@ -801,9 +1031,13 @@ function frame() {
     const S = STEPS[G.step]?.id;
     if (player.mount && S === "ride" && Math.hypot(player.x - V.rabbits.x, player.z - V.rabbits.z) < 15) { bump(G.world, "ride", pid); floatText("وصلت إلى المرعى!"); applyWorld(); pushNet(true); }
     if (player.mount && S === "hill" && Math.hypot(player.x - V.lookout.x, player.z - V.lookout.z) < 9) { bump(G.world, "hill", pid); floatText("وصلت إلى القمّة! ما أوسع الصحراء"); applyWorld(); pushNet(true); }
-    if (grandma) { const d = Math.hypot(player.x - V.grandma.x, player.z - V.grandma.z); grandma.update(dt, { lookAt: d < 7 ? new THREE.Vector3(player.x, hY(player.x, player.z) + me.height * 0.9, player.z) : null }); }
+    if (grandma) { const d = Math.hypot(player.x - V.grandma.x, player.z - V.grandma.z); grandma.update(dt, { sitting: !!G.grandmaSeat, lookAt: !G.grandmaSeat && d < 7 ? new THREE.Vector3(player.x, hY(player.x, player.z) + me.height * 0.9, player.z) : null }); }
+    if (REG === "nile") {
+      tale.tick(dt, player);
+      const fl = NW.fire.userData.level; sfx.update(dt, { river: Math.max(0, player.z - zEdge(player.x)), fire: Math.hypot(player.x - NILE.kitchen.x, player.z - NILE.kitchen.z), fireLevel: fl, pot: Math.hypot(player.x - NILE.kitchen.x, player.z - NILE.kitchen.z), boil: total(G.world, "fan") >= TALE.GOALS.fan ? 1 : 0, sagia: Math.hypot(player.x - NILE.sagia.x, player.z - NILE.sagia.z) });
+    } else sfx.update(dt, { fire: Math.hypot(player.x - V.fire.x, player.z - V.fire.z), fireLevel: fire.userData.level });
     // interaction button
-    const near = G.dialog ? null : nearest();
+    const near = G.dialog || G.story ? null : nearest();
     if (near?.label !== lastNear?.label || !!near !== !!lastNear) {
       $("#act").classList.toggle("hidden", !near); if (near) { $("#actTxt").textContent = near.label; $("#actIco").setAttribute("href", IC[near.icon] || IC.hand); $("#act").classList.toggle("pulse", !near.off); }
     }
@@ -816,10 +1050,11 @@ function frame() {
     pushNet();
     save();
   } else {
-    // start screen: slow orbit over the oasis
+    // start screen: slow orbit over the oasis (or the town)
     if (grandma) grandma.update(dt, {});
-    const a = t * 0.05 + 0.6; cam.position.set(6 + Math.cos(a) * 46, 16, 6 + Math.sin(a) * 46); cam.lookAt(8, 1, 8);
-    sun.position.copy(new THREE.Vector3(8, 0, 8)).addScaledVector(sunDir, 90); sun.target.position.set(8, 0, 8);
+    const c0 = REG === "nile" ? [0, 6, 42] : [6, 8, 46], a = t * 0.05 + 0.6; cam.position.set(c0[0] + Math.cos(a) * c0[2], 16, c0[1] + Math.sin(a) * c0[2]); cam.lookAt(c0[0] + 2, 1, c0[1] + 2);
+    sun.position.copy(new THREE.Vector3(c0[0], 0, c0[1])).addScaledVector(sunDir, 90); sun.target.position.set(c0[0], 0, c0[1]);
+    if (REG === "nile" && tale) tale.tick(dt, { x: 0, z: -50, sp: 0, yaw: 0 });
   }
   // keep the frame rate: lower the resolution a little when frames are slow
   fpsAcc += dt; fpsN++;
@@ -830,11 +1065,11 @@ function frame() {
 /* ---------- boot ---------- */
 (async () => {
   try {
-    $("#loadMsg").textContent = "نحضّر الواحة…";
+    $("#loadMsg").textContent = REG === "nile" ? "ندخل مدينة السلطان…" : "نحضّر الواحة…";
     await loadPaths();
     await Promise.all([lib.init(), sky()]);
     await buildWorld();
-    await spawnGrandma().catch(e => console.warn("grandma", e));
+    if (REG === "oasis") await spawnGrandma().catch(e => console.warn("grandma", e));
     // warm up: compile shaders before the first visible frame
     cam.position.set(40, 16, 40); cam.lookAt(8, 1, 8); R.compile(scene, cam);
     R.setAnimationLoop(frame);
@@ -849,6 +1084,7 @@ window.__game = {
   G, W, items, R, cam, get player() { return player; }, get me() { return me; }, get well() { return well; },
   near: () => nearest()?.label || null, act: () => { const n = nearest(); if (n && !n.off) n.act(); return n?.label || null; },
   hares, animals, J, TROUGH, get fishing() { return G.fishing; }, get caravan() { return caravan; },
+  REG, get tale() { return tale; }, NILE, TALE, say: (...a) => say(...a), next: () => nextLine(), settings,
   tp: (x, z) => { player.place(x, z, player.yaw); player.camPos.set(x + 3, W.height(x, z) + 3, z + 3); player.intro = 0; },
   dlg: () => { while (G.dialog) $("#dlgNext").click(); }, sendNow: () => pushNet(true), apply: () => applyWorld(), V,
 };

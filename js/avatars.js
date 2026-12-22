@@ -95,6 +95,89 @@ function attachImma(obj) {
   obj.add(t); t.updateMatrixWorld(true); head.attach(t);
 }
 
+/* ---------- accessories fixed to bones: turban sizes, shawl, sword, cane, axe, prayer beads ---------- */
+// each is built once and shared; a bone carries it so it follows the mocap exactly
+const ACC = {};
+function cloth(hex, stripe = null) {
+  const c = document.createElement("canvas"); c.width = 64; c.height = 256; const g = c.getContext("2d");
+  g.fillStyle = hex; g.fillRect(0, 0, 64, 256);
+  for (let y = 0; y < 256; y += 2) { g.fillStyle = `rgba(0,0,0,${0.03 + Math.random() * 0.06})`; g.fillRect(0, y, 64, 1); } // weave
+  if (stripe) { g.fillStyle = stripe; g.fillRect(0, 0, 5, 256); g.fillRect(59, 0, 5, 256); g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(8, 0, 2, 256); g.fillRect(54, 0, 2, 256); } // woven border along both edges
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.92, side: THREE.DoubleSide });
+}
+// a shawl laid over both shoulders, its two ends hanging down the chest (a ribbon swept along a path)
+function shawlGeo() {
+  if (ACC.shawl) return ACC.shawl;
+  const pts = [[-0.12, -0.42, 0.13], [-0.13, -0.18, 0.14], [-0.15, 0.0, 0.1], [-0.17, 0.06, 0.0], [-0.1, 0.07, -0.08], [0, 0.065, -0.1], [0.1, 0.07, -0.08], [0.17, 0.06, 0.0], [0.15, 0.0, 0.1], [0.13, -0.18, 0.14], [0.12, -0.42, 0.13]].map(p => new THREE.Vector3(...p));
+  const curve = new THREE.CatmullRomCurve3(pts); const N = 60, W = 0.115, pos = [], uv = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, p = curve.getPointAt(t), tg = curve.getTangentAt(t);
+    const out = new THREE.Vector3(p.x, 0, p.z).normalize(); if (out.lengthSq() < 0.1) out.set(0, 0, 1);
+    const side = new THREE.Vector3().crossVectors(tg, out).normalize(); const w = W * (t < 0.12 || t > 0.88 ? 1 : 0.85);
+    for (const s of [-1, 1]) { const q = p.clone().addScaledVector(side, s * w / 2).addScaledVector(out, 0.012); pos.push(q.x, q.y, q.z); uv.push(s < 0 ? 0 : 1, t); }
+  }
+  for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return (ACC.shawl = g);
+}
+// a Sudanese straight sword in its leather sheath, hung at the left hip
+function swordMesh() {
+  if (ACC.sword) return ACC.sword.clone();
+  const g = new THREE.Group(), leather = new THREE.MeshStandardMaterial({ color: 0x5a3519, roughness: 0.6 }), metal = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.35, metalness: 0.8 });
+  const sheath = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.78, 0.018), leather); sheath.position.y = -0.39; g.add(sheath);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.08, 4), leather); tip.rotation.x = Math.PI; tip.position.y = -0.82; g.add(tip);
+  const guard = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.022, 0.03), metal); guard.position.y = 0.01; g.add(guard);
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.13, 8), leather); grip.position.y = 0.085; g.add(grip);
+  const pommel = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), metal); pommel.position.y = 0.16; g.add(pommel);
+  for (const y of [-0.12, -0.5]) { const ring = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 0.022), metal); ring.position.y = y; g.add(ring); }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); ACC.sword = g; return g.clone();
+}
+function caneMesh() {
+  const g = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: 0x4a2c16, roughness: 0.55 });
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.014, 1.05, 8), m); s.position.y = -0.48; g.add(s);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), m); knob.position.y = 0.06; g.add(knob);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+function axeMesh() {
+  const g = new THREE.Group(); const wood = new THREE.MeshStandardMaterial({ color: 0x7a5434, roughness: 0.7 }), iron = new THREE.MeshStandardMaterial({ color: 0x5c5c5e, roughness: 0.45, metalness: 0.7 });
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.018, 0.78, 8), wood); h.position.y = -0.3; g.add(h);
+  const bladeShape = new THREE.Shape(); bladeShape.moveTo(0, -0.035); bladeShape.lineTo(0.15, -0.07); bladeShape.quadraticCurveTo(0.17, 0, 0.15, 0.07); bladeShape.lineTo(0, 0.035); bladeShape.closePath();
+  const blade = new THREE.Mesh(new THREE.ExtrudeGeometry(bladeShape, { depth: 0.012, bevelEnabled: false }), iron); blade.position.set(0, -0.66, -0.006); blade.rotation.z = -Math.PI / 2; g.add(blade);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+function beadsMesh() {
+  const g = new THREE.Group(); const m = new THREE.MeshStandardMaterial({ color: 0x3b2314, roughness: 0.4 });
+  const geo = new THREE.SphereGeometry(0.009, 6, 4);
+  for (let i = 0; i < 33; i++) { const a = i / 33 * Math.PI * 2; const b = new THREE.Mesh(geo, m); b.position.set(Math.cos(a) * 0.04, -0.06 + Math.sin(a) * 0.07, 0); g.add(b); }
+  const tassel = new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.05, 6), new THREE.MeshStandardMaterial({ color: 0x1f6d6a })); tassel.position.y = -0.16; g.add(tassel); return g;
+}
+// attach `obj` to a bone at an offset given in the avatar's rest pose (model space, metres)
+function onBone(root, boneName, obj, offset, rot = null) {
+  let bone = null; root.traverse(o => { if (o.isBone && o.name === boneName) bone = o; }); if (!bone) return;
+  root.updateMatrixWorld(true);
+  const bp = bone.getWorldPosition(new THREE.Vector3()); obj.position.copy(bp).add(offset); if (rot) obj.rotation.set(...rot);
+  root.add(obj); obj.updateMatrixWorld(true); bone.attach(obj);
+}
+// spec.acc: ["imma" | "immaBig", "shawl:#hex:#stripe", "sword", "cane", "axe", "beads"]
+function attachAccessories(obj, acc, kind) {
+  for (const a of acc) {
+    const [name, c1, c2] = a.split(":");
+    if (name === "imma" || name === "immaBig") { attachImma(obj); if (name === "immaBig") obj.traverse(o => { if (o.name === "imma") o.scale.multiply(new THREE.Vector3(1.14, 1.25, 1.14)); }); }
+    else if (name === "shawl") { const m = new THREE.Mesh(shawlGeo(), cloth(c1 || "#F2E6C8", c2 || null)); m.castShadow = true; m.frustumCulled = false; m.name = "shawl"; atNeck(obj, m); }
+    else if (name === "sword") onBone(obj, "Bip01_Pelvis", swordMesh(), new THREE.Vector3(0.2, 0.06, 0.02), [0.42, 0, 0.14]);
+    else if (name === "cane") onBone(obj, "Bip01_R_Hand", caneMesh(), new THREE.Vector3(-0.08, -0.02, 0.03), [0, 0, 0]);
+    else if (name === "axe") onBone(obj, "Bip01_R_Hand", axeMesh(), new THREE.Vector3(-0.08, 0.0, 0.03), [0, Math.PI / 2, 0]);
+    else if (name === "beads") onBone(obj, "Bip01_L_Hand", beadsMesh(), new THREE.Vector3(0.08, -0.03, 0.02));
+  }
+}
+// the shawl is modelled around the base of the neck: place it there in the rest pose, then let the upper spine carry it
+function atNeck(obj, m) {
+  let neck = null, sp = null; obj.traverse(o => { if (o.isBone && o.name === "Bip01_Neck") neck = o; if (o.isBone && o.name === "Bip01_Spine2") sp = o; });
+  if (!neck || !sp) return;
+  obj.updateMatrixWorld(true); const np = neck.getWorldPosition(new THREE.Vector3());
+  m.position.set(np.x, np.y - 0.06, np.z + 0.01); obj.add(m); m.updateMatrixWorld(true); sp.attach(m);
+}
+
 /* ---------- one avatar in the world ---------- */
 export class Avatar {
   // spec: {kind, id (real variant), look:[skin,hair,outfit] (lite), h (height scale), name, photo}
@@ -124,7 +207,8 @@ export class Avatar {
     this._clear();
     const obj = SkeletonUtils.clone(gltf.scene);
     obj.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = this.shadows; o.receiveShadow = false; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { m.envMapIntensity = 0.7; if (m.alphaTest) { m.transparent = true; m.alphaTest = 0.04; m.depthWrite = true; } }); } });
-    if (info.accessory === "imma") attachImma(obj);
+    if (info.accessory === "imma" && !this.spec.acc) attachImma(obj);
+    if (this.spec.acc) attachAccessories(obj, this.spec.acc, this.kind);
     this.model.add(obj); this.real = true; this.info = info;
     this.mixer = new THREE.AnimationMixer(obj); this.actions = {}; this.meta = meta;
     const ratio = info.hip && meta.idle?.hip ? info.hip / meta.idle.hip : 1;
@@ -135,7 +219,8 @@ export class Avatar {
       }
       const a = this.mixer.clipAction(clip); a.enabled = true; a.setEffectiveWeight(0); a.play(); this.actions[c.name] = a;
     }
-    for (const k of ["wave", "clap", "look"]) if (this.actions[k]) { this.actions[k].stop(); this.actions[k].setLoop(THREE.LoopOnce, 1); this.actions[k].clampWhenFinished = false; }
+    for (const k of ["talk", "listen", "crouch", "think"]) if (this.actions[k]) this.actions[k].setEffectiveWeight(0);
+    for (const k of ["wave", "clap", "look", "cheer", "shrug"]) if (this.actions[k]) { this.actions[k].stop(); this.actions[k].setLoop(THREE.LoopOnce, 1); this.actions[k].clampWhenFinished = false; }
     this.bones = {}; obj.traverse(o => { if (o.isBone) this.bones[o.name] = o; });
     this.w = { idle: 1, walk: 0, jog: 0, sit: 0 };
     this.walkSpeed = (meta.walk?.speed || 1.35) * ratio; this.jogSpeed = (meta.jog?.speed || 2.3) * ratio;
@@ -155,6 +240,8 @@ export class Avatar {
     this.label = makeLabel(name, color); this.label.position.y = this.height + 0.32; this.root.add(this.label);
   }
   setHeightScale(h) { this.spec.h = h; this.model.scale.setScalar(h); if (this.label) this.label.position.y = this.height + 0.3; }
+  // a looped pose that holds until cleared: talk, listen, crouch, think (null returns to idle/walk)
+  setPose(name) { if (name && !this.actions?.[name]) name = null; this.pose = name; }
   emote(name) {
     if (this.sitting && name !== "sit") return;
     if (this.real && this.actions?.[name]) { const a = this.actions[name]; a.reset(); a.setEffectiveWeight(1); a.fadeIn(0.3); a.play(); this.emoting = name; this.emoteT = a.getClip().duration; }
@@ -206,7 +293,11 @@ export class Avatar {
     const k = 1 - Math.exp(-dt * 8), W = this.w;
     W.idle += (wIdle - W.idle) * k; W.walk += (wWalk - W.walk) * k; W.jog += (wJog - W.jog) * k; W.sit += (wSit - W.sit) * (1 - Math.exp(-dt * 5));
     const emoteW = this.emoting && A[this.emoting] ? A[this.emoting].getEffectiveWeight() : 0;
-    const base = 1 - Math.min(1, emoteW);
+    // looped pose layer, faded in and out; walking cancels it
+    this.poseW = this.poseW || {};
+    for (const k of ["talk", "listen", "crouch", "think"]) { if (!A[k]) continue; const want = this.pose === k && speed < 0.3 && !sitting ? 1 : 0; const w = (this.poseW[k] || 0) + (want - (this.poseW[k] || 0)) * (1 - Math.exp(-dt * 5)); this.poseW[k] = w; A[k].setEffectiveWeight(w * (1 - Math.min(1, emoteW))); }
+    const poseSum = Math.min(1, Object.values(this.poseW).reduce((s, v) => s + v, 0));
+    const base = (1 - Math.min(1, emoteW)) * (1 - poseSum);
     A.idle?.setEffectiveWeight(W.idle * base); A.walk?.setEffectiveWeight(W.walk); A.jog?.setEffectiveWeight(W.jog); A.sit?.setEffectiveWeight(W.sit);
     A.look?.setEffectiveWeight(0);
     // speed-matched cadence: feet do not slide
@@ -235,6 +326,23 @@ export class Avatar {
   _work() {
     const b = this.bones, w = this.workW, sw = Math.sin(this.workT * 7.5);
     const fwd = tmpV.set(Math.sin(this.root.rotation.y), 0, Math.cos(this.root.rotation.y)), right = new THREE.Vector3(fwd.z, 0, -fwd.x);
+    if (this.workStyle === "pick") return; // the crouch pose does the bending
+    if (this.workStyle === "chop") {
+      // a two-handed side swing at waist height: wind up over the right shoulder, cut across to the left
+      const ph = (this.workT * 1.35) % 1, k = ph < 0.6 ? -Math.sin(ph / 0.6 * Math.PI / 2) : -1 + 2 * Math.pow((ph - 0.6) / 0.4, 0.6), sw2 = THREE.MathUtils.clamp(k, -1, 1);
+      worldRotate(b.Bip01_Spine1, UP, w * 0.55 * sw2); worldRotate(b.Bip01_Spine2 || b.Bip01_Spine1, UP, w * 0.25 * sw2);
+      worldRotate(b.Bip01_Spine1, right, w * 0.12);
+      worldRotate(b.Bip01_L_UpperArm, right, -w * 1.1); worldRotate(b.Bip01_R_UpperArm, right, -w * 1.1);
+      worldRotate(b.Bip01_L_UpperArm, fwd, -w * 0.25); worldRotate(b.Bip01_R_UpperArm, fwd, w * 0.25);
+      worldRotate(b.Bip01_L_Forearm, right, -w * 0.4); worldRotate(b.Bip01_R_Forearm, right, -w * 0.4);
+      return;
+    }
+    if (this.workStyle === "fan") {
+      // crouched by the hearth, right forearm flicking the fan
+      worldRotate(b.Bip01_Spine1, right, w * 0.6); worldRotate(b.Bip01_Head, right, -w * 0.2);
+      worldRotate(b.Bip01_R_UpperArm, right, -w * 0.8); worldRotate(b.Bip01_R_Forearm, fwd, w * 0.5 * Math.sin(this.workT * 14));
+      return;
+    }
     worldRotate(b.Bip01_Spine1, right, w * (0.55 + 0.22 * sw));
     worldRotate(b.Bip01_Spine2 || b.Bip01_Spine1, right, w * 0.2);
     worldRotate(b.Bip01_L_UpperArm, right, -w * (0.9 + 0.35 * sw)); worldRotate(b.Bip01_R_UpperArm, right, -w * (0.9 + 0.35 * sw));
