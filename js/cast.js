@@ -31,5 +31,11 @@ export const CAST = {
   // «عرديب ساسو»
   sister: { id: "g-hijab-green", kind: "girl", name: "فاطمة", color: "#3A8F5C", acc: [], h: 1.0 },
   smith: { id: "m-sudan-jalabiya", kind: "man", name: "الحدّاد بخيت", color: "#5a4a3a", acc: ["imma", "shawl:#3a3632:#C8501E"], h: 1.0 },
+  // «الملك البخيل»
+  king: { id: "m-sultan", kind: "man", name: "الملك البخيل", color: "#8a7a50", acc: ["immaBig", "shawl:#5a4a32:#8a7a50", "beads"], h: 1.0 },
+  princess: { id: "f-hijab-white", kind: "woman", name: "ستّ البنات", color: "#D9468F", acc: [], h: 0.95 },
+  disguised: { id: "m-villager", kind: "man", name: "الراعي الغريب", color: "#d9cdb4", acc: ["imma", "shawl:#d9cdb4"], h: 0.93 },
+  trick: { id: "m-wazir-son", kind: "man", name: "المحتال", color: "#2a2a2a", acc: ["imma", "shawl:#2a2a2a:#C9A24B", "beads"], h: 1.0 },
+  guard: { id: "m-villager", kind: "man", acc: ["imma", "shawl:#7a2a20", "sword"], h: 1.02 },
   grandma: { id: "f-sudan-toub-orange", kind: "woman", name: "الجدّة حليمة", color: "#E9A23B", acc: [], h: 0.97 },
 };

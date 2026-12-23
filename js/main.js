@@ -13,6 +13,7 @@ import * as TALE_D from "./tale-doves.js";
 import { buildDoves, DOVES, DOVES_BOUNDS } from "./doves.js";
 import * as TALE_O from "./tale-orphan.js";
 import * as TALE_T from "./tale-tamar.js";
+import * as TALE_K from "./tale-king.js";
 import { buildTamar, tamHeight, tamWet, tamDirt, TAM, TAM_BOUNDS } from "./tamar.js";
 import { buildSavanna, savHeight, savWet, savDirt, SAV, SAV_BOUNDS } from "./savanna.js";
 import { buildWild, wildHeight, wildWet, wildDirt, WILD, WILD_BOUNDS } from "./wild.js";
@@ -41,12 +42,14 @@ const Q = {
 }[TIER] || null;
 const QT = Q ? TIER : "medium", QS = Q || { dpr: 1.5, shadows: 1024, palms: 80, grass: 2600, shrubs: 0, water: "simple", post: false, seg: 224, lod: false };
 // which place this page shows: the oasis (training, and the storyteller's fire) or the town of the first tale
-const REG = ["nile", "wild", "doves", "sav", "tamar"].includes(q.get("r")) ? q.get("r") : "oasis";
+const REG = ["nile", "wild", "doves", "sav", "tamar", "king"].includes(q.get("r")) ? q.get("r") : "oasis";
 // the tales: where each one happens and its module
-const TALES = { sultan: { region: "nile", mod: TALE, name: "ود السلطان", skill: "حسن الاختيار" }, fatna: { region: "wild", mod: TALE_F, name: "فاطمة السمحة والغول", skill: "الشجاعة والتسلّل" }, doves: { region: "doves", mod: TALE_D, name: "يا حمام يا دمام", skill: "الوفاء للأهل والغناء" }, orphan: { region: "sav", mod: TALE_O, name: "محمد اليتيم", skill: "الرحمة بالحيوان" }, tamar: { region: "tamar", mod: TALE_T, name: "عرديب ساسو", skill: "الحذر والفطنة" } };
+const TALES = { sultan: { region: "nile", mod: TALE, name: "ود السلطان", skill: "حسن الاختيار" }, fatna: { region: "wild", mod: TALE_F, name: "فاطمة السمحة والغول", skill: "الشجاعة والتسلّل" }, doves: { region: "doves", mod: TALE_D, name: "يا حمام يا دمام", skill: "الوفاء للأهل والغناء" }, orphan: { region: "sav", mod: TALE_O, name: "محمد اليتيم", skill: "الرحمة بالحيوان" }, tamar: { region: "tamar", mod: TALE_T, name: "عرديب ساسو", skill: "الحذر والفطنة" }, king: { region: "king", mod: TALE_K, name: "الملك البخيل", skill: "الكرم والصدق" } };
+// the miserly king's tale is set in the same riverside town as «ود السلطان»
+const TOWN = REG === "nile" || REG === "king";
 const TALE_KEY = Object.keys(TALES).find(k => TALES[k].region === REG) || null, TAL = TALE_KEY ? TALES[TALE_KEY].mod : null;
 const OUTRO = REG === "oasis" && TALES[q.get("outro")] ? q.get("outro") : null;
-if (REG === "nile") W.setRegion("nile", { height: nileHeight, bounds: NILE_BOUNDS, water: WATER_Y });
+if (TOWN) W.setRegion("nile", { height: nileHeight, bounds: NILE_BOUNDS, water: WATER_Y });
 if (REG === "doves") W.setRegion("doves", { height: nileHeight, bounds: DOVES_BOUNDS, water: WATER_Y });
 if (REG === "tamar") W.setRegion("tamar", { height: tamHeight, bounds: TAM_BOUNDS, water: -40 });
 if (REG === "sav") W.setRegion("sav", { height: savHeight, bounds: SAV_BOUNDS, water: -40 });
@@ -136,7 +139,7 @@ async function buildNileWorld() {
   const r = W.rng(5), gp = [];
   for (let i = 0; i < QS.grass * 2 && gp.length < QS.grass * 0.6; i++) { const x = -60 + r() * 120, z = zEdge(x) + r() * 22; if (Math.abs(x) < 3 || [NILE.river, NILE.landing, NILE.sagia].some(p => Math.hypot(x - p.x, z - p.z) < 3.5)) continue; gp.push({ x, z, ry: r() * 6.28, s: 0.5 + r() * 0.7 }); }
   W.grass(scene, gp);
-  tale = TALE.createTale(ctx); await tale.build(NW);
+  tale = (REG === "king" ? TALE_K : TALE).createTale(ctx); await tale.build(NW);
   const m = mergeStatic(statics); console.info("static meshes", m.before, "->", m.after);
 }
 /* ---------- the wilderness of the second tale ---------- */
@@ -185,7 +188,7 @@ async function buildTamarWorld() {
 async function buildWorld() {
   if (REG === "tamar") return buildTamarWorld();
   if (REG === "sav") return buildSavWorld();
-  if (REG === "nile") return buildNileWorld();
+  if (TOWN) return buildNileWorld();
   if (REG === "doves") return buildDovesWorld();
   if (REG === "wild") return buildWildWorld();
   ground = W.terrain({ seg: QS.seg }); scene.add(ground);
@@ -439,7 +442,7 @@ function startScreen() {
   $("#load").classList.add("hidden"); $("#start").classList.remove("hidden");
   if (q.get("auto")) begin(q.get("room") ? cleanCode(q.get("room")) : null);
   // nothing selected in this browser yet: a first visit starts in the training oasis
-  $("#taleDone").textContent = store.get("tale-sultan-" + pid) ? "✓" : ""; $("#taleDone2").textContent = store.get("tale-fatna-" + pid) ? "✓" : ""; $("#taleDone3").textContent = store.get("tale-doves-" + pid) ? "✓" : ""; $("#taleDone4").textContent = store.get("tale-orphan-" + pid) ? "✓" : ""; $("#taleDone5").textContent = store.get("tale-tamar-" + pid) ? "✓" : "";
+  $("#taleDone").textContent = store.get("tale-sultan-" + pid) ? "✓" : ""; $("#taleDone2").textContent = store.get("tale-fatna-" + pid) ? "✓" : ""; $("#taleDone3").textContent = store.get("tale-doves-" + pid) ? "✓" : ""; $("#taleDone4").textContent = store.get("tale-orphan-" + pid) ? "✓" : ""; $("#taleDone5").textContent = store.get("tale-tamar-" + pid) ? "✓" : ""; $("#taleDone6").textContent = store.get("tale-king-" + pid) ? "✓" : "";
 }
 
 async function begin(code) {
@@ -462,10 +465,10 @@ async function begin(code) {
   me = new Avatar(lib, { kind: look.kind, id: look.id, name: "", color: colorOf(pid) }, { shadows: !!QS.shadows });
   await me.load(); scene.add(me.root); new Gear(me);
   player = new Player(me, cam);
-  const sp = G.posR[REG] || (REG === "nile" ? [NILE.spawn.x, NILE.spawn.z, 0] : REG === "wild" ? [WILD.spawn.x, WILD.spawn.z, Math.PI] : REG === "doves" ? [DOVES.spawn.x, DOVES.spawn.z, Math.PI] : REG === "sav" ? [SAV.spawn.x, SAV.spawn.z, Math.PI] : REG === "tamar" ? [TAM.spawn.x, TAM.spawn.z, Math.PI] : [V.spawn.x, V.spawn.z, Math.atan2(V.grandma.x - V.spawn.x, V.grandma.z - V.spawn.z)]);
+  const sp = G.posR[REG] || (TOWN ? [NILE.spawn.x, NILE.spawn.z, 0] : REG === "wild" ? [WILD.spawn.x, WILD.spawn.z, Math.PI] : REG === "doves" ? [DOVES.spawn.x, DOVES.spawn.z, Math.PI] : REG === "sav" ? [SAV.spawn.x, SAV.spawn.z, Math.PI] : REG === "tamar" ? [TAM.spawn.x, TAM.spawn.z, Math.PI] : [V.spawn.x, V.spawn.z, Math.atan2(V.grandma.x - V.spawn.x, V.grandma.z - V.spawn.z)]);
   player.place(sp[0], sp[1], sp[2]);
   for (const k of Object.keys(G.inv)) G.inv[k] = Math.max(0, Math.min(9, G.inv[k] | 0)); carried();
-  player.camPos.copy(cam.position); { const L = REG === "nile" ? NILE.square : REG === "wild" ? WILD.village : REG === "doves" ? DOVES.square : REG === "sav" ? SAV.square : REG === "tamar" ? TAM.square : V.village; player.camLook.set(L.x, 2, L.z); } player.intro = 3;
+  player.camPos.copy(cam.position); { const L = TOWN ? NILE.square : REG === "wild" ? WILD.village : REG === "doves" ? DOVES.square : REG === "sav" ? SAV.square : REG === "tamar" ? TAM.square : V.village; player.camLook.set(L.x, 2, L.z); } player.intro = 3;
   sfx.setAmbience(REG);
   input = new Input(canvas, $("#joy"), $("#act"));
   $("#start").classList.add("hidden"); $("#hud").classList.remove("hidden");
@@ -483,7 +486,7 @@ async function begin(code) {
   G.step = stepIdx(); applyWorld(true); updateQuest(true); updatePlayers(); updateInv();
   if (REG === "oasis" && OUTRO) { storyScene(TALES[OUTRO].mod.outro(store.get("guess-sultan-" + pid)), afterOutro); return; }
   if (REG === "oasis" && wantTale) { storyScene(TALES[wantKey].mod.INTRO, () => goTo(TALES[wantKey].region)); return; }
-  if (TAL && G.step === 0) { sfx.theme(); setTimeout(() => toast(REG === "nile" ? "ادخل القصر وقابل السلطانة" : REG === "doves" ? "عمّتك زينب تنتظرك عند بيتها" : REG === "sav" ? "حبّوبتك آمنة تناديك عند الكوخ" : REG === "tamar" ? "أختك فاطمة في فناء الكوخ" : "أم فاطمة قلقة عند بيتها، كلّمها"), 3200); }
+  if (TAL && G.step === 0) { sfx.theme(); setTimeout(() => toast(REG === "king" ? "خذ الطعام من مطبخ القصر إلى ستّ البنات" : REG === "nile" ? "ادخل القصر وقابل السلطانة" : REG === "doves" ? "عمّتك زينب تنتظرك عند بيتها" : REG === "sav" ? "حبّوبتك آمنة تناديك عند الكوخ" : REG === "tamar" ? "أختك فاطمة في فناء الكوخ" : "أم فاطمة قلقة عند بيتها، كلّمها"), 3200); }
   else if (G.step === 0) setTimeout(() => toast("اذهب إلى الجدّة حليمة قرب النار"), 3200);
 }
 const stepIdx = () => TAL ? ((i => i < 0 ? TAL.STEPS.length : i)(TAL.STEPS.findIndex(s2 => !s2.done(G.world)))) : stepIndex(G.world);
@@ -594,7 +597,7 @@ function applyTale(first) {
 // the tale is told: celebrate, then back to the storyteller's fire for the ending
 function taleEnd() {
   store.set("tale-" + TALE_KEY + "-" + pid, 1);
-  win("انتهت الحكاية!", REG === "nile" ? "عرف ود السلطان صاحبه الحقيقي" : REG === "doves" ? "رجعت مريم وإخوانها السبعة" : REG === "sav" ? "رجع إلى محمد كل معروفٍ صنعه" : REG === "tamar" ? "هرب الغول ورجع الأمان إلى عرديب ساسو" : "عادت فاطمة السمحة إلى أهلها");
+  win("انتهت الحكاية!", REG === "king" ? "تاب الملك البخيل، وطُرد المحتال" : REG === "nile" ? "عرف ود السلطان صاحبه الحقيقي" : REG === "doves" ? "رجعت مريم وإخوانها السبعة" : REG === "sav" ? "رجع إلى محمد كل معروفٍ صنعه" : REG === "tamar" ? "هرب الغول ورجع الأمان إلى عرديب ساسو" : "عادت فاطمة السمحة إلى أهلها");
   setTimeout(() => { fade(true, "…"); setTimeout(() => goTo("oasis", "outro=" + TALE_KEY), 1600); }, 7000);
 }
 function save(force = false) {
@@ -824,7 +827,7 @@ function talk(kind) {
 }
 function openDialog(lines, done) { say(lines.map(t2 => ({ who: "grandma", t: t2 })), done); }
 /* ---------- dialogue: who speaks, what they do, the camera on them ---------- */
-const NAMES = { grandma: "الجدّة حليمة", narr: "الراوية", ghoul: "الغول", dove: "حمامة رمادية", mdove: "الحمامة البيضاء", ...TALE_O.NAMES, ...TALE_T.NAMES };
+const NAMES = { grandma: "الجدّة حليمة", narr: "الراوية", ghoul: "الغول", dove: "حمامة رمادية", mdove: "الحمامة البيضاء", ...TALE_O.NAMES, ...TALE_T.NAMES, ...TALE_K.NAMES };
 function speakerAv(who) { if (who === "grandma") return grandma; if (who === "me") return me; return tale?.speakers(who) || null; }
 // lines: strings or { who, t, act, eggs, choose: [[key, label]...], reply }
 function say(lines, done, opts = {}) {
@@ -941,6 +944,7 @@ function updateInv() {
   if (G.inv.torch) ch.push(`<span><svg><use href="#i-torch"/></svg>شعلة</span>`);
   if (G.inv.eggs) ch.push(`<span><svg><use href="#i-egg"/></svg>${toAr(G.inv.eggs)} بيض</span>`);
   if (G.inv.whistle && REG === "tamar") ch.push(`<span><svg><use href="#i-stick"/></svg>صفّارة الحدّاد</span>`);
+  if (G.inv.basket) ch.push(`<span><svg><use href="#i-bowl"/></svg>سلّة الطعام</span>`);
   if (G.inv.pail) ch.push(`<span><svg><use href="#i-drop"/></svg>دلو ماء</span>`);
   if (G.inv.chick) ch.push(`<span><svg><use href="#i-dove"/></svg>الفرخ</span>`);
   if (G.inv.skins) ch.push(`<span><svg><use href="#i-drop"/></svg>قِرَب ماء</span>`);
@@ -985,18 +989,19 @@ function drawMap() {
     // the regions as an illustrated chart: the oasis, the town on the Nile, the wilderness of the ghoul
     g.fillStyle = "#e7c98f"; g.fillRect(0, 0, S, S);
     g.fillStyle = "#3d8fa0"; g.beginPath(); g.moveTo(0, 170); g.bezierCurveTo(300, 120, 600, 250, S, 150); g.lineTo(S, 250); g.bezierCurveTo(600, 340, 300, 220, 0, 270); g.fill();
-    const R2 = [[200, 560, "الواحة", "التدريب", "#9bb36a", true], [520, 390, "مدينة السلطان", "ود السلطان", "#c8a070", true], [760, 430, "قرية الحمام", "يا حمام يا دمام", "#a8c8d8", true], [640, 740, "الخلاء والجبل", "فاطمة السمحة", "#b9a27a", true], [330, 860, "المرعى", "محمد اليتيم", "#c9b25e", true], [860, 650, "عرديب ساسو", "الغول والكلاب", "#8fa86a", true]];
-    g.strokeStyle = "rgba(90,60,20,.6)"; g.setLineDash([10, 10]); g.lineWidth = 5; g.beginPath(); g.moveTo(200, 560); g.quadraticCurveTo(360, 520, 520, 390); g.moveTo(520, 390); g.lineTo(760, 430); g.moveTo(200, 560); g.quadraticCurveTo(420, 700, 640, 740); g.moveTo(200, 560); g.quadraticCurveTo(220, 760, 330, 860); g.moveTo(640, 740); g.lineTo(860, 650); g.stroke(); g.setLineDash([]);
+    const R2 = [[200, 560, "الواحة", "التدريب", "#9bb36a", true], [520, 390, "مدينة السلطان", "ود السلطان", "#c8a070", true], [760, 430, "قرية الحمام", "يا حمام يا دمام", "#a8c8d8", true], [640, 740, "الخلاء والجبل", "فاطمة السمحة", "#b9a27a", true], [330, 860, "المرعى", "محمد اليتيم", "#c9b25e", true], [860, 650, "عرديب ساسو", "الغول والكلاب", "#8fa86a", true], [300, 260, "مدينة الملك", "الملك البخيل", "#d9b46a", true]];
+    g.strokeStyle = "rgba(90,60,20,.6)"; g.setLineDash([10, 10]); g.lineWidth = 5; g.beginPath(); g.moveTo(200, 560); g.quadraticCurveTo(360, 520, 520, 390); g.moveTo(520, 390); g.lineTo(760, 430); g.moveTo(200, 560); g.quadraticCurveTo(420, 700, 640, 740); g.moveTo(200, 560); g.quadraticCurveTo(220, 760, 330, 860); g.moveTo(640, 740); g.lineTo(860, 650); g.moveTo(520, 390); g.lineTo(300, 260); g.stroke(); g.setLineDash([]);
     for (const [x, y, n, sub, col, open] of R2) { g.fillStyle = col; g.globalAlpha = open ? 1 : 0.55; g.beginPath(); g.arc(x, y, 95, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = "#2a1a08"; g.font = "800 30px Tajawal, sans-serif"; g.fillText(n, x, y - 4); g.font = "600 22px Tajawal, sans-serif"; g.fillText(sub, x, y + 30); if ({ oasis: "الواحة", nile: "مدينة السلطان", wild: "الخلاء والجبل", doves: "قرية الحمام" }[REG] === n) { g.strokeStyle = "#E5482F"; g.lineWidth = 6; g.beginPath(); g.arc(x, y, 104, 0, 7); g.stroke(); } }
     g.font = "600 22px Tajawal, sans-serif"; g.fillStyle = "#2a1a08"; g.fillText("النيل", 520, 215); g.fillText("أنت هنا ↺ الدائرة الحمراء", S / 2, S - 30);
     return;
   }
   // this place, north up, the whole play area
-  const B = REG === "nile" ? NILE_BOUNDS : REG === "wild" ? WILD_BOUNDS : REG === "doves" ? DOVES_BOUNDS : REG === "sav" ? SAV_BOUNDS : REG === "tamar" ? TAM_BOUNDS : W.BOUNDS, span = B.r * 2 + 16, sc = S / span, m = (x, z) => [S / 2 + (x - B.x) * sc, S / 2 + (z - B.z) * sc];
-  if (REG === "nile" || REG === "doves") drawTown(g, m, sc, S); else if (REG === "wild") drawWildMap(g, m, sc); else if (REG === "sav" || REG === "tamar") drawSavMap(g, m, sc);
+  const B = TOWN ? NILE_BOUNDS : REG === "wild" ? WILD_BOUNDS : REG === "doves" ? DOVES_BOUNDS : REG === "sav" ? SAV_BOUNDS : REG === "tamar" ? TAM_BOUNDS : W.BOUNDS, span = B.r * 2 + 16, sc = S / span, m = (x, z) => [S / 2 + (x - B.x) * sc, S / 2 + (z - B.z) * sc];
+  if (TOWN || REG === "doves") drawTown(g, m, sc, S); else if (REG === "wild") drawWildMap(g, m, sc); else if (REG === "sav" || REG === "tamar") drawSavMap(g, m, sc);
   else { g.fillStyle = "#dcb57c"; g.fillRect(0, 0, S, S); g.fillStyle = "#9bb36a"; { const [x, y] = m(4, 2); g.beginPath(); g.arc(x, y, 50 * sc, 0, 7); g.fill(); } g.fillStyle = "#2f8f9a"; g.beginPath(); for (let a = 0; a <= 6.3; a += 0.15) { const r = W.pondR(W.POND.x + Math.cos(a), W.POND.z + Math.sin(a)) - 3; const [x, y] = m(W.POND.x + Math.cos(a) * r, W.POND.z + Math.sin(a) * r); a ? g.lineTo(x, y) : g.moveTo(x, y); } g.fill(); g.fillStyle = "#8a5a32"; for (const c2 of W.COLLIDERS) if (c2.r > 1.2) { const [x, y] = m(c2.x, c2.z); g.beginPath(); g.arc(x, y, c2.r * sc, 0, 7); g.fill(); } }
   const labels = REG === "tamar" ? [[TAM.hut, "الكوخ وعرديب ساسو"], [TAM.kennel, "ظلّة الكلاب"], [TAM.forge, "دكّان الحدّاد"], [TAM.grove, "شجر العرديب"], [TAM.ridge, "الجبل الأسود"]]
     : REG === "sav" ? [[SAV.hut, "كوخ الحبّوبة"], [SAV.house, "بيت التاجر"], [SAV.pen, "الزريبة"], [SAV.well, "البئر"], [SAV.pasture, "المرعى"], [SAV.hill, "التلّ"], [SAV.net, "الشَّرَك"]]
+    : TOWN ? [[NILE.palace, "القصر"], [NILE.square, "السوق والساحة"], [NILE.landing, "المرسى"], [NILE.sagia, "الساقية"], [NILE.hut, "بيت الحطّاب"]]
     : REG === "doves" ? [[DOVES.aunt, "بيت العمّة"], [DOVES.tree, "الشجرة الكبيرة"], [DOVES.cote, "برج الحمام"], [DOVES.pen, "الزريبة"], [DOVES.berseem, "البرسيم"], [DOVES.healer, "الشيخة نفيسة"], [DOVES.witchHouse, "بيت الساحرة"], [DOVES.sagia, "الساقية"]] : REG === "wild" ? [[WILD.village, "قرية فاطمة"], [WILD.well, "البئر"], [WILD.baobab, "التبلدي"], [WILD.cave, "كهف الغول"], [{ x: 0, z: 20 }, "الوادي"]] : REG === "nile" ? [[NILE.palace, "قصر السلطان"], [NILE.square, "السوق"], [NILE.wazir, "بيت الوزير"], [NILE.qadi, "بيت القاضي"], [NILE.river, "شجرة الحراز"], [NILE.grove, "النخيل"], [NILE.woods, "الغابة"], [NILE.sagia, "الساقية"], [NILE.landing, "المشرع"]]
     : [[V.village, "القرية"], [V.well, "البئر"], [V.build, "الكوخ الجديد"], [V.pen, "الحظيرة"], [V.rabbits, "مرعى الأرانب"], [V.lookout, "التلّ"], [W.JETTY.end, "الرصيف"]];
   g.font = "700 24px Tajawal, sans-serif"; g.lineWidth = 6; g.strokeStyle = "rgba(255,248,232,.9)"; g.fillStyle = "#2a1a08";
@@ -1026,7 +1031,7 @@ function drawMini(target) {
   const S = mini.width, C = S / 2, sc = C / 45, px = player.x, pz = player.z;
   const m = (x, z) => [C + (x - px) * sc, C + (z - pz) * sc];
   mg.save(); mg.clearRect(0, 0, S, S); mg.beginPath(); mg.arc(C, C, C, 0, 7); mg.clip();
-  if (REG === "nile") { drawTown(mg, m, sc, S); drawMarks(mg, m, target, C); mg.restore(); return; }
+  if (TOWN) { drawTown(mg, m, sc, S); drawMarks(mg, m, target, C); mg.restore(); return; }
   if (REG === "wild") { drawWildMap(mg, m, sc); drawMarks(mg, m, target, C); mg.restore(); return; }
   if (REG === "doves") { drawTown(mg, m, sc, S); drawMarks(mg, m, target, C); mg.restore(); return; }
   if (REG === "sav" || REG === "tamar") { drawSavMap(mg, m, sc); drawMarks(mg, m, target, C); mg.restore(); return; }
@@ -1062,7 +1067,7 @@ function drawTown(g, m, sc, S) {
   g.fillStyle = "#dcb57c"; g.fillRect(0, 0, 4000, 4000);
   g.fillStyle = "#9bb36a"; g.beginPath(); for (let x = -80; x <= 80; x += 4) { const [a, b] = m(x, zEdge(x) + 22); x === -80 ? g.moveTo(a, b) : g.lineTo(a, b); } for (let x = 80; x >= -80; x -= 4) { const [a, b] = m(x, zEdge(x)); g.lineTo(a, b); } g.fill();
   g.fillStyle = "#2f8f9a"; g.beginPath(); for (let x = -200; x <= 200; x += 5) { const [a, b] = m(x, zEdge(x)); x === -200 ? g.moveTo(a, b) : g.lineTo(a, b); } for (let x = 200; x >= -200; x -= 5) { const [a, b] = m(x, zFar(x)); g.lineTo(a, b); } g.fill();
-  if (REG === "nile") { const [a, b] = m(NILE.palace.x - 13, NILE.palace.z - 10); g.fillStyle = "#c8a070"; g.fillRect(a, b, 26 * sc, 20 * sc); }
+  if (TOWN) { const [a, b] = m(NILE.palace.x - 13, NILE.palace.z - 10); g.fillStyle = "#c8a070"; g.fillRect(a, b, 26 * sc, 20 * sc); }
   g.strokeStyle = "#8a5a32"; g.lineWidth = Math.max(2, 0.6 * sc); g.lineCap = "round";
   for (const w of W.WALLS) { if ((w.h ?? 9) < 1) continue; const [a, b] = m(w.ax, w.az), [c, d] = m(w.bx, w.bz); g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }
   g.fillStyle = "#8a5a32"; for (const c of W.COLLIDERS) if (c.r > 1.1 && !c.palm) { const [x, y] = m(c.x, c.z); g.beginPath(); g.arc(x, y, c.r * sc, 0, 7); g.fill(); }
@@ -1119,7 +1124,7 @@ function frame() {
     if (G.grandmaSeat && grandma) { const T2 = G.grandmaSeat; grandma.root.position.set(T2.x, T2.y - 0.47, T2.z); grandma.root.rotation.y = T2.ry; }
     // footsteps, timed to the distance walked
     G.stepAcc = (G.stepAcc || 0) + player.sp * dt; const stride = player.mount ? 1.7 : player.sp > 3 ? 0.95 : 0.72;
-    if (G.stepAcc > stride && !G.seated) { G.stepAcc = 0; sfx.step(player.mount?.kind === "camel" ? "camel" : (REG === "nile" || REG === "doves" ? nileDirt(player.x, player.z, W.fbm) : REG === "wild" ? wildDirt(player.x, player.z, W.fbm) : REG === "sav" ? savDirt(player.x, player.z, W.fbm) : REG === "tamar" ? tamDirt(player.x, player.z, W.fbm) : 0) > 0.5 ? "earth" : "sand", Math.min(1, player.sp / 2)); }
+    if (G.stepAcc > stride && !G.seated) { G.stepAcc = 0; sfx.step(player.mount?.kind === "camel" ? "camel" : (TOWN || REG === "doves" ? nileDirt(player.x, player.z, W.fbm) : REG === "wild" ? wildDirt(player.x, player.z, W.fbm) : REG === "sav" ? savDirt(player.x, player.z, W.fbm) : REG === "tamar" ? tamDirt(player.x, player.z, W.fbm) : 0) > 0.5 ? "earth" : "sand", Math.min(1, player.sp / 2)); }
     for (const r of G.remotes.values()) r.step(dt);
     if (REG === "oasis") stepFishing(dt);
     // hares watch everyone nearby: a walker who creeps slowly gets close, a runner or a rider scares them off
@@ -1136,7 +1141,8 @@ function frame() {
     if (REG === "nile") {
       tale.tick(dt, player);
       const fl = NW.fire.userData.level; sfx.update(dt, { river: Math.max(0, player.z - zEdge(player.x)), fire: Math.hypot(player.x - NILE.kitchen.x, player.z - NILE.kitchen.z), fireLevel: fl, pot: Math.hypot(player.x - NILE.kitchen.x, player.z - NILE.kitchen.z), boil: total(G.world, "fan") >= TALE.GOALS.fan ? 1 : 0, sagia: Math.hypot(player.x - NILE.sagia.x, player.z - NILE.sagia.z) });
-    } else if (REG === "doves") { tale.tick(dt, player); sfx.update(dt, { river: Math.max(0, player.z - zEdge(player.x)), sagia: Math.hypot(player.x - DOVES.sagia.x, player.z - DOVES.sagia.z) }); }
+    } else if (REG === "king") { tale.tick(dt, player); sfx.update(dt, { river: Math.max(0, player.z - zEdge(player.x)), fire: Math.hypot(player.x - NILE.kitchen.x, player.z - NILE.kitchen.z), fireLevel: 0.4, sagia: Math.hypot(player.x - NILE.sagia.x, player.z - NILE.sagia.z) }); }
+    else if (REG === "doves") { tale.tick(dt, player); sfx.update(dt, { river: Math.max(0, player.z - zEdge(player.x)), sagia: Math.hypot(player.x - DOVES.sagia.x, player.z - DOVES.sagia.z) }); }
     else if (REG === "sav" || REG === "tamar") { tale.tick(dt, player); sfx.update(dt, REG === "tamar" ? { fire: Math.hypot(player.x - TAM.forge.x, player.z - TAM.forge.z), fireLevel: 0.5 } : {}); }
     else if (REG === "wild") { tale.tick(dt, player); sfx.update(dt, { fire: Math.hypot(player.x - WILD.fire.x, player.z - WILD.fire.z), fireLevel: 0.7 }); }
     else sfx.update(dt, { fire: Math.hypot(player.x - V.fire.x, player.z - V.fire.z), fireLevel: fire.userData.level });
@@ -1156,7 +1162,7 @@ function frame() {
   } else {
     // start screen: slow orbit over the oasis (or the town)
     if (grandma) grandma.update(dt, {});
-    const c0 = REG === "nile" || REG === "doves" ? [0, 6, 42] : REG === "sav" ? [0, 4, 44] : REG === "tamar" ? [2, 0, 44] : REG === "wild" ? [0, 4, 44] : [6, 8, 46], a = t * 0.05 + 0.6; cam.position.set(c0[0] + Math.cos(a) * c0[2], 16, c0[1] + Math.sin(a) * c0[2]); cam.lookAt(c0[0] + 2, 1, c0[1] + 2);
+    const c0 = TOWN || REG === "doves" ? [0, 6, 42] : REG === "sav" ? [0, 4, 44] : REG === "tamar" ? [2, 0, 44] : REG === "wild" ? [0, 4, 44] : [6, 8, 46], a = t * 0.05 + 0.6; cam.position.set(c0[0] + Math.cos(a) * c0[2], 16, c0[1] + Math.sin(a) * c0[2]); cam.lookAt(c0[0] + 2, 1, c0[1] + 2);
     sun.position.copy(new THREE.Vector3(c0[0], 0, c0[1])).addScaledVector(sunDir, 90); sun.target.position.set(c0[0], 0, c0[1]);
     if (TAL && tale) tale.tick(dt, { x: 0, z: 80, sp: 0, yaw: 0 });
   }
@@ -1172,7 +1178,7 @@ if ("serviceWorker" in navigator && location.hostname === "journey.albushra.app"
 /* ---------- boot ---------- */
 (async () => {
   try {
-    $("#loadMsg").textContent = REG === "tamar" ? "نمشي إلى عرديب ساسو…" : REG === "sav" ? "نخرج إلى المرعى…" : REG === "doves" ? "ندخل قرية الحمام…" : REG === "nile" ? "ندخل مدينة السلطان…" : REG === "wild" ? "ندخل الخلاء…" : "نحضّر الواحة…";
+    $("#loadMsg").textContent = REG === "king" ? "ندخل مدينة الملك…" : REG === "tamar" ? "نمشي إلى عرديب ساسو…" : REG === "sav" ? "نخرج إلى المرعى…" : REG === "doves" ? "ندخل قرية الحمام…" : REG === "nile" ? "ندخل مدينة السلطان…" : REG === "wild" ? "ندخل الخلاء…" : "نحضّر الواحة…";
     await loadPaths();
     await Promise.all([lib.init(), sky()]);
     // the wilderness tale happens in the late afternoon: a low warm sun
@@ -1193,7 +1199,7 @@ window.__game = {
   G, W, items, R, cam, get player() { return player; }, get me() { return me; }, get well() { return well; },
   near: () => nearest()?.label || null, act: () => { const n = nearest(); if (n && !n.off) n.act(); return n?.label || null; },
   hares, animals, J, TROUGH, get fishing() { return G.fishing; }, get caravan() { return caravan; },
-  REG, get tale() { return tale; }, NILE, TALE, WILD, TALE_F, DOVES, TALE_D, SAV, TALE_O, TAM, TALE_T, say: (...a) => say(...a), next: () => nextLine(), settings,
+  REG, get tale() { return tale; }, NILE, TALE, WILD, TALE_F, DOVES, TALE_D, SAV, TALE_O, TAM, TALE_T, TALE_K, say: (...a) => say(...a), next: () => nextLine(), settings,
   tp: (x, z) => { player.place(x, z, player.yaw); player.camPos.set(x + 3, W.height(x, z) + 3, z + 3); player.intro = 0; },
   dlg: () => { while (G.dialog) $("#dlgNext").click(); }, sendNow: () => pushNet(true), apply: f => applyWorld(!!f), V,
 };

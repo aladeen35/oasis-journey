@@ -8,6 +8,7 @@ A 3D family game in Arabic that tells Sudanese folk tales (الأحاجي). Gran
 3. «يا حمام يا دمام» in the dove village on the Nile (`?r=doves`, `js/doves.js`, `js/tale-doves.js`): feathers, feeding and herding seven zebu bulls, shooing crows, and a rhythm game singing the refrain until the mother answers.
 4. «محمد اليتيم» in the acacia pasture (`?r=sav`, `js/savanna.js`, `js/tale-orphan.js`): watering a thirsty dog, herding seven sheep, returning a dove chick, healing a lame donkey, freeing a gazelle fawn; the white gazelle's ring lets him understand the animals, who repay him (lost sheep found, ants sort the sesame, the donkey carries water).
 5. «عرديب ساسو» in the tamarind bush (`?r=tamar`, `js/tamar.js`, `js/tale-tamar.js`): Fatima opens only to the secret song, the ghoul's tracks lead to the blacksmith who filed its tongue, and a night ambush where an iron whistle sends three hounds after the ghoul until it flees for good (no one is hurt).
+6. «الملك البخيل» in the same riverside town (`?r=king`, `js/tale-king.js`, region shared with tale 1): the princess in the tower, eavesdropping on a trickster, a disguise smuggled up a rope, talking past the guards (choices), Wad al-Nimair, the stolen gold in the sacks, and the trickster unmasked and driven out (no beheading).
 
 **Promo video:** `docs/promo/` holds the trailer script and shot prompts, the character lock sheet and the storyboard.
 
