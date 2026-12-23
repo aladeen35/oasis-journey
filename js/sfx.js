@@ -144,6 +144,8 @@ export class Sfx {
   bark(vol = 1) { for (let i = 0; i < 2; i++) { this.noise(0.05, { vol: 0.12 * vol, freq: 700, type: "bandpass", q: 1.2, at: i * 0.26 }); this.tone(330, 0.13, { type: "sawtooth", vol: 0.12 * vol, at: i * 0.26, slide: -140, filter: ["lowpass", 1100, 1] }); } }
   // a donkey's bray: a squeaky in-breath «hee» and a deep out-breath «haw», repeated
   bray(vol = 1) { for (let i = 0; i < 2; i++) { const a = i * 0.95; this.tone(780, 0.32, { type: "sawtooth", vol: 0.06 * vol, at: a, slide: 160, attack: 0.05, filter: ["bandpass", 1600, 3] }); this.tone(190, 0.5, { type: "sawtooth", vol: 0.1 * vol, at: a + 0.36, slide: -50, attack: 0.04, filter: ["lowpass", 700, 1.4] }); } }
+  // a herder's iron whistle: three sharp rising blasts
+  whistle(vol = 1) { for (let i = 0; i < 3; i++) this.tone(2100, i === 2 ? 0.45 : 0.16, { type: "sine", vol: 0.16 * vol, at: i * 0.22, slide: i === 2 ? 500 : 250, attack: 0.01 }); }
   // a dust devil passing: a rising and falling roar of wind
   whirl(vol = 1) { this.noise(2.6, { vol: 0.22 * vol, freq: 500, type: "bandpass", q: 0.7, attack: 0.9 }); this.noise(2.2, { vol: 0.1 * vol, freq: 1400, type: "bandpass", q: 1.3, at: 0.3 }); }
   clapHands() { this.noise(0.05, { vol: 0.35, freq: 2200, type: "bandpass", q: 0.8 }); this.noise(0.05, { vol: 0.3, freq: 2000, type: "bandpass", q: 0.8, at: 0.16 }); }
@@ -172,7 +174,7 @@ export class Sfx {
     if (kind === "nile") { loop("river", 520, "lowpass", 0.6, 0.16, 0.11, 0.35); loop("ripple", 1900, "bandpass", 1.2, 0.025, 0.31, 0.6); }
     if (kind === "oasis") loop("wind", 380, "bandpass", 0.5, 0.07, 0.05, 0.6);
     if (kind === "wild") { loop("wind", 320, "bandpass", 0.6, 0.09, 0.04, 0.7); loop("gust", 900, "bandpass", 1.5, 0.02, 0.07, 0.9); }
-    if (kind === "sav") { loop("wind", 420, "bandpass", 0.5, 0.06, 0.05, 0.6); loop("grass", 2600, "bandpass", 0.8, 0.012, 0.09, 0.8); }
+    if (kind === "sav" || kind === "tamar") { loop("wind", 420, "bandpass", 0.5, 0.06, 0.05, 0.6); loop("grass", 2600, "bandpass", 0.8, 0.012, 0.09, 0.8); }
     if (kind === "night") loop("wind", 300, "bandpass", 0.5, 0.04, 0.04, 0.5);
   }
   // per frame: one-shot ambience and distance-faded loops. near: { river, fire, sagia, pot } distances in metres
@@ -186,7 +188,7 @@ export class Sfx {
     }
     if (this.amb === "wild") { if (every("wbird", 6, 14)) { const f = 1800 + Math.random() * 500; for (let i = 0; i < 2; i++) this.tone(f, 0.12, { vol: 0.03, at: i * 0.2, slide: -400, bus: "amb" }); } if (every("owl", 18, 34)) this.owl(); }
     // the savanna by day: cicadas, a laughing dove (القمري), now and then a hornbill's piping
-    if (this.amb === "sav") {
+    if (this.amb === "sav" || this.amb === "tamar") {
       if (every("cicada", 5, 12)) this.noise(1.6 + Math.random(), { vol: 0.018, freq: 5200, type: "bandpass", q: 6, attack: 0.4, bus: "amb" });
       if (every("qumri", 8, 16)) { const f = 470 + Math.random() * 30; [0, 0.22, 0.44, 0.62, 0.86].forEach((at, i) => this.tone(f * [1, 1.06, 1.1, 1.04, 0.92][i], 0.16, { vol: 0.04, at, attack: 0.04, bus: "amb", filter: ["lowpass", 1000, 0.7] })); }
       if (every("hornbill", 16, 30)) for (let i = 0; i < 6; i++) this.tone(1150 - i * 40, 0.07, { vol: 0.025, at: i * 0.16, type: "triangle", bus: "amb" });

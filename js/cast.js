@@ -28,5 +28,8 @@ export const CAST = {
   // «محمد اليتيم»
   habooba: { id: "f-oldwoman", kind: "woman", name: "الحبّوبة آمنة", color: "#B8860B", acc: [], h: 0.92 },
   merchant: { id: "m-qadi-son", kind: "man", name: "التاجر حمدان", color: "#8B5A2B", acc: ["immaBig", "shawl:#5a3a1e:#E9B85A", "beads"], h: 1.02 },
+  // «عرديب ساسو»
+  sister: { id: "g-hijab-green", kind: "girl", name: "فاطمة", color: "#3A8F5C", acc: [], h: 1.0 },
+  smith: { id: "m-sudan-jalabiya", kind: "man", name: "الحدّاد بخيت", color: "#5a4a3a", acc: ["imma", "shawl:#3a3632:#C8501E"], h: 1.0 },
   grandma: { id: "f-sudan-toub-orange", kind: "woman", name: "الجدّة حليمة", color: "#E9A23B", acc: [], h: 0.97 },
 };
