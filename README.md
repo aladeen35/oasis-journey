@@ -6,6 +6,7 @@ A 3D family game in Arabic that tells Sudanese folk tales (الأحاجي). Gran
 
 **The tales:** 1. «ود السلطان» in the Sultan's town on the Nile (`?r=nile`, `js/nile.js`, `js/tale-sultan.js`, cast in `js/cast.js`). 2. «فاطمة السمحة والغول» in the wilderness (`?r=wild`, `js/wild.js`, `js/tale-fatna.js`): tracking footprints, unmasking the ghoula by her clues, sneaking past hyenas, and a duel of dodges and strikes (hearts, kid mode in the settings).
 3. «يا حمام يا دمام» in the dove village on the Nile (`?r=doves`, `js/doves.js`, `js/tale-doves.js`): feathers, feeding and herding seven zebu bulls, shooing crows, and a rhythm game singing the refrain until the mother answers.
+4. «محمد اليتيم» in the acacia pasture (`?r=sav`, `js/savanna.js`, `js/tale-orphan.js`): watering a thirsty dog, herding seven sheep, returning a dove chick, healing a lame donkey, freeing a gazelle fawn; the white gazelle's ring lets him understand the animals, who repay him (lost sheep found, ants sort the sesame, the donkey carries water).
 
 **Android / Google Play:** `android/` is a full-screen WebView app (package `app.albushra.rihla`, `MainActivity.java`, no libraries, no browser needed) that plays https://journey.albushra.app; `.github/workflows/android.yml` builds the signed AAB from repository secrets. The site is installable (`manifest.webmanifest`) and plays offline after the first visit (`sw.js`, registered on journey.albushra.app only). Privacy policy: `privacy.html`. Digital Asset Links: `.well-known/assetlinks.json`.
 

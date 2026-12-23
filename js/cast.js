@@ -25,5 +25,8 @@ export const CAST = {
   witch: { id: "f-witch", kind: "woman", name: "الساحرة الحسودة", color: "#9A7AB0", acc: [], h: 0.97 },
   aunt: { id: "f-toub-green", kind: "woman", name: "العمّة زينب", color: "#2E7D4F", acc: [], h: 0.98 },
   healer: { id: "f-sudan-toub-teal", kind: "woman", name: "الشيخة نفيسة", color: "#0F6E6A", acc: [], h: 0.94 },
+  // «محمد اليتيم»
+  habooba: { id: "f-oldwoman", kind: "woman", name: "الحبّوبة آمنة", color: "#B8860B", acc: [], h: 0.92 },
+  merchant: { id: "m-qadi-son", kind: "man", name: "التاجر حمدان", color: "#8B5A2B", acc: ["immaBig", "shawl:#5a3a1e:#E9B85A", "beads"], h: 1.02 },
   grandma: { id: "f-sudan-toub-orange", kind: "woman", name: "الجدّة حليمة", color: "#E9A23B", acc: [], h: 0.97 },
 };
