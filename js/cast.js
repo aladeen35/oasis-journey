@@ -37,5 +37,12 @@ export const CAST = {
   disguised: { id: "m-villager", kind: "man", name: "الراعي الغريب", color: "#d9cdb4", acc: ["imma", "shawl:#d9cdb4"], h: 0.93 },
   trick: { id: "m-wazir-son", kind: "man", name: "المحتال", color: "#2a2a2a", acc: ["imma", "shawl:#2a2a2a:#C9A24B", "beads"], h: 1.0 },
   guard: { id: "m-villager", kind: "man", acc: ["imma", "shawl:#7a2a20", "sword"], h: 1.02 },
+  // «أم توب بنّي»
+  bunni: { id: "f-bunni", kind: "woman", name: "أم توب بنّي", color: "#7A4A2A", acc: [], h: 0.94 },
+  bmum: { id: "f-mother", kind: "woman", name: "الأم سكينة", color: "#2E6B5E", acc: [], h: 0.99 },
+  girl0: { id: "g-friend1", kind: "girl", name: "سعاد", color: "#D9772B", acc: [], h: 1.06 },
+  girl1: { id: "g-friend2", kind: "girl", name: "نفيسة", color: "#6B4FA0", acc: [], h: 1.04 },
+  girl2: { id: "g-hijab-green", kind: "girl", name: "رقيّة", color: "#3A8F5C", acc: [], h: 1.05 },
+  fisher: { id: "m-hattab-son", kind: "man", name: "الصيّاد عثمان", color: "#1F6D6A", acc: ["imma"], h: 1.0 },
   grandma: { id: "f-sudan-toub-orange", kind: "woman", name: "الجدّة حليمة", color: "#E9A23B", acc: [], h: 0.97 },
 };

@@ -1,0 +1,80 @@
+// Plays the seventh tale «أم توب بنّي» end to end: the opening by the fire, the mother, the three girls (two lie),
+// the scarf on the bank and the far-off song, the fisherman's story, folding the net, the boat downstream, the lament
+// under the tree, the boat back, the reunion, the choice to forgive, and the ending by the fire.
+import { createRequire } from "module";
+const require = createRequire(process.env.PW_REQUIRE || "/home/user/ameer-gift/package.json");
+const { chromium } = require("playwright");
+const URL = process.env.URL || "http://127.0.0.1:8777/";
+const out = process.env.OUT || ".";
+const b = await chromium.launch({ executablePath: process.env.PW_CHROME, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+const errs = [];
+p.on("pageerror", e => errs.push("pageerror: " + e.message));
+p.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) process.exitCode = 1; };
+await p.goto(URL + "?q=" + (process.env.Q || "low"));
+await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
+await p.evaluate(() => localStorage.clear());
+await p.fill("#name", "محمد"); await p.click("#looks button[data-i='4']");
+await p.click("#paths button[data-path='tale:bunni']");
+await p.click("#solo");
+await p.waitForFunction(() => window.__game?.player && window.__game.G.dialog, null, { timeout: 120000 });
+ok(await p.evaluate(() => document.querySelector("#dlgTxt").textContent.includes("حجيتكم")), "the storyteller opens");
+await Promise.all([p.waitForURL(/r=bunni/, { timeout: 30000 }), p.evaluate(() => __game.dlg())]);
+await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
+await p.waitForFunction(() => window.__game?.player && __game.REG === "bunni" && __game.tale?.npcs?.bmum, null, { timeout: 120000 });
+ok(true, "arrived in the Nile village");
+const step = () => p.evaluate(() => __game.G.step);
+const S = await p.evaluate(() => JSON.parse(JSON.stringify(__game.DOVES)));
+const at = async (x, z, dz = 1.6, dx = 0) => { await p.evaluate(([x, z]) => __game.tp(x, z), [x + dx, z + dz]); await p.waitForTimeout(350); return p.evaluate(() => __game.near()); };
+const npc = k => p.evaluate(k => { const n = __game.tale.npcs[k]; return [n.x, n.z]; }, k);
+const dlgTo = async text => { for (let i = 0; i < 14; i++) { if (await p.evaluate(t => document.querySelector("#dlgTxt").textContent.includes(t), text)) return true; await p.evaluate(() => __game.next()); await p.waitForTimeout(150); } return false; };
+const finish = async () => { for (let i = 0; i < 4 && await p.evaluate(() => !!__game.G.dialog); i++) { await p.evaluate(() => __game.dlg()); await p.waitForTimeout(500); } };
+const shot = async n => { await p.waitForTimeout(1500); await p.screenshot({ path: out + "/" + n + ".png" }); };
+const view = async (name, x, z, tx, tz, zoom = 1.4, pitch = 0.3, side = 0.35) => { await p.evaluate(([x, z, tx, tz, zoom, pitch, side]) => { if (x !== null) __game.tp(x, z); const P = __game.player; P.yaw = Math.atan2(tx - P.x, tz - P.z); P.camYawT = P.camYaw = P.yaw + Math.PI + side; P.pitchT = P.pitch = pitch; P.zoomT = P.zoom = zoom; P.intro = 0; }, [x, z, tx, tz, zoom, pitch, side]); await shot(name); };
+const act = label => p.evaluate(() => __game.act()).then(l => { if (label && l !== label) ok(false, "button: " + l + " ≠ " + label); return l; });
+const idle = () => p.waitForFunction(() => __game.player.workT <= 0 && !__game.G.dialog, null, { timeout: 30000 });
+
+const choose = async label => { await p.waitForSelector("#dlgChoices button", { timeout: 20000 }); await p.evaluate(l => [...document.querySelectorAll("#dlgChoices button")].find(b => b.textContent.startsWith(l)).click(), label); await p.waitForTimeout(300); };
+const zE = x => -34 + 3 * Math.sin(x * 0.03) + 1.6 * Math.sin(x * 0.071 + 1);
+await view("b-village", 0, 20, 9.2, 6.6, 2.0, 0.3);
+const [mx, mz] = await npc("bmum");
+ok((await at(mx, mz, -1.7)) === "تحدّث مع أمّك", "talk to mother"); await act(); await shot("b-mother"); await finish();
+ok((await step()) === 1, "ask the girls");
+for (let i = 0; i < 3; i++) { const [x, z] = await npc("girl" + i); const l = await at(x, z, 1.5); ok(/^اسأل /.test(l), "girl " + (i + 1) + " " + l); await act(); if (i === 2) { await dlgTo("أخذناها"); await shot("b-truth"); } await finish(); }
+ok((await step()) === 2, "the river bank");
+ok((await at(-6, zE(-6) + 2.0, 1.0)) === "التقط الطرحة", "the brown scarf"); await act(); await p.waitForTimeout(900); await dlgTo("طرحةٌ بنّية"); await shot("b-scarf"); await finish();
+ok((await step()) === 3, "the fisherman");
+const [fx, fz] = await npc("fisher");
+await view("b-boat", fx - 4, fz + 3, fx, fz - 6, 1.4, 0.3);
+ok((await at(fx, fz, 1.6)) === "تحدّث مع الصيّاد", "talk to the fisherman"); await act(); await dlgTo("خرجت منه بنتٌ حيّة"); await shot("b-fisher"); await finish();
+ok((await step()) === 4, "fold the net");
+for (let i = 0; i < 4; i++) { ok((await at(14.2, zE(14.2) + 3.2, 1.6)) === "اطوِ الشبكة", "fold " + (i + 1)); await act(); await p.waitForTimeout(1100); await idle(); }
+ok((await step()) === 5, "the boat");
+ok((await at(fx, fz, 1.6)) === "اركب المركب", "board the boat"); await act(); await finish(); await p.waitForTimeout(2500);
+ok((await step()) === 6, "follow the song");
+const tr = [-39.5, zE(-39.5) + 6.5];
+await at(tr[0] + 5, tr[1] + 7, 0); await p.waitForTimeout(1500); await at(tr[0] + 3, tr[1] + 4, 0);
+await p.waitForFunction(() => __game.G.dialog, null, { timeout: 30000 }); await p.waitForTimeout(1200); await shot("b-song");
+await dlgTo("الحوتة شالتني"); await finish();
+ok((await step()) === 7, "bring her home");
+ok(await p.evaluate(() => __game.tale.npcs.bunni.follow === 0), "Batoul follows");
+const l2 = [-41, zE(-41) + 2.4];
+ok((await at(l2[0], l2[1], 1.5)) === "عودوا بالمركب", "sail back"); await act(); await finish(); await p.waitForTimeout(2500);
+for (const [x, z] of [[10, -28], [8, -12], [6, 0]]) { await at(x, z, 0); await p.waitForTimeout(2200); }
+ok((await at(mx, mz, -2.2)) === "أرجع بتول إلى أمّها", "the reunion"); await act(); await dlgTo("رجّعت لي روحي"); await shot("b-home"); await finish();
+ok((await step()) === 8, "the apology");
+await p.waitForTimeout(5000);
+const [gx, gz] = await npc("girl2");
+await at(gx, gz, -1.8); await p.waitForTimeout(1200);
+ok((await p.evaluate(() => __game.near())) === "استمع إلى البنات", "hear the girls"); await act(); await dlgTo("ماذا تقول"); await shot("b-choose");
+await choose("نسامحكنّ"); ok(await dlgTo("بتول أختنا"), "forgiven"); await finish(); await p.waitForTimeout(2000); await shot("b-party");
+ok((await step()) === 9, "tale complete");
+await p.waitForURL(/outro=bunni/, { timeout: 30000 });
+await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
+await p.waitForFunction(() => window.__game?.G.dialog, null, { timeout: 120000 });
+ok(await dlgTo("الحبّ يسمع الغناء"), "the storyteller's ending"); ok(await dlgTo("انحترت"), "closing formula");
+await p.evaluate(() => __game.dlg()); await p.waitForTimeout(5000);
+ok(await p.evaluate(() => !__game.G.story), "back to the day");
+ok(errs.length === 0, "no page errors " + errs.slice(0, 4).join(" | "));
+await b.close();

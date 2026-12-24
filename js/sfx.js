@@ -171,7 +171,7 @@ export class Sfx {
       s.connect(f); f.connect(g); g.connect(this._out("amb")); s.start(); l.start(); g.gain.setTargetAtTime(vol, c.currentTime, 1.2);
       this.loops[name] = { src: s, g, base: vol };
     };
-    if (kind === "nile" || kind === "king") { loop("river", 520, "lowpass", 0.6, 0.16, 0.11, 0.35); loop("ripple", 1900, "bandpass", 1.2, 0.025, 0.31, 0.6); }
+    if (kind === "nile" || kind === "king" || kind === "bunni") { loop("river", 520, "lowpass", 0.6, 0.16, 0.11, 0.35); loop("ripple", 1900, "bandpass", 1.2, 0.025, 0.31, 0.6); }
     if (kind === "oasis") loop("wind", 380, "bandpass", 0.5, 0.07, 0.05, 0.6);
     if (kind === "wild") { loop("wind", 320, "bandpass", 0.6, 0.09, 0.04, 0.7); loop("gust", 900, "bandpass", 1.5, 0.02, 0.07, 0.9); }
     if (kind === "sav" || kind === "tamar") { loop("wind", 420, "bandpass", 0.5, 0.06, 0.05, 0.6); loop("grass", 2600, "bandpass", 0.8, 0.012, 0.09, 0.8); }
@@ -182,7 +182,7 @@ export class Sfx {
     if (!this.ctx || !this.on) return;
     this.t += dt; const every = (k, a, b) => { if ((this.next[k] ?? 0) > this.t) return false; this.next[k] = this.t + a + Math.random() * (b - a); return true; };
     if (this.loops.river && near.river !== undefined) this.loops.river.g.gain.setTargetAtTime(this.loops.river.base * Math.max(0.25, 1 - near.river / 60), this.ctx.currentTime, 0.5);
-    if (this.amb === "nile" || this.amb === "king") {
+    if (this.amb === "nile" || this.amb === "king" || this.amb === "bunni" || this.amb === "doves") {
       if (every("sparrow", 1.5, 5)) { const n = 2 + Math.floor(Math.random() * 4), f = 3200 + Math.random() * 1500; for (let i = 0; i < n; i++) this.tone(f + Math.random() * 400, 0.05, { vol: 0.03, at: i * 0.09, slide: -900, bus: "amb" }); }
       if (every("dove", 9, 18)) { const f = 400 + Math.random() * 30; [0, 0.5, 0.85].forEach((at, i) => this.tone(f * (i === 2 ? 0.9 : 1), i === 2 ? 0.55 : 0.3, { vol: 0.045, at, attack: 0.08, bus: "amb", filter: ["lowpass", 900, 0.7] })); }
     }

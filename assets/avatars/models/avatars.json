@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T21:43:00.460Z",
+ "generated": "2026-12-24T09:35:57.386Z",
  "avatars": [
   {
    "id": "m-thobe-shemagh",
@@ -251,6 +251,16 @@
    "kb": 479,
    "hip": 0.923,
    "src": "Adults/Female_Adult_10"
+  },
+  {
+   "id": "f-bunni",
+   "kind": "woman",
+   "g": "f",
+   "file": "models/avatars/f-bunni.glb",
+   "tris": 6992,
+   "kb": 631,
+   "hip": 0.923,
+   "src": "Adults/Female_Adult_06"
   }
  ],
  "anims": {
