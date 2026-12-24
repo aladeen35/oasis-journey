@@ -173,7 +173,7 @@ export class Sfx {
     };
     if (kind === "nile" || kind === "king" || kind === "bunni") { loop("river", 520, "lowpass", 0.6, 0.16, 0.11, 0.35); loop("ripple", 1900, "bandpass", 1.2, 0.025, 0.31, 0.6); }
     if (kind === "oasis") loop("wind", 380, "bandpass", 0.5, 0.07, 0.05, 0.6);
-    if (kind === "wild") { loop("wind", 320, "bandpass", 0.6, 0.09, 0.04, 0.7); loop("gust", 900, "bandpass", 1.5, 0.02, 0.07, 0.9); }
+    if (kind === "wild" || kind === "dahab") { loop("wind", 320, "bandpass", 0.6, 0.09, 0.04, 0.7); loop("gust", 900, "bandpass", 1.5, 0.02, 0.07, 0.9); }
     if (kind === "sav" || kind === "tamar") { loop("wind", 420, "bandpass", 0.5, 0.06, 0.05, 0.6); loop("grass", 2600, "bandpass", 0.8, 0.012, 0.09, 0.8); }
     if (kind === "night") loop("wind", 300, "bandpass", 0.5, 0.04, 0.04, 0.5);
   }
@@ -186,7 +186,7 @@ export class Sfx {
       if (every("sparrow", 1.5, 5)) { const n = 2 + Math.floor(Math.random() * 4), f = 3200 + Math.random() * 1500; for (let i = 0; i < n; i++) this.tone(f + Math.random() * 400, 0.05, { vol: 0.03, at: i * 0.09, slide: -900, bus: "amb" }); }
       if (every("dove", 9, 18)) { const f = 400 + Math.random() * 30; [0, 0.5, 0.85].forEach((at, i) => this.tone(f * (i === 2 ? 0.9 : 1), i === 2 ? 0.55 : 0.3, { vol: 0.045, at, attack: 0.08, bus: "amb", filter: ["lowpass", 900, 0.7] })); }
     }
-    if (this.amb === "wild") { if (every("wbird", 6, 14)) { const f = 1800 + Math.random() * 500; for (let i = 0; i < 2; i++) this.tone(f, 0.12, { vol: 0.03, at: i * 0.2, slide: -400, bus: "amb" }); } if (every("owl", 18, 34)) this.owl(); }
+    if (this.amb === "wild" || this.amb === "dahab") { if (every("wbird", 6, 14)) { const f = 1800 + Math.random() * 500; for (let i = 0; i < 2; i++) this.tone(f, 0.12, { vol: 0.03, at: i * 0.2, slide: -400, bus: "amb" }); } if (every("owl", 18, 34)) this.owl(); }
     // the savanna by day: cicadas, a laughing dove (القمري), now and then a hornbill's piping
     if (this.amb === "sav" || this.amb === "tamar") {
       if (every("cicada", 5, 12)) this.noise(1.6 + Math.random(), { vol: 0.018, freq: 5200, type: "bandpass", q: 6, attack: 0.4, bus: "amb" });
