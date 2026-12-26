@@ -79,7 +79,7 @@
    "body": [
     "قرون بنّية كأنها أصابع منتفخة، قشرتها تنكسر بين الأصابع، وفي داخلها لبّ لزج داكن. ضع قليلًا منه على لسانك وسيغمض لك الحمض عينيك.",
     "يُنقع العَرْديب في الماء ساعات، ثم يُعصر ويُصفّى ويُحلّى بالسكّر، فيصير شرابًا بلون الشاي. يحبّه الناس في الحرّ، ويحضر كثيرًا في إفطار رمضان.",
-    "وشجرته عالية واسعة الظلّ، تبقى خضراء معظم السنة، فيجلس تحتها الناس والبهائم. وفي كتاب «الأحاجي السودانية» لعبد الله الطيب يأتي الاسم في مكان لا تتوقّعه: عَرْديب كلب صيد شجاع، ومعه رفيقاه ساسو ونمرة."
+    "وشجرته عالية واسعة الظلّ، تبقى خضراء معظم السنة، فيجلس تحتها الناس والبهائم. وفي كتاب «الأحاجي السودانية» لعبد الله الطيب يأتي الاسم في مكان لا تتوقّعه: عَرْديب كلبة صيد شجاعة، ومعها رفيقتاها ساسو ونمرة."
    ],
    "fact": "اسمه في العالم «تمر هندي»، لكن الشجرة إفريقية الأصل، وتنمو برّيّة في سافانا السودان.",
    "say": null,
@@ -94,7 +94,17 @@
     }
    ],
    "where": "كردفان ودارفور والنيل الأزرق",
-   "photo": null,
+   "photo": {
+    "title": "File:Tamarindus indica (2174726661).jpg",
+    "author": "Dinesh Valke from Thane, India",
+    "license": "CC BY-SA 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Tamarindus_indica_(2174726661).jpg",
+    "alt": "ثمرة عرديب بنّية معلّقة بين أوراق الشجرة",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "Tamarind — Wikipedia",
@@ -102,7 +112,7 @@
     },
     {
      "t": "السودان.. المشروبات التقليدية تتسيد مائدة رمضان — سكاي نيوز عربية",
-     "u": "https://www.skynewsarabia.com/varieties/1429312"
+     "u": "https://www.skynewsarabia.com/varieties/1429312-%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86-%D8%A7%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D9%82%D9%84%D9%8A%D8%AF%D9%8A%D8%A9-%D8%AA%D8%AA%D8%B3%D9%8A%D8%AF-%D9%85%D8%A7%D9%8A%D9%94%D8%AF%D8%A9-%D8%B1%D9%85%D8%B6%D8%A7%D9%86"
     }
    ],
    "still": 1
@@ -234,7 +244,17 @@
     }
    ],
    "where": "كريمة، الولاية الشمالية",
-   "photo": null,
+   "photo": {
+    "title": "File:Gebel Barkal.jpg",
+    "author": "LassiHU",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Gebel_Barkal.jpg",
+    "alt": "جبل البركل بقمّته المسطّحة وعموده الصخري",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "Jebel Barkal — Wikipedia",
@@ -348,7 +368,17 @@
     }
    ],
    "where": "البطانة والشرق وكردفان ودارفور",
-   "photo": null,
+   "photo": {
+    "title": "File:Sleepy camels at Naga water well, Sudan (24747294911).jpg",
+    "author": "Valerian Guillot",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Sleepy_camels_at_Naga_water_well,_Sudan_(24747294911).jpg",
+    "alt": "إبل عند بئر النقعة في السودان",
+    "focus": [
+     0.65,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "Dromedary — Wikipedia",
@@ -398,7 +428,17 @@
     }
    ],
    "where": "النيل وروافده",
-   "photo": null,
+   "photo": {
+    "title": "File:Nile crocodile (Crocodylus niloticus).jpg",
+    "author": "Charles J. Sharp",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Nile_crocodile_(Crocodylus_niloticus).jpg",
+    "alt": "تمساح نيلي يستريح على شاطئ طيني",
+    "focus": [
+     0.6,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "Nile crocodile — Wikipedia",
@@ -450,7 +490,17 @@
     }
    ],
    "where": "كل أنحاء السودان، وخاصة الوسط والشمال",
-   "photo": null,
+   "photo": {
+    "title": "File:الدلوكة.jpg",
+    "author": "Reem Ahmed Elomarabi",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%AF%D9%84%D9%88%D9%83%D8%A9.jpg",
+    "alt": "يدان منقوشتان بالحنّاء تضربان على دلوكة حمراء",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "الريف المكنون (أحمد سليمان أبكر) — النص الكامل، باب الأمثال",
@@ -605,7 +655,17 @@
     }
    ],
    "where": "كل أنحاء السودان",
-   "photo": null,
+   "photo": {
+    "title": "File:Streptopelia roseogrisea, Waza NP, Cameroon (cropped).jpg",
+    "author": "Ron Knight from Seaford, East Sussex, United Kingdom",
+    "license": "CC BY 2.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Streptopelia_roseogrisea,_Waza_NP,_Cameroon_(cropped).jpg",
+    "alt": "قمرية رمادية لها طوق أسود على رقبتها، تمشي قرب الماء",
+    "focus": [
+     0.4,
+     0.45
+    ]
+   },
    "sources": [
     {
      "t": "كلام الطير على ألسنة الناس في الفلكلور السوداني — سودانايل",
@@ -754,7 +814,17 @@
     }
    ],
    "where": "دارفور وكردفان ووديان الوسط",
-   "photo": null,
+   "photo": {
+    "title": "File:Damaraland-Faidherbia albida (3), crop.jpg",
+    "author": "Ji-Elle",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Damaraland-Faidherbia_albida_(3),_crop.jpg",
+    "alt": "شجرة حراز كبيرة في أرض رملية تحت سماء زرقاء",
+    "focus": [
+     0.5,
+     0.45
+    ]
+   },
    "sources": [
     {
      "t": "Faidherbia — Wikipedia",
@@ -766,7 +836,7 @@
     },
     {
      "t": "إبراهيم الصلحي.. جسد في شجرة حراز — العربي الجديد",
-     "u": "https://www.alaraby.co.uk/culture/"
+     "u": "https://www.alaraby.co.uk/culture/%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85-%D8%A7%D9%84%D8%B5%D9%84%D8%AD%D9%8A-%D8%AC%D8%B3%D8%AF-%D9%81%D9%8A-%D8%B4%D8%AC%D8%B1%D8%A9-%D8%AD%D8%B1%D8%A7%D8%B2-%D9%85%D8%AA%D9%91%D8%B5%D9%84%D8%A9-%D8%A8%D8%A7%D9%84%D8%B3%D9%85%D8%A7%D8%A1"
     },
     {
      "t": "أشجار من بلادي: الحراز",
@@ -812,7 +882,17 @@
     }
    ],
    "where": "كردفان ودارفور والنيل الأزرق",
-   "photo": null,
+   "photo": {
+    "title": "File:Senegalia senegal in Senegal 113190316.jpg",
+    "author": "Denis Bastianelli",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Senegalia_senegal_in_Senegal_113190316.jpg",
+    "alt": "شجرة هشاب وحدها في أرض عشبها يابس",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "Senegalia senegal — Wikipedia",
@@ -828,11 +908,11 @@
     },
     {
      "t": "حزام الصمغ العربي في السودان — رصيف22",
-     "u": "https://raseef22.net/article/1093250"
+     "u": "https://raseef22.net/article/1093250-%D8%AD%D8%B2%D8%A7%D9%85-%D8%A7%D9%84%D8%B5%D9%85%D8%BA-%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A-%D9%81%D9%8A-%D8%A7%D9%84%D8%B3%D9%88%D8%AF%D8%A7%D9%86-%D8%AB%D8%B1%D9%88%D8%A9-%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE%D9%8A%D8%A9-%D9%81%D8%B1%D9%8A%D8%AF%D8%A9-%D9%85%D9%87%D8%AF%D8%AF%D8%A9-%D8%A8%D8%A7%D9%84%D8%B6%D9%8A%D8%A7%D8%B9"
     },
     {
      "t": "رسالة جامعية عن طق الهشاب — جامعة السودان",
-     "u": "https://repository.sustech.edu/bitstream/handle/123456789/6292/"
+     "u": "https://repository.sustech.edu/handle/123456789/6292"
     }
    ]
   },
@@ -1395,7 +1475,17 @@
     }
    ],
    "where": null,
-   "photo": null,
+   "photo": {
+    "title": "File:Kerosene lamp ( Hurricane lamp) 20200521190149.jpg",
+    "author": "বাক্যবাগীশ",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Kerosene_lamp_(_Hurricane_lamp)_20200521190149.jpg",
+    "alt": "فانوس كيروسين له زجاجة ومقبض من سلك",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "الريف المكنون (أحمد سليمان أبكر) — أسماء الأدوات المنزلية",
@@ -1446,7 +1536,17 @@
     }
    ],
    "where": "البطانة والشرق وكردفان ودارفور",
-   "photo": null,
+   "photo": {
+    "title": "File:Nubia- 2008- camel driver.jpg",
+    "author": "COSV",
+    "license": "CC BY-SA 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Nubia-_2008-_camel_driver.jpg",
+    "alt": "جَمَل بارك على ظهره سرج، وبجانبه صاحبه في صحراء شمال السودان",
+    "focus": [
+     0.6,
+     0.55
+    ]
+   },
    "sources": [
     {
      "t": "British Museum: camel saddle makhlufa, Af1982,17.33",
@@ -1595,7 +1695,17 @@
     }
    ],
    "where": "ولاية نهر النيل، قرب كبوشية",
-   "photo": null,
+   "photo": {
+    "title": "File:Pyramids of Meroe in Bajrawiya, Sudan 09.jpg",
+    "author": "Ahmed Amir",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Pyramids_of_Meroe_in_Bajrawiya,_Sudan_09.jpg",
+    "alt": "هرم مروي بمدخله الحجري في البجراوية، وخلفه أهرام أخرى",
+    "focus": [
+     0.55,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "Meroë — Wikipedia",
@@ -1777,9 +1887,10 @@
     },
     {
      "t": "موسم الحصاد في شرق دارفور — صحيفة الجماهير",
-     "u": "https://aljmaheer.net/"
+     "u": "https://aljmaheer.net/%D8%B4%D9%8A%D8%AE-%D8%A7%D9%84%D8%AF%D9%8A%D9%86-%D9%85%D8%AD%D9%85%D8%AF-%D8%B9%D9%84%D9%8A-%D9%8A%D9%83%D8%AA%D8%A8-%D9%85%D9%88%D8%B3%D9%85-%D8%A7%D9%84%D8%AD%D8%B5%D8%A7%D8%AF-%D9%81%D9%8A/"
     }
-   ]
+   ],
+   "still": 1
   },
   {
    "id": "nile",
@@ -1818,7 +1929,17 @@
     }
    ],
    "where": null,
-   "photo": null,
+   "photo": {
+    "title": "File:The Narrow Island at Sunset - Flickr - Abubakr Saeed.jpg",
+    "author": "Abubakr Saeed from Muscat, Oman, Sudan",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:The_Narrow_Island_at_Sunset_-_Flickr_-_Abubakr_Saeed.jpg",
+    "alt": "النيل في السودان عند الغروب، وفي وسطه جزيرة رملية",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "Cataracts of the Nile — Wikipedia",
@@ -1925,7 +2046,17 @@
     }
    ],
    "where": "الولاية الشمالية ونهر النيل",
-   "photo": null,
+   "photo": {
+    "title": "File:Palm trees in Sudan.jpg",
+    "author": "Suhaymah Abdulgader",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Palm_trees_in_Sudan.jpg",
+    "alt": "نخيل فوق حقل أخضر في الولاية الشمالية بالسودان",
+    "focus": [
+     0.35,
+     0.25
+    ]
+   },
    "sources": [
     {
      "t": "«حش التمر» في السودان — الترا سودان",
@@ -2061,7 +2192,7 @@
    "body": [
     "من بعيد يُسمع صوت طويل كالأنين: هذه السَّاقية تدور. ثوران يمشيان في دائرة ويحرّكان ترسًا كبيرًا من الخشب، والترس يدير عجلة تتدلّى منها حبال فوق الماء.",
     "على الحبال رُبطت جِرار صغيرة من الفخار اسمها «القواديس». تنزل فارغة إلى النهر وتصعد ممتلئة، ثم تصبّ ماءها في مجرى يحمله إلى الزرع، وتعود لتمتلئ من جديد.",
-    "وكان لكل واحد عمله: «الإروتي» يجلس خلف الثيران ويسوقها، وغالبًا ما يكون صبيًّا، و«التُّربال» يوزّع الماء على الأحواض، و«الصَّمَد» يدير العمل كله. وكثير من هذه الأسماء نوبيّ قديم."
+    "وكان لكل واحد عمله: «الإروتي» يجلس خلف الثيران ويسوقها، وغالبًا ما يكون صبيًّا، و«التُّربال» يوزّع الماء على الأحواض، و«السَّمَد» يدير العمل كله. وكثير من هذه الأسماء نوبيّ قديم."
    ],
    "fact": "صُنعت السَّاقية النوبية القديمة من خشب السنط والحبال والفخار، ولم تدخل فيها قطعة معدن واحدة.",
    "say": null,
@@ -2084,7 +2215,17 @@
     }
    ],
    "where": "شمال السودان على شاطئ النيل",
-   "photo": null,
+   "photo": {
+    "title": "File:ASC Leiden - NSAG - van Dis 3 - 023 - Two Sudanese men and a zebu at a wheel - Near Atbara (Atbarah), River Nile State, Sudan - 29-30 November 1961.tif",
+    "author": "Maarten van Dis",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:ASC_Leiden_-_NSAG_-_van_Dis_3_-_023_-_Two_Sudanese_men_and_a_zebu_at_a_wheel_-_Near_Atbara_(Atbarah),_River_Nile_State,_Sudan_-_29-30_November_1961.tif",
+    "alt": "ساقية على شاطئ النيل قرب عطبرة سنة ١٩٦١، يديرها ثور ويجري ماؤها في قناة خشبية",
+    "focus": [
+     0.4,
+     0.6
+    ]
+   },
    "sources": [
     {
      "t": "باحث في تراث النوبة: صناعة الساقية النوبية — بوابة الأهرام",
@@ -2122,10 +2263,6 @@
     {
      "w": "الجُرُوف",
      "m": "أرض شاطئ النيل التي تُزرع بعد أن ينحسر ماء الفيضان"
-    },
-    {
-     "w": "الرَّمِيل",
-     "m": "زراعة الذرة بالسَّلُوكة قبل نزول المطر"
     }
    ],
    "where": "شواطئ النيل ومناطق الزراعة المطرية",
@@ -2176,7 +2313,17 @@
     }
    ],
    "where": "بوادي كردفان ودارفور والبطانة",
-   "photo": null,
+   "photo": {
+    "title": "File:Persian Saluki.JPG",
+    "author": "Netbios",
+    "license": "CC0",
+    "url": "https://commons.wikimedia.org/wiki/File:Persian_Saluki.JPG",
+    "alt": "كلبة سلوقية سوداء وبنّية تقف على أرض رملية",
+    "focus": [
+     0.4,
+     0.4
+    ]
+   },
    "sources": [
     {
      "t": "Saluki — Wikipedia",
@@ -2252,7 +2399,17 @@
     }
    ],
    "where": "شاطئ النيل في الشمال، وحول الآبار في دارفور",
-   "photo": null,
+   "photo": {
+    "title": "File:Genre scene of a shadoof in Nubia - Nubian Museum 01.jpg",
+    "author": "Marsupium",
+    "license": "CC BY 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Genre_scene_of_a_shadoof_in_Nubia_-_Nubian_Museum_01.jpg",
+    "alt": "مشهد في متحف النوبة بأسوان يبيّن الشادوف وطريقة رفع الماء به",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "Shadoof — Wikipedia",
@@ -2301,7 +2458,17 @@
     }
    ],
    "where": "ولاية البحر الأحمر",
-   "photo": null,
+   "photo": {
+    "title": "File:Suakin,national bank.jpg",
+    "author": "Bertramz",
+    "license": "CC BY 3.0",
+    "url": "https://commons.wikimedia.org/wiki/File:Suakin,national_bank.jpg",
+    "alt": "بقايا مبنى قديم من حجر المرجان في سواكن",
+    "focus": [
+     0.5,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "Suakin — Wikipedia",
@@ -2409,7 +2576,17 @@
     }
    ],
    "where": "كردفان ودارفور وجنوب النيل الأزرق",
-   "photo": null,
+   "photo": {
+    "title": "File:عيدان شجرة التبلدي.jpg",
+    "author": "منهل النعيم",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:%D8%B9%D9%8A%D8%AF%D8%A7%D9%86_%D8%B4%D8%AC%D8%B1%D8%A9_%D8%A7%D9%84%D8%AA%D8%A8%D9%84%D8%AF%D9%8A.jpg",
+    "alt": "شجرة تبلدي ضخمة الجذع بلا أوراق",
+    "focus": [
+     0.6,
+     0.5
+    ]
+   },
    "sources": [
     {
      "t": "أشجار التبلدي لتخزين المياه في غرب السودان — الجزيرة نت",
@@ -2457,11 +2634,21 @@
     }
    ],
    "where": "شمال السودان، وله صور أخرى في الشرق وغيره",
-   "photo": null,
+   "photo": {
+    "title": "File:شاب سوداني يعزف على آلة الطنبور.jpg",
+    "author": "Ahmed winer",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:%D8%B4%D8%A7%D8%A8_%D8%B3%D9%88%D8%AF%D8%A7%D9%86%D9%8A_%D9%8A%D8%B9%D8%B2%D9%81_%D8%B9%D9%84%D9%89_%D8%A2%D9%84%D8%A9_%D8%A7%D9%84%D8%B7%D9%86%D8%A8%D9%88%D8%B1.jpg",
+    "alt": "عازف سوداني بجلابية بيضاء يعزف على الطنبور",
+    "focus": [
+     0.55,
+     0.4
+    ]
+   },
    "sources": [
     {
      "t": "الطمبور... آلة موسيقية شعبية — الراكوبة",
-     "u": "https://www.alrakoba.net/3118391/"
+     "u": "https://www.alrakoba.net/3118391/%D8%A7%D9%84%D8%B7%D9%85%D8%A8%D9%88%D8%B1-%D8%A2%D9%84%D8%A9-%D9%85%D9%88%D8%B3%D9%8A%D9%82%D9%8A%D8%A9-%D8%B4%D8%B9%D8%A8%D9%8A%D8%A9-%D9%88%D8%AD%D8%AF%D8%AA-%D8%A7%D9%84%D9%88%D8%AC%D8%AF%D8%A7/"
     },
     {
      "t": "آلة الطمبور — سودان جورنال",
@@ -2564,7 +2751,17 @@
     }
    ],
    "where": "الأراضي المروية على النيل ومشروع الجزيرة، ومناطق زراعة المطر",
-   "photo": null,
+   "photo": {
+    "title": "File:مزارع معه أداة الزراعة\"الطورية\".jpg",
+    "author": "Bekoelber",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B2%D8%A7%D8%B1%D8%B9_%D9%85%D8%B9%D9%87_%D8%A3%D8%AF%D8%A7%D8%A9_%D8%A7%D9%84%D8%B2%D8%B1%D8%A7%D8%B9%D8%A9%22%D8%A7%D9%84%D8%B7%D9%88%D8%B1%D9%8A%D8%A9%22.jpg",
+    "alt": "مزارع سوداني يحمل الطورية على كتفه قرب النخيل",
+    "focus": [
+     0.55,
+     0.35
+    ]
+   },
    "sources": [
     {
      "t": "الريف المكنون — الآلات الزراعية والعزق (النص الكامل)",
