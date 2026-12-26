@@ -15,8 +15,8 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) process
 await p.goto(URL + "?q=" + (process.env.Q || "low"));
 await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
 await p.evaluate(() => localStorage.clear());
-await p.fill("#name", "بشرى"); await p.click("#looks button[data-i='5']");
-await p.click("#paths button[data-path='tale:fatna']");
+await p.click("#tabs [data-tab=players]"); await p.fill("#name", "بشرى"); await p.click("#looks button[data-i='5']");
+await p.click("#tabs [data-tab=home]"); await p.click("#paths button[data-path='tale:fatna']");
 await p.click("#solo");
 await p.waitForFunction(() => window.__game?.player && window.__game.G.dialog, null, { timeout: 120000 });
 ok(await p.evaluate(() => document.querySelector("#dlgTxt").textContent.includes("حجيتكم")), "the storyteller opens");
@@ -44,7 +44,7 @@ const clues = await p.evaluate(() => __game.tale.world.clues.map(c => [c.obj.pos
 for (const [x, z] of clues) { ok((await at(x, z, 0.9)) === "تفحّص", "inspect a clue"); await p.evaluate(() => __game.act()); await p.waitForTimeout(400); await p.evaluate(() => __game.dlg()); await p.waitForTimeout(400); }
 ok((await step()) === 4, "confront the old woman");
 ok((await at(ox, oz, 1.6)) === "واجه العجوز بالأدلّة", "confront button"); await p.evaluate(() => __game.act());
-ok(await dlgTo("الغولة نفسها"), "the transformation line"); await shot("f-transform"); await p.evaluate(() => __game.next()); await shot("f-ghoul");
+ok(await dlgTo("السعلوة نفسها"), "the transformation line"); await shot("f-transform"); await p.evaluate(() => __game.next()); await shot("f-ghoul");
 await p.evaluate(() => __game.dlg()); await p.waitForTimeout(500);
 ok((await step()) === 5, "the hollow");
 ok((await at(Wd.hollow.x, Wd.hollow.z, 1.4)) === "انظر في جوف التبلدي", "look into the baobab"); await p.evaluate(() => __game.act()); await shot("f-friends"); await p.evaluate(() => __game.dlg()); await p.waitForTimeout(400);
@@ -69,7 +69,7 @@ await p.evaluate(() => __game.dlg()); await p.waitForTimeout(300);
 await view("f-cave", Wd.post.x + 1.5, Wd.post.z + 3.5, Wd.post.x, Wd.post.z, 0.9, 0.25, 0.4);
 for (let i = 0; i < 4; i++) { await at(Wd.post.x, Wd.post.z, 1.3); await p.waitForFunction(() => __game.player.workT <= 0, null, { timeout: 20000 }); ok((await p.evaluate(() => __game.act())) === "فُكّ الحبل", "untie " + (i + 1)); await p.waitForTimeout(900); }
 await p.waitForFunction(() => __game.G.dialog, null, { timeout: 20000 });
-ok(await dlgTo("فاطمتي"), "the ghoul wakes"); await shot("f-wake");
+ok(await dlgTo("صيدتي"), "the ghoul wakes"); await shot("f-wake");
 await p.evaluate(() => __game.dlg()); await p.waitForFunction(() => __game.tale.fight, null, { timeout: 20000 });
 ok(await p.evaluate(() => !document.querySelector("#fight").classList.contains("hidden") && !document.querySelector("#dodge").classList.contains("hidden")), "duel HUD");
 // take one hit: stand in front of him during the swipe
@@ -95,19 +95,19 @@ for (let i = 0; i < 60 && await p.evaluate(() => __game.tale.fight && !__game.ta
   if (await p.evaluate(() => __game.tale.fight?.hearts <= 1)) await p.evaluate(() => { __game.tale.fight.hearts = 3; });
 }
 await p.waitForFunction(() => __game.G.dialog, null, { timeout: 30000 });
-ok(await dlgTo("سأرحل"), "the ghoul gives up");
+ok(await dlgTo("سألحقكم"), "the ghoul gives up");
 await p.evaluate(() => __game.next()); await shot("f-flee");
 await p.evaluate(() => __game.dlg()); await p.waitForTimeout(600);
 ok((await step()) === 10, "bring Fatna home");
 await at(mx, mz, -2.2); await p.waitForTimeout(800);
-ok((await p.evaluate(() => __game.near())) === "أرجِع فاطمة إلى أمّها", "home button"); await p.evaluate(() => __game.act()); await shot("f-home");
-await dlgTo("أطلب يدها"); await shot("f-ask");
+ok((await p.evaluate(() => __game.near())) === "أرجِعوا البنات إلى أهلهن", "home button"); await p.evaluate(() => __game.act()); await shot("f-home");
+await dlgTo("سامحته"); await shot("f-ask");
 await p.evaluate(() => __game.dlg()); await p.waitForTimeout(2000); await shot("f-party");
 ok((await step()) === 11, "tale complete");
 await p.waitForURL(/outro=fatna/, { timeout: 30000 });
 await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
 await p.waitForFunction(() => window.__game?.G.dialog, null, { timeout: 120000 });
-ok(await dlgTo("هرب الغول"), "the storyteller's ending"); ok(await dlgTo("انحترت"), "closing formula");
+ok(await dlgTo("التمساح السعلوة"), "the storyteller's ending"); ok(await dlgTo("انحترت"), "closing formula");
 await p.evaluate(() => __game.dlg()); await p.waitForTimeout(5000);
 ok(await p.evaluate(() => !__game.G.story), "back to the day");
 ok(errs.length === 0, "no page errors " + errs.slice(0, 4).join(" | "));

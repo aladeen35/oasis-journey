@@ -1,5 +1,5 @@
 # Publishes the game to GitHub Pages (journey.albushra.app) on every push to main.
-# Builds _site from the files the game serves and deploys it.
+# Builds the game with Vite into dist/ and deploys it.
 name: Deploy to GitHub Pages
 on:
   push:
@@ -20,14 +20,20 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Keep only the files the game serves
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check the output
         run: |
-          mkdir _site
-          cp -r index.html privacy.html manifest.webmanifest sw.js .well-known css js vendor assets CNAME .nojekyll _site/
-          printf '{}' > _site/assets/blobs.json
+          test -f dist/index.html && test -f dist/sw.js && test -f dist/CNAME && test -f dist/.well-known/assetlinks.json && test -f dist/privacy.html
+          printf '{}' > dist/assets/blobs.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: _site
+          path: dist
+          include-hidden-files: true
       - id: deployment
         uses: actions/deploy-pages@v4

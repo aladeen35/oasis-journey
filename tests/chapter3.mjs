@@ -13,7 +13,7 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) process
 await p.goto(URL + "?q=" + (process.env.Q || "low"));
 await p.waitForSelector("body[data-ready='1']", { timeout: 240000 });
 await p.evaluate(() => localStorage.clear());
-await p.fill("#name", "أثير"); await p.click("#looks button[data-i='4']"); await p.click("#solo");
+await p.click("#tabs [data-tab=players]"); await p.fill("#name", "أثير"); await p.click("#looks button[data-i='4']"); await p.click("#tabs [data-tab=home]"); await p.click("#solo");
 await p.waitForFunction(() => window.__game?.player, null, { timeout: 120000 });
 await p.evaluate(() => { const G = __game.G; const x = 1; G.world.n = { talk: { x }, gave: { x }, dig: { x: 12 }, stone: { x: 8 }, water: { x: 3 }, talkb: { x }, brick: { x: 12 }, straw: { x: 6 }, wood: { x: 6 }, pour: { x }, stir: { x: 8 }, serve: { x } }; for (let i = 0; i < 6; i++) G.world.got["d" + i] = 1; __game.apply(); });
 const step = () => p.evaluate(() => __game.G.step);

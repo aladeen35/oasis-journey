@@ -7,6 +7,8 @@ import { url } from "../core/paths.js";
 const A = "assets/";
 const TL = new THREE.TextureLoader();
 let ANISO = 4;
+// marks an object as something the heritage glass can find (an entry id of the book)
+export const her = (o, id) => { (o.group || o).userData.her = id; return o; };
 export function setAniso(a) { ANISO = a; }
 export function tex(path, { srgb = false, rep = [1, 1] } = {}) {
   const t = TL.load(A + path);
@@ -120,9 +122,9 @@ export function terrain({ seg = 256, size = 1000, center = [4, 8], wet = null, d
         if (distance(vWp.xz, digC) < digR) discard;
         vec3 sA = texture2D(map, vWp.xz * 0.45).rgb; vec3 sB = texture2D(map, vWp.xz * 0.083 + 0.37).rgb;
         float lum = dot(mix(sA, sB, 0.5), vec3(0.333)) / 0.16;
-        vec3 sand = vec3(0.80, 0.50, 0.25) * (0.78 + 0.3 * lum);
+        vec3 sand = vec3(0.86, 0.58, 0.32) * (0.78 + 0.3 * lum);
         float sp = smoothstep(0.15, 0.85, vSplat + (texture2D(tEarth, vWp.xz * 0.03).r - 0.3) * 0.8);
-        vec3 earth = mix(texture2D(tEarth, vWp.xz * 0.2).rgb, texture2D(tDirt, vWp.xz * 0.25).rgb, smoothstep(0.85, 1.0, vSplat)) * vec3(1.05, 0.9, 0.72);
+        vec3 earth = mix(texture2D(tEarth, vWp.xz * 0.2).rgb, texture2D(tDirt, vWp.xz * 0.25).rgb, smoothstep(0.85, 1.0, vSplat)) * vec3(1.42, 1.13, 0.84);
         diffuseColor.rgb *= mix(sand, earth * 1.15, sp);`)
       .replace("#include <normal_fragment_maps>", `
         vec3 mapN = texture2D(normalMap, vWp.xz * 0.45).xyz * 2.0 - 1.0;
@@ -165,7 +167,7 @@ export function waterNormals(size = 256) {
 // cheaper water for phones: env reflections + two scrolling normal maps, no reflection render pass
 export function simpleWater(radius = 30, geo = null) {
   const nt = waterNormals();
-  const m = new THREE.MeshPhysicalMaterial({ color: 0x0b3c33, roughness: 0.06, metalness: 0.0, normalMap: nt, normalScale: new THREE.Vector2(0.35, 0.35), clearcoat: 1, clearcoatRoughness: 0.08, transparent: true, opacity: 0.94 });
+  const m = new THREE.MeshPhysicalMaterial({ color: geo ? 0x1b5a63 : 0x0b3c33, roughness: 0.06, metalness: 0.0, normalMap: nt, normalScale: new THREE.Vector2(0.35, 0.35), clearcoat: 1, clearcoatRoughness: 0.08, transparent: true, opacity: 0.94 });
   nt.repeat.set(10, 10);
   const mesh = new THREE.Mesh(geo || new THREE.CircleGeometry(radius, 72), m); mesh.rotation.x = -Math.PI / 2; mesh.position.set(geo ? 0 : POND.x, POND.y, geo ? 0 : POND.z);
   mesh.userData.tick = t => { nt.offset.set(t * 0.006, t * 0.004); };
@@ -193,7 +195,7 @@ function frondTexture() {
 }
 function fringeTexture() {
   const [c, g] = canvas(512, 64); const r = rng(5);
-  for (let i = 0; i < 700; i++) { const x = r() * 512, len = 35 + r() * 29; const l = 42 + r() * 25; g.strokeStyle = `hsl(${38 + r() * 10},${35 + r() * 25}%,${l}%)`; g.lineWidth = 0.6 + r() * 1.2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (r() - 0.5) * 5, len); g.stroke(); }
+  for (let i = 0; i < 1500; i++) { const x = r() * 512, len = 22 + r() * r() * 40; const l = 42 + r() * 25; g.strokeStyle = `hsl(${34 + r() * 10},${26 + r() * 20}%,${l - 6}%)`; g.lineWidth = 0.6 + r() * 1.2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (r() - 0.5) * 5, len); g.stroke(); }
   return ctex(c);
 }
 function flameTexture() {
@@ -331,9 +333,9 @@ let MAT = null;
 export function mats() {
   if (MAT) return MAT;
   MAT = {
-    mud: pbr("clay_plaster", [5, 1.2], { color: 0xf0c49a }),
+    mud: pbr("clay_plaster", [5, 1.2], { color: new THREE.Color(2.1, 1.6, 1.12) }),
     mudIn: new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: 1, side: THREE.BackSide }),
-    thatch: pbr("thatch_roof_angled", [7, 2], { color: 0xe8d2a6, side: THREE.DoubleSide }),
+    thatch: pbr("thatch_roof_angled", [7, 2], { color: new THREE.Color(1.75, 1.34, 0.86), side: THREE.DoubleSide }),
     fringe: new THREE.MeshStandardMaterial({ map: fringeTexture(), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 1 }),
     wood: pbr("palm_tree_bark", [1, 2], { color: 0x9c7b58 }),
     pole: new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.9 }),
@@ -354,6 +356,7 @@ export function tukul({ stage = 3, r = 2.3, wallH = 2.1, roofH = 2.9, door = 0 }
   const hW = stage >= 3 ? wallH : stage === 2 ? wallH * 0.55 : 0.35;
   const wall = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.08, hW, 40, 1, true, ts, Math.PI * 2 - gap), M.mud); wall.position.y = hW / 2 + 0.15; g.add(wall);
   const win = new THREE.Mesh(new THREE.CylinderGeometry(r - 0.18, r - 0.1, hW, 40, 1, true, ts, Math.PI * 2 - gap), M.mudIn); win.position.copy(wall.position); g.add(win);
+  if (stage >= 3) for (const [y, h, c] of [[0.62, 0.3, 0xfaf3e4], [0.62, 0.1, 0xa8392a]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(r + (c === 0xa8392a ? 0.07 : 0.062), r + 0.08, h, 40, 1, true, ts, Math.PI * 2 - gap), new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 })); b.position.y = y; g.add(b); }
   const lip = new THREE.Mesh(new THREE.TorusGeometry(r + 0.02, 0.1, 6, 40), M.mud); lip.rotation.x = Math.PI / 2; lip.position.y = hW + 0.15; g.add(lip);
   const dx = Math.sin(door) * r, dz = Math.cos(door) * r, doorH = Math.min(hW, 1.75);
   [-1, 1].forEach(s => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, doorH + 0.1, 6), M.pole); p.position.set(dx + Math.cos(door) * s * 0.5, doorH / 2 + 0.15, dz - Math.sin(door) * s * 0.5); g.add(p); });
@@ -372,7 +375,7 @@ export function tukul({ stage = 3, r = 2.3, wallH = 2.1, roofH = 2.9, door = 0 }
   }
   g.traverse(o => { if (o.isMesh) { o.castShadow = o.material !== M.mudIn; o.receiveShadow = true; } });
   g.userData.r = r;
-  return g;
+  return her(g, "qutiya");
 }
 export function stick(a, b, rad, mat) {
   const d = b.clone().sub(a); const m = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.8, rad, d.length(), 6), mat);

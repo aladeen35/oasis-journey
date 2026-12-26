@@ -26,7 +26,7 @@ export const STEPS = [
   S("girls", "اسأل صاحبتيها", "البنتان عند نار القرية", "girls", w => count(w, "i") >= 2, { goal: 2, have: w => count(w, "i") }),
   S("well", "تفحّص البئر وشجرة السدر", "البئر جنوب القرية، والسدرة بجانبها", "well", w => count(w, "o") >= 3, { goal: 3, have: w => count(w, "o") }),
   S("wise", "استشر الحبّوبة الحكيمة", "الحبّوبة الحكيمة عند كوخها غرب النار", "wise", w => total(w, "umwise") >= 1),
-  S("frond", "خذ جريدة نخل", "جريدة نخل يابسة عند طرف القرية الشرقي", "frond", w => count(w, "r") >= 1),
+  S("frond", "خذ جريدة نخل", "جريدة نخل يابسة عند طرف القرية الشرقي", "frond", w => count(w, "u") >= 1 || total(w, "umsnk") >= 1),
   S("sneak", "تسلّل إلى كهف الغول", "الغول نائم عند فم الكهف. اضغط «تسلّل» واقترب بهدوء", "cave", w => total(w, "umsnk") >= 1),
   S("free", "فُكّ أختك", "أم دهيبون مربوطة عند العمود داخل فم الكهف", "cave", w => total(w, "umfree") >= 1),
   S("sweep", "امسحا آثاركما في الطريق", "امسح الأثر بالجريدة عند كل علامة في الطريق إلى القرية", "sweep", w => count(w, "m") >= 3, { goal: 3, have: w => count(w, "m") }),
@@ -105,7 +105,7 @@ export function createTale(ctx) {
     // the dry palm frond
     const fr = new THREE.Group(); fr.add(stick(new THREE.Vector3(-0.9, 0.04, 0), new THREE.Vector3(0.9, 0.04, 0.1), 0.03, mats().wood));
     for (let i = 0; i < 14; i++) { const x = -0.6 + i * 0.1; fr.add(stick(new THREE.Vector3(x, 0.04, 0.02), new THREE.Vector3(x + 0.1, 0.03, 0.4 - (i % 2) * 0.8), 0.008, mats().straw)); }
-    addItem("r0", "r", put(fr, FROND));
+    addItem("u0", "u", put(fr, FROND));
     // the sweep marks on the way home: little piles of the ghoul's and the children's prints
     SWEEP.forEach((p, i) => { const g = new THREE.Group(); for (let k = 0; k < 3; k++) { const q = prints(k === 0); q.position.set((k - 1) * 0.6, 0, k * 0.4); q.rotation.y = 0.3 * k; g.add(q); } addItem("m" + (i + 1), "m", put(g, p, 0.01)); });
     // the ghoul asleep at the cave mouth
@@ -173,7 +173,7 @@ export function createTale(ctx) {
     if (s === "girls") ["dgirl0", "dgirl1"].forEach((k, i) => { if (G.world.got["i" + i]) return; talkTo(k, "اسأل " + NAMES[k], () => ctx.say(SCENES["girl" + i], () => { G.world.got["i" + i] = 1; floatText(toAr(count(G.world, "i")) + " / ٢"); done(); })); });
     if (s === "well") for (const c of CLUES) if (!G.world.got[c.id]) out.push({ pos: c.p, r: c.id === "o2" ? 2.4 : 1.5, label: c.id === "o2" ? "انظر في البئر" : "تفحّص", icon: "eye", act: () => { ctx.crouch(0.9); P.face = c.p; setTimeout(() => { G.world.got[c.id] = 1; const n = count(G.world, "o"); done(); ctx.say([{ who: "narr", t: c.text }], () => { if (n >= 3) ctx.say(SCENES.clues); }); }, 600); } });
     if (s === "wise") talkTo("wise", "استشر الحبّوبة الحكيمة", () => ctx.say(SCENES.wise, () => { bump(G.world, "umwise", ctx.pid); done(); }));
-    if (s === "frond" && !G.world.got.r0) out.push({ pos: FROND, r: 1.8, label: "خذ جريدة النخل", icon: "hand", act: () => { ctx.crouch(0.8); P.face = FROND; setTimeout(() => { G.world.got.r0 = 1; sfx.wood?.(); G.inv.frond = 1; ctx.updateInv(); done(); }, 500); } });
+    if (s === "frond" && !G.world.got.u0) out.push({ pos: FROND, r: 1.8, label: "خذ جريدة النخل", icon: "hand", act: () => { ctx.crouch(0.8); P.face = FROND; setTimeout(() => { G.world.got.u0 = 1; sfx.wood?.(); G.inv.frond = 1; ctx.updateInv(); done(); }, 500); } });
     if (s === "free") out.push({ pos: TIED, r: 2.4, label: "فُكّ الحبل", icon: "hand", act: () => { ctx.crouch(1.4); P.face = TIED; P.doWork(1.2); setTimeout(() => { const D = N.dahab; D.av.setPose?.(null); D.follow = 0; sfx.cloth(); ctx.say(SCENES.free, () => { bump(G.world, "umfree", ctx.pid); done(); }); }, 1200); } });
     if (s === "sweep") for (let i = 1; i <= 3; i++) { if (G.world.got["m" + i]) continue; const it = items.find(x => x.id === "m" + i); out.push({ pos: it.pos, r: 2.2, label: "امسح الأثر بالجريدة", icon: "hand", act: () => { ctx.workAt(it.pos, 1.0); sfx.cloth(); setTimeout(() => { G.world.got["m" + i] = 1; const n = count(G.world, "m"); floatText(n >= 3 ? "لا أثر خلفكما!" : "مسحتَ الأثر " + toAr(n) + " / ٣"); done(); if (n >= 3) ghoulWakes(); }, 800); } }); }
     if (s === "home") talkTo("dmum", "أرجع أم دهيبون", () => { const M = N.dmum, D = N.dahab; D.follow = -1; D.goto = V3(M.x - 1.1, M.z - 0.8); N.dgirl1.goto = V3(M.x - 2.6, M.z - 2.0); ctx.cine({ from: new THREE.Vector3(M.x - 3.8, ctx.hY(M.x, M.z) + 1.8, M.z - 3.6), look: new THREE.Vector3(M.x - 0.6, ctx.hY(M.x, M.z) + 1.1, M.z) }); ctx.say(SCENES.home, () => { ctx.cine(null); bump(G.world, "umhome", ctx.pid); T.party = 7; done(); }); }, 3);
@@ -203,7 +203,7 @@ export function createTale(ctx) {
     const idx = STEPS.findIndex(x => x.id === s), past = id => idx < 0 || idx > STEPS.findIndex(x => x.id === id);
     for (const it of items) {
       if (it.kind === "o") it.ring.visible = s === "well" && !w.got[it.id];
-      if (it.kind === "r") { it.obj.visible = !w.got[it.id]; it.ring.visible = s === "frond" && !w.got[it.id]; }
+      if (it.kind === "u") { it.obj.visible = !w.got[it.id]; it.ring.visible = s === "frond" && !w.got[it.id]; }
       if (it.kind === "m") { it.obj.visible = !w.got[it.id] && past("free"); it.ring.visible = s === "sweep" && !w.got[it.id]; }
     }
     ctx.hud.sneakBtn(["sneak", "free", "sweep"].includes(s));

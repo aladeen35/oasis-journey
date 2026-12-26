@@ -1,4 +1,4 @@
-// الحكاية الأولى: «ود السلطان» — the tale of the Sultan's son who tests his three friends with three boiled eggs.
+// الحكاية الأولى: «ود السلطان» — the tale of the Sultan's son who tests four friends with three boiled eggs.
 // Retold in our own words from the Sudanese folk tale (collected among others by Abdullah al-Tayyib in «الأحاجي السودانية»).
 // The player is the young helper of the palace: gathers and boils the eggs, wraps them, and walks with the prince
 // on his three outings. All state that decides progress is in the shared world (counts per action).
@@ -25,77 +25,87 @@ export const STEPS = [
   S("chop", "ساعد ود الحطّاب في قطع الشجر اليابس", "سيروا إلى الغابة جنوب شرق المدينة، وخذ فأسًا من كومة الحطب", "chop", w => total(w, "chop") >= GOALS.chop, { goal: GOALS.chop, have: w => total(w, "chop") }),
   S("load", "حمّل الحطب على الحمار", "احمل الحطب من الأشجار المقطوعة إلى حمار ود الحطّاب", "load", w => total(w, "load") >= GOALS.load, { goal: GOALS.load, have: w => total(w, "load") }),
   S("tripc", "النزهة الثالثة: مع ود الحطّاب في الغابة", "اجلسوا على العنقريب جنب القُطِّية وافتحوا آخر صُرّة", "tripc", w => total(w, "tripc") >= 1),
-  S("crown", "عودوا إلى السلطان في القصر", "السلطان على عرشه في الحوش ينتظر الخبر", "sultan", w => total(w, "crown") >= 1),
+  S("crown", "عودوا إلى السلطانة في القصر", "السلطانة قرب العرش تنتظر الخبر", "sultana", w => total(w, "crown") >= 1),
 ];
 export const CHAPTER = "مدينة السلطان";
 
 // lines: { who: cast key or "me" or "narr", t: text, act?: emote, eggs?: phase }
 export const INTRO = [
   { who: "grandma", t: "حجيتكم ما بجيتكم…", reply: "خيرًا جانا وجاكم" },
-  { who: "grandma", t: "كان في قديم الزمان سلطانٌ في مدينةٍ على شاطئ النيل، وكان له ولدٌ واحد يسمّونه ود السلطان." },
-  { who: "grandma", t: "وكان لود السلطان أصحابٌ كثيرون، أقربهم ثلاثة: ود الوزير، وود القاضي، وود الحطّاب." },
-  { who: "grandma", t: "فقالت له أمّه السلطانة يومًا: يا ولدي، الأصحاب كثيرون في أيام الفرح، فمن منهم صاحبك في الشدّة؟" },
-  { who: "grandma", t: "تعالوا ندخل الحكاية معًا… أنتم الليلة رفاق ود السلطان في قصر أبيه." },
+  { who: "grandma", t: "كان في قديم الزمان سلطانٌ في مدينةٍ على شاطئ النيل، وكان له ولدٌ واحد كالقمر اسمه عبد السلام، يناديه الناس ود السلطان." },
+  { who: "grandma", t: "ثم رحل السلطان إلى رحمة الله، وبقي عبد السلام مع أمّه الحكيمة. وكثر حوله الأصحاب: ود الوزير، وود القاضي، وود كبير التجّار." },
+  { who: "grandma", t: "فقالت له أمّه: يا ولدي، أكثر الناس يصحبونك لمالك وملكك، وقليلٌ من يصحبك لنفسك. فكيف تعرف صاحبك؟" },
+  { who: "grandma", t: "تعالوا ندخل الحكاية معًا… أنتم الليلة رفاق عبد السلام في قصر أبيه." },
 ];
 const OUT_GUESS = {
-  hattab: "وأنت يا صغيري ظننت من البداية أن ود الحطّاب هو الصاحب… صدق ظنّك، ما شاء الله عليك!",
+  hattab: "وأنت يا صغيري ظننت أن الصاحب شخصٌ لم نقابله بعد… صدق ظنّك، ما شاء الله عليك!",
   wazir: "وأنت يا صغيري ظننت أن ود الوزير هو الصاحب، لأن أباه كبير المقام… لكن الحكاية علّمتنا أن المقام لا يصنع الصاحب.",
   qadi: "وأنت يا صغيري ظننت أن ود القاضي هو الصاحب، لأنه يعرف الأحكام… لكن العدل في القلب قبل اللسان.",
+  tajir: "وأنت يا صغيري ظننت أن ود كبير التجّار هو الصاحب… لكنه نظر إلى الطعام ولم ينظر إلى صاحبه.",
 };
 export function outro(guess) {
   return [
     { who: "grandma", t: "وحين كبر ود السلطان وصار سلطانًا، جعل ود الحطّاب وزيره، فحكما المدينة بالعدل سنين طويلة." },
     ...(OUT_GUESS[guess] ? [{ who: "grandma", t: OUT_GUESS[guess] }] : []),
-    { who: "grandma", t: "والحكمة يا أحبابي: الصاحب لا يُعرف بمقام أبيه ولا بماله، بل بعدله ووفائه حين يقسم معك اللقمة." },
+    { who: "grandma", t: "والحكمة يا أحبابي: الصاحب الحقّ لا يأخذ أكثر منك، ولا يجاملك بالكذب، بل يقاسمك اللقمة بالعدل." },
     { who: "grandma", t: "وانتهت الحُجوة… وانحترت وانبترت في جُحر الصغيّر فينا!", act: "clap" },
   ];
 }
 const SCENES = {
   sultana: [
     { who: "sultana", t: "أهلًا بك يا صغيري. أنت من أمهر أهل القصر، وأريد منك عونًا." },
-    { who: "sultana", t: "ابني يريد أن يعرف صاحبه الحقيقي. سيخرج مع كل صاحب من أصحابه الثلاثة في نزهة." },
-    { who: "sultana", t: "ومعه في كل نزهة صُرّة فيها ثلاث بيضات مسلوقة، فيطلب من صاحبه أن يقسمها بينهما." },
-    { who: "sultana", t: "ومن قسم بالعدل فهو الصاحب. اجمع لنا تسع بيضات من أعشاش الدجاج، ثم اسلقها في المطبخ." },
+    { who: "sultana", t: "ابني عبد السلام يريد أن يعرف صاحبه الحقيقي. سيدعو كل صاحب إلى فطورٍ متأخّر حتى يجوع الجميع." },
+    { who: "sultana", t: "يضع أمامه ثلاث بيضات مسلوقة ولا يقول شيئًا. من أخذ أكثر منه فهو يحبّ نفسه، ومن ترك حقّه وهو جائع فهو يجامله ولا يصدقه." },
+    { who: "sultana", t: "ومن قاسمه بالعدل فهو الصاحب. اجمع لنا تسع بيضات من أعشاش الدجاج، ثم اسلقها في المطبخ." },
   ],
   guess: [
-    { who: "prince", t: "حكت لي أمّي فكرتها. ستمشي معي في النزهات الثلاث وتحمل الصُرَر." },
-    { who: "prince", t: "قل لي قبل أن نبدأ: من تظنه صاحبي الحقيقي؟", choose: [["wazir", "ود الوزير"], ["qadi", "ود القاضي"], ["hattab", "ود الحطّاب"]] },
+    { who: "prince", t: "حكت لي أمّي فكرتها. ستمشي معي وتحمل الصُرَر." },
+    { who: "prince", t: "قل لي قبل أن نبدأ: من تظنه صاحبي الحقيقي؟", choose: [["wazir", "ود الوزير"], ["qadi", "ود القاضي"], ["tajir", "ود كبير التجّار"], ["hattab", "صاحبٌ لم نقابله بعد"]] },
     { who: "prince", t: "سنرى… هيّا بنا نبدأ بود الوزير. بيته شرق السوق." },
   ],
   callWazir: [{ who: "wazir", t: "ود السلطان بنفسه! نزهة إلى النيل؟ هيّا بنا!", act: "wave" }],
   callQadi: [{ who: "qadi", t: "السلام عليكم يا ود السلطان. ظلّ النخيل بارد في هذه الساعة، سأمشي معكم.", act: "wave" }],
   callHattab: [
-    { who: "hattab", t: "مرحبًا بود السلطان! ما جاء بك إلى الغابة؟", act: "wave" },
-    { who: "prince", t: "جئنا نساعدك يا ود الحطّاب." },
+    { who: "hattab", t: "السلام عليكم. من أنتم؟ أنا ابن حطّاب، وثيابي كما ترون.", act: "wave" },
+    { who: "prince", t: "أنا عبد السلام. أعجبني كلامك، وأريد أن أصاحبك." },
+    { who: "hattab", t: "أنا لا أصلح لصحبة ابن السلطان!", act: "shrug" },
+    { who: "prince", t: "بل تصلح. علّمنا ما تعرف، ونحن نساعدك." },
     { who: "hattab", t: "بارك الله فيكم. هذه الأشجار اليابسة الثلاث نقطعها قبل المغرب، والفأس جنب كومة الحطب." },
   ],
   tripa: [
-    { who: "prince", t: "ما أجمل النيل في هذه الساعة! جعنا يا ود الوزير. في الصُرّة ثلاث بيضات، فاقسمها بيننا.", eggs: "show" },
-    { who: "wazir", t: "أنا ابن الوزير، والوزير يأخذ نصيبين…", act: "think" },
-    { who: "wazir", t: "هذه لي، وهذه لي… وهذه لك.", eggs: "21" },
-    { who: "prince", t: "…حسنًا يا ود الوزير.", act: "think" },
-    { who: "narr", t: "وسكت ود السلطان ولم يقل شيئًا، وأكلوا وعادوا إلى المدينة." },
+    { who: "prince", t: "ما أجمل النيل في هذه الساعة! انتصف النهار وجعنا. تفضّل يا ود الوزير، هذا فطورنا.", eggs: "show" },
+    { who: "wazir", t: "هذه لك… وهذه لي.", eggs: "11" },
+    { who: "prince", t: "بقيت واحدة. كُلها أنت." },
+    { who: "wazir", t: "لا والله، ما آكلها أبدًا! كلّها لك، أنا لا أريد شيئًا!", act: "shrug" },
+    { who: "prince", t: "هل شبعت حقًّا؟ …حسنًا.", act: "think" },
+    { who: "narr", t: "وأكل عبد السلام البيضة الثالثة، وعرف أن ود الوزير جائع ويجامله." },
   ],
   tripb: [
-    { who: "prince", t: "ظلّ النخيل طيّب. معنا ثلاث بيضات يا ود القاضي، فاحكم بيننا.", eggs: "show" },
+    { who: "prince", t: "ظلّ النخيل طيّب. تفضّل يا ود القاضي، هذا فطورنا.", eggs: "show" },
     { who: "qadi", t: "أنا ابن القاضي، وأعرف الأحكام…", act: "think" },
-    { who: "qadi", t: "بيضة لي لأنّي قسمت، وبيضة لي لأنّي حكمت… وبيضة لك.", eggs: "21", act: "shrug" },
-    { who: "prince", t: "…كما حكمت يا ود القاضي.", act: "think" },
-    { who: "narr", t: "وسكت ود السلطان مرّة أخرى، وفي قلبه شيء." },
+    { who: "qadi", t: "بيضة لي لأنّي جائع، وبيضة لي لأنّي حكمت، وبيضة لي لأنّها بقيت!", eggs: "03", act: "shrug" },
+    { who: "prince", t: "…وأنا؟", act: "think" },
+    { who: "narr", t: "وأكل ود القاضي البيضات الثلاث كلها، ورجع عبد السلام جائعًا." },
+  ],
+  tajir: [
+    { who: "prince", t: "هذا ود كبير التجّار! تفضّل، افطر معنا.", act: "wave" },
+    { who: "tajir", t: "ثلاث بيضات؟ أهذا فطور؟ أنا لا آكل إلا المشوي والعسل!", act: "shrug" },
+    { who: "narr", t: "ونظر إليها من فوق ومضى. فبقيت الصُرّة الأخيرة كما هي." },
+    { who: "prince", t: "دعنا نمشي إلى الغابة. سمعت هناك فتًى يغنّي وهو يحتطب." },
   ],
   tripc: [
-    { who: "prince", t: "تعبنا اليوم يا ود الحطّاب. معنا ثلاث بيضات، فاقسمها بيننا.", eggs: "show" },
+    { who: "prince", t: "تعلّمت منك اليوم كثيرًا يا ود الحطّاب. تفضّل، هذا فطورنا.", eggs: "show" },
     { who: "hattab", t: "بيضة لك… وبيضة لي.", eggs: "11" },
-    { who: "hattab", t: "والثالثة نقسمها نصفين: نصف لك ونصف لي. هكذا العدل بين الأصحاب.", eggs: "half" },
+    { who: "hattab", t: "والثالثة نقسمها نصفين. لي بيضة ونصف، ولك بيضة ونصف.", eggs: "half" },
     { who: "prince", t: "الحمد لله… الآن عرفت صاحبي!", act: "cheer" },
-    { who: "prince", t: "هيّا نعود إلى القصر، أريد أن يسمع أبي الخبر." },
+    { who: "prince", t: "هيّا نعود إلى القصر، أريد أن تسمع أمّي الخبر." },
   ],
   crown: [
-    { who: "sultan", t: "أهلًا يا ولدي. وجهك يضحك، فما الخبر؟" },
-    { who: "prince", t: "يا أبي، خرجت مع أصحابي الثلاثة، ومع كل واحد ثلاث بيضات." },
-    { who: "prince", t: "أخذ ود الوزير بيضتين، وأخذ ود القاضي بيضتين، أمّا ود الحطّاب فقسم الثالثة بيننا نصفين." },
-    { who: "sultan", t: "الذي يقسم معك اللقمة بالعدل، يقسم معك الأمر بالعدل.", act: "think" },
-    { who: "sultan", t: "يا ود الحطّاب، أنت من اليوم رفيق ود السلطان ووزيره حين يحكم.", act: "wave" },
+    { who: "sultana", t: "أهلًا يا ولدي. وجهك يضحك، فما الخبر؟" },
+    { who: "prince", t: "يا أمّي، فعلت كما أوصيتني، ومع كل صاحب ثلاث بيضات." },
+    { who: "prince", t: "ود الوزير حلف ألّا يأكل الثالثة، وود القاضي أكلها كلها، وود كبير التجّار تكبّر عليها، أمّا ود الحطّاب فقاسمني: بيضة ونصف لكل واحد." },
+    { who: "sultana", t: "هذا أحسن صاحب يا ولدي. ابقَ معه.", act: "think" },
+    { who: "prince", t: "يا ود الحطّاب، أنت صاحبي من اليوم، وحين أكبر وأحكم تكون وزيري.", act: "wave" },
     { who: "sultana", t: "بارك الله فيك يا صغيري، لولا عونك ما عرفنا.", act: "clap", party: true },
   ],
 };
@@ -126,11 +136,11 @@ export function createTale(ctx) {
     // the people
     const spawn = async (key, x, z, yaw, extra = {}) => { const c = CAST[key]; const a = new Avatar(lib, { ...c, name: c.name ? c.name : "" }, { shadows: !!QS.shadows }); await a.load(); scene.add(a.root); const n = { key, av: a, x, z, yaw, sp: 0, home: V3(x, z), follow: -1, seat: null, ...extra }; place(n); T.npcs[key] = n; return n; };
     await Promise.all([
-      spawn("sultan", N.throne.x, N.throne.z - 0.6, Math.PI, { seatAt: world.throneSeat }),
       spawn("sultana", N.sultana.x, N.sultana.z, Math.PI + 0.4),
       spawn("prince", N.gate.x + 1.4, N.gate.z - 1.0, Math.PI),
       spawn("wazir", N.wazir.x, N.wazir.z, Math.PI),
       spawn("qadi", N.qadi.x, N.qadi.z, Math.PI),
+      spawn("tajir", -7.2, 6.4, 2.4),
       spawn("hattab", N.woods.x - 2, N.woods.z + 1, 0.4),
     ]);
     // townsfolk: two at each market stall side, women by the sabil, children chasing round the neem in the square
@@ -157,7 +167,6 @@ export function createTale(ctx) {
       const s = n.seat; n.x = s.x; n.z = s.z; n.yaw = s.yaw; n.sp = 0;
       n.av.root.position.set(s.x, s.y - 0.47, s.z); n.av.root.rotation.y = s.yaw; n.av.update(dt, { sitting: true }); return;
     }
-    if (n.seatAt) { n.av.root.position.set(n.seatAt.x, n.seatAt.y - 0.47, n.seatAt.z); n.av.root.rotation.y = Math.PI; n.av.update(dt, { sitting: !T.standSultan }); if (!T.standSultan) return; }
     let lookAt = null;
     if (n.follow >= 0) {
       // follow in a small column behind the player; catch up at a jog, slip into place if left far behind
@@ -199,6 +208,7 @@ export function createTale(ctx) {
     const ring = i => mid.clone().add(new THREE.Vector3(Math.cos(i * 2.1) * 0.08, 0.03, Math.sin(i * 2.1) * 0.08));
     if (phase === "show") { for (let i = 0; i < 3; i++) { at(i, ring(i)); T.eggsOnCloth[i].position.copy(ring(i)); } T.halves.forEach(h => { h.visible = false; }); sfx.tok?.(); }
     if (phase === "21") { at(0, b.clone().add(new THREE.Vector3(0, 0.03, -0.06))); at(1, b.clone().add(new THREE.Vector3(0.06, 0.03, 0.04))); at(2, a.clone().add(new THREE.Vector3(0, 0.03, 0))); sfx.tok?.(); }
+    if (phase === "03") { for (let i = 0; i < 3; i++) at(i, b.clone().add(new THREE.Vector3(-0.05 + i * 0.06, 0.03, i % 2 ? 0.05 : -0.04))); sfx.tok?.(); }
     if (phase === "11") { at(0, a.clone().add(new THREE.Vector3(0, 0.03, 0))); at(1, b.clone().add(new THREE.Vector3(0, 0.03, 0))); sfx.tok?.(); }
     if (phase === "half") {
       const e = T.eggsOnCloth[2]; e.visible = false; const [h1, h2] = T.halves;
@@ -236,7 +246,7 @@ export function createTale(ctx) {
     const out = [], st = STEPS[G.step]?.id, I = G.inv, N = NILE, npc = T.npcs;
     const talkTo = (key, label, act, r = 2.3) => { const n = npc[key]; if (n) out.push({ pos: V3(n.x, n.z), r, label, icon: "talk", act }); };
     if (st === "sultana") talkTo("sultana", "تحدّث مع السلطانة", () => ctx.say(SCENES.sultana, () => { bump(G.world, "sultana", ctx.pid); ctx.applyWorld(); ctx.pushNet(true); }));
-    else talkTo("sultana", "تحدّث", () => ctx.say([{ who: "sultana", t: st === "eggs" ? "الأعشاش تلمع بحلقة صفراء، والدجاج يحرسها… لا تخف منه!" : st === "crown" ? "اذهب إلى السلطان، هو على عرشه." : "بارك الله فيك يا صغيري." }]));
+    else if (st !== "crown") talkTo("sultana", "تحدّث", () => ctx.say([{ who: "sultana", t: st === "eggs" ? "الأعشاش تلمع بحلقة صفراء، والدجاج يحرسها… لا تخف منه!" : "بارك الله فيك يا صغيري." }]));
     for (const it of items) if (it.kind === "e" && !G.world.got[it.id] && (st === "eggs" || st === "sultana")) out.push({ pos: it.pos, r: 1.3, label: st === "eggs" ? "التقط البيضة" : "عُش دجاجة", icon: "egg", act: () => st === "eggs" && ctx.pickEgg(it), off: st !== "eggs" });
     const K = V3(N.kitchen.x, N.kitchen.z), Z = V3(N.zeer.x, N.zeer.z), M = V3(N.mat.x, N.mat.z);
     if (st === "potegg" && I.eggs) out.push({ pos: K, r: 2.0, label: "ضع البيض في القِدر", icon: "egg", act: () => { ctx.workAt(K, 0.9); I.eggs = 0; bump(G.world, "potegg", ctx.pid); sfx.tok?.(); floatText("البيض في القِدر"); ctx.updateInv(); ctx.applyWorld(); ctx.pushNet(true); } });
@@ -252,7 +262,7 @@ export function createTale(ctx) {
       if (npc.prince.follow < 0 && !npc.prince.seat) talkTo("prince", "هيّا يا ود السلطان", () => { npc.prince.follow = 0; sfx.join(); });
       if (F && F.follow < 0 && !F.seat) talkTo(fk, fk === "wazir" ? "ادعُ ود الوزير" : "ادعُ ود القاضي", () => ctx.say(SCENES[fk === "wazir" ? "callWazir" : "callQadi"], () => { F.follow = 1; if (npc.prince.follow < 0) npc.prince.follow = 0; }));
       const s = seatPos(seatK);
-      if (F?.follow >= 0 && npc.prince.follow >= 0 && s) out.push({ pos: V3(s.x, s.z), r: 3.2, label: "اجلسوا وافتحوا الصُرّة", icon: "bundle", act: () => { if (!followersHere(s, 7)) { toast("انتظر صاحبيك حتى يصلا"); return; } T.startPicnic(fk, seatK, SCENES[st], () => { bump(G.world, st, ctx.pid); I.bundles = Math.max(0, (I.bundles || 0) - 1); F.follow = -1; F.goto = F.home.clone(); npc.prince.follow = 0; ctx.updateInv(); ctx.applyWorld(); ctx.pushNet(true); }); } });
+      if (F?.follow >= 0 && npc.prince.follow >= 0 && s) out.push({ pos: V3(s.x, s.z), r: 3.2, label: "اجلسوا وافتحوا الصُرّة", icon: "bundle", act: () => { if (!followersHere(s, 7)) { toast("انتظر صاحبيك حتى يصلا"); return; } T.startPicnic(fk, seatK, SCENES[st], () => { bump(G.world, st, ctx.pid); I.bundles = Math.max(0, (I.bundles || 0) - 1); F.follow = -1; F.goto = F.home.clone(); npc.prince.follow = 0; if (st === "tripb") meetTajir(s); ctx.updateInv(); ctx.applyWorld(); ctx.pushNet(true); }); } });
     }
     if (st === "chop" || st === "load") {
       if (npc.prince.follow < 0 && !npc.prince.seat && !T.princeAtWoods) talkTo("prince", "هيّا إلى الغابة", () => { npc.prince.follow = 0; sfx.join(); });
@@ -266,14 +276,19 @@ export function createTale(ctx) {
       }
     }
     if (st === "tripc") { const s = seatPos("woods"); out.push({ pos: V3(s.x, s.z), r: 3.2, label: "اجلسوا وافتحوا الصُرّة", icon: "bundle", act: () => { npc.hattab.goto = null; T.startPicnic("hattab", "woods", SCENES.tripc, () => { bump(G.world, "tripc", ctx.pid); I.bundles = 0; npc.hattab.follow = 1; npc.prince.follow = 0; ctx.updateInv(); ctx.applyWorld(); ctx.pushNet(true); }); } }); }
-    if (st === "crown") talkTo("sultan", "أخبر السلطان", () => { for (const k of ["prince", "hattab"]) { const n = npc[k]; n.follow = -1; n.goto = null; } stand(); ctx.cine({ from: new THREE.Vector3(N.throne.x + 3.2, ctx.hY(N.throne.x, N.throne.z) + 1.9, N.throne.z - 5.6), look: new THREE.Vector3(N.throne.x, ctx.hY(N.throne.x, N.throne.z) + 1.3, N.throne.z - 1.6) });
+    if (st === "crown") talkTo("sultana", "أخبر السلطانة", () => { for (const k of ["prince", "hattab"]) { const n = npc[k]; n.follow = -1; n.goto = null; } stand(); ctx.cine({ from: new THREE.Vector3(N.throne.x + 3.2, ctx.hY(N.throne.x, N.throne.z) + 1.9, N.throne.z - 5.6), look: new THREE.Vector3(N.throne.x, ctx.hY(N.throne.x, N.throne.z) + 1.3, N.throne.z - 1.6) });
       ctx.say(SCENES.crown, () => { bump(G.world, "crown", ctx.pid); T.party = 6; ctx.cine(null); ctx.applyWorld(); ctx.pushNet(true); }); }, 3.6);
-    else if (st && st !== "sultana") talkTo("sultan", "سلّم على السلطان", () => ctx.say([{ who: "sultan", t: "أهلًا بك. ابني ينتظرك، فلا تتأخّر عليه." }]), 3.6);
     return out;
   };
+  // the chief merchant's son passes by on the way back, and looks down at the last bundle
+  function meetTajir(s) {
+    const m = T.npcs.tajir, P = ctx.player, a = P.yaw, [x, z] = ctx.collide(P.x, P.z, P.x - Math.sin(a) * 2.4, P.z - Math.cos(a) * 2.4, 0.3); if (!m) return;
+    m.x = x; m.z = z; m.yaw = Math.atan2(P.x - x, P.z - z); ctx.say(SCENES.tajir, () => { m.goto = m.home.clone(); });
+  }
   function followersHere(s, r) { return T.followers().every(n => Math.hypot(n.x - s.x, n.z - s.z) < r); }
-  function stand() { // the prince and the woodcutter stand before the throne, the Sultan rises
-    const N = NILE, P = T.npcs.prince, H = T.npcs.hattab;
+  function stand() { // the prince and the woodcutter stand before the Sultana, beside the empty throne
+    const N = NILE, M = T.npcs.sultana; M.x = N.throne.x; M.z = N.throne.z - 2.0; M.yaw = Math.PI; M.home.set(M.x, 0, M.z);
+    const P = T.npcs.prince, H = T.npcs.hattab;
     P.x = N.throne.x - 0.8; P.z = N.throne.z - 3.4; P.yaw = 0; H.x = N.throne.x + 0.8; H.z = N.throne.z - 3.4; H.yaw = 0;
     const p = ctx.player; p.place(N.throne.x + 2.2, N.throne.z - 4.6, -0.5);
   }
@@ -299,7 +314,6 @@ export function createTale(ctx) {
     const atGate = ["sultana", "eggs", "potegg", "water", "fan", "pack", "guess"].includes(st);
     if (first && !atGate) { P.follow = st === "crown" ? 0 : -1; if (st === "crown") T.npcs.hattab.follow = 1; }
     if (first && (st === "chop" || st === "load" || st === "tripc")) { T.metHattab = true; P.follow = 0; P.x = NILE.woods.x - 1; P.z = NILE.woods.z + 2; }
-    if (!st) { T.standSultan = true; }
   };
   T.goalPos = () => {
     const st = STEPS[G.step]?.id, I = G.inv, N = NILE, npc = T.npcs;
@@ -332,7 +346,7 @@ export function createTale(ctx) {
     T.cluckT = (T.cluckT || 2) - dt; if (T.cluckT <= 0) { T.cluckT = 2 + Math.random() * 5; const d = Math.hypot(P.x - NILE.coop.x, P.z - NILE.coop.z); if (d < 26) sfx.cluck?.(Math.max(0.05, 1 - d / 26)); }
     T.crowT = (T.crowT ?? 25) - dt; if (T.crowT <= 0) { T.crowT = 50 + Math.random() * 60; const d = Math.hypot(P.x - NILE.coop.x, P.z - NILE.coop.z); sfx.rooster?.(Math.max(0.08, 1 - d / 60)); }
     // the celebration: ululation and drums, everyone cheering
-    if (T.party > 0) { const was = T.party; T.party -= dt; if (Math.floor(was) !== Math.floor(T.party)) { sfx.zaghrouta?.(); sfx.drums?.(); for (const k of ["sultana", "prince", "hattab", "sultan"]) T.npcs[k]?.av.emote(k === "sultana" ? "clap" : "cheer"); } }
+    if (T.party > 0) { const was = T.party; T.party -= dt; if (Math.floor(was) !== Math.floor(T.party)) { sfx.zaghrouta?.(); sfx.drums?.(); for (const k of ["sultana", "prince", "hattab"]) T.npcs[k]?.av.emote(k === "sultana" ? "clap" : "cheer"); } }
   };
   T.speakers = key => T.npcs[key]?.av;
   T.nest = it => it.obj.userData.egg;

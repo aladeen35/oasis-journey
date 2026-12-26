@@ -15,8 +15,8 @@ const Q = process.env.Q || "low";
 await p.goto(URL + "?q=" + Q);
 await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
 await p.evaluate(() => localStorage.clear());
-await p.fill("#name", "أثير"); await p.click("#looks button[data-i='4']");
-await p.click("#paths button[data-path='tale:sultan']");
+await p.click("#tabs [data-tab=players]"); await p.fill("#name", "أثير"); await p.click("#looks button[data-i='4']");
+await p.click("#tabs [data-tab=home]"); await p.click("#paths button[data-path='tale:sultan']");
 await p.click("#solo");
 await p.waitForFunction(() => window.__game?.player && window.__game.G.dialog, null, { timeout: 120000 });
 ok(await p.evaluate(() => document.querySelector("#dlgTxt").textContent.includes("حجيتكم")), "the storyteller opens: حجيتكم ما بجيتكم");
@@ -58,7 +58,7 @@ ok((await at(px, pz, 1.6)) === "أعطِ الصُرَر لود السلطان", 
 await p.evaluate(() => __game.act()); await p.waitForTimeout(400);
 ok(await dlgTo("من تظنه"), "the prince asks who the true friend is");
 await p.waitForTimeout(1200); await p.screenshot({ path: out + "/t-guess.png" });
-await p.click("#dlgChoices button:has-text('ود الحطّاب')"); await p.evaluate(() => __game.dlg()); await p.waitForTimeout(500);
+await p.click("#dlgChoices button:has-text('لم نقابله بعد')"); await p.evaluate(() => __game.dlg()); await p.waitForTimeout(500);
 ok((await step()) === 7, "first outing");
 // outing with the vizier's son to the river
 const outing = async (fk, seatK, label, shot) => {
@@ -97,11 +97,11 @@ ok((await p.evaluate(() => __game.near())) === "اجلسوا وافتحوا ال
 await p.evaluate(() => __game.act()); await p.waitForTimeout(1500);
 await dlgTo("نقسمها نصفين"); await p.waitForTimeout(2000); await p.screenshot({ path: out + "/t-tripc-half.png" });
 await p.evaluate(() => __game.dlg()); await p.waitForTimeout(500);
-ok((await step()) === 12, "back to the Sultan");
-await at(N.throne.x, N.throne.z, -3.6); await p.waitForTimeout(1500);
-ok((await p.evaluate(() => __game.near())) === "أخبر السلطان", "tell the Sultan");
+ok((await step()) === 12, "back to the Sultana");
+await at(N.sultana.x, N.sultana.z, -1.6); await p.waitForTimeout(1500);
+ok((await p.evaluate(() => __game.near())) === "أخبر السلطانة", "tell the Sultana");
 await p.evaluate(() => __game.act()); await p.waitForTimeout(2200); await p.screenshot({ path: out + "/t-crown.png" });
-await dlgTo("رفيق ود السلطان"); await p.waitForTimeout(1500); await p.screenshot({ path: out + "/t-crown2.png" });
+await dlgTo("أنت صاحبي من اليوم"); await p.waitForTimeout(1500); await p.screenshot({ path: out + "/t-crown2.png" });
 await p.evaluate(() => __game.dlg()); await p.waitForTimeout(2500); await p.screenshot({ path: out + "/t-party.png" });
 ok((await step()) === 13, "tale complete");
 // the ending by the storyteller's fire

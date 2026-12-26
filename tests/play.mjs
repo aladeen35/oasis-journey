@@ -14,10 +14,10 @@ async function open(name, room, look = 0) {
   await p.goto(URL + "?q=low&net=local");
   await p.waitForSelector("body[data-ready='1']", { timeout: 240000 });
   await p.evaluate(() => localStorage.clear());
-  await p.click("#profiles .add"); // a separate player on this shared browser profile
-  await p.fill("#name", name);
+  await p.click("#tabs [data-tab=players]"); await p.click("#profiles .add"); // a separate player on this shared browser profile
+  await p.click("#tabs [data-tab=players]"); await p.fill("#name", name);
   await p.click(`#looks button[data-i='${look}']`);
-  if (room) { await p.fill("#code", room); await p.click("#joinForm button"); } else await p.click("#solo");
+  if (room) { await p.click("#tabs [data-tab=family]"); await p.fill("#code", room); await p.click("#joinForm button"); } else { await p.click("#tabs [data-tab=home]"); await p.click("#solo"); }
   await p.waitForFunction(() => window.__game?.player, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   return p;
@@ -92,7 +92,7 @@ const d = await open("ضيف", "TEST", 2);
 await d.waitForTimeout(3500);
 ok((await step(d)) === 6, "late joiner receives the finished chapter");
 // reload keeps progress (local save)
-await a.reload(); await a.waitForSelector("body[data-ready='1']"); await a.click("#profiles button[role=radio]:has-text('أثير')"); await a.fill("#code", "TEST"); await a.click("#joinForm button"); await a.waitForFunction(() => window.__game?.player); await a.waitForTimeout(1000);
+await a.reload(); await a.waitForSelector("body[data-ready='1']"); await a.click("#tabs [data-tab=players]"); await a.click("#profiles button[role=radio]:has-text('أثير')"); await a.click("#tabs [data-tab=family]"); await a.fill("#code", "TEST"); await a.click("#joinForm button"); await a.waitForFunction(() => window.__game?.player); await a.waitForTimeout(1000);
 ok((await step(a)) === 6, "progress kept after reload");
 console.log(errs.length ? errs.join("\n") : "no page errors");
 await b.close();

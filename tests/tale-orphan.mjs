@@ -10,7 +10,7 @@ const p = await b.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFa
 p.on("pageerror", e => errs.push("pageerror: " + e.message + (e.stack || "").split("\n")[1])); p.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
 const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) process.exitCode = 1; };
 await p.goto(URL + "?q=" + (process.env.Q || "low")); await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
-await p.evaluate(() => localStorage.clear()); await p.fill("#name", "محمد"); await p.click("#looks button[data-i='4']"); await p.click("#paths button[data-path='tale:orphan']"); await p.click("#solo");
+await p.evaluate(() => localStorage.clear()); await p.click("#tabs [data-tab=players]"); await p.fill("#name", "محمد"); await p.click("#looks button[data-i='4']"); await p.click("#tabs [data-tab=home]"); await p.click("#paths button[data-path='tale:orphan']"); await p.click("#solo");
 await p.waitForFunction(() => window.__game?.player && window.__game.G.dialog, null, { timeout: 120000 });
 await Promise.all([p.waitForURL(/r=yatim/, { timeout: 30000 }), p.evaluate(() => __game.dlg())]);
 await p.waitForSelector("body[data-ready='1']", { timeout: 300000 }); await p.waitForFunction(() => window.__game?.player && __game.tale?.npcs?.chief, null, { timeout: 120000 }); ok(true, "arrived in the town");

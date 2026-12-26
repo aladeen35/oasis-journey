@@ -1,0 +1,32 @@
+/* the book: night cover, cotton pages, Scheherazade for reading */
+#book{position:fixed;inset:0;z-index:45;background:var(--night);display:flex;flex-direction:column;padding-top:var(--sa-t);--fs:1}
+.bkTop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px}.bkTop b{font:800 24px/1.2 var(--title);color:var(--gold)}.bkTop .btn{min-height:46px;background:none;color:#fff;border-color:rgba(255,255,255,.35);padding:0 16px}
+.bkTabs{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:2px 12px 10px;flex:none}
+.bkTabs button{flex:none;min-height:46px;padding:0 16px;border-radius:14px;border:0;background:rgba(255,255,255,.1);color:#e9def6;font:700 18px var(--title)}.bkTabs [aria-current=true]{background:var(--ember);color:var(--ink)}
+.reading .bkTabs{display:none}
+.bkPage{flex:1;overflow-y:auto;touch-action:pan-y;background:var(--cotton);color:var(--ink);padding:36px max(18px,calc(50% - 350px)) calc(28px + var(--sa-b));outline:none;user-select:text;-webkit-user-select:text;background-image:var(--strip)}
+.bkPage::before{content:"";display:block;height:18px;margin:-36px calc(-1*max(18px,calc(50% - 350px))) 20px;background:linear-gradient(90deg,var(--toub),var(--clay) 40%,var(--ember) 70%,var(--palm));-webkit-mask:var(--band) 0 0/72px 18px repeat-x;mask:var(--band) 0 0/72px 18px repeat-x}
+.bkPage h2{color:var(--toub2);font-size:26px;margin:28px 0 12px}
+.open{text-align:center;font:700 32px/1.5 var(--read);color:var(--toub)}.open p+p{color:var(--palm)}
+.lead{font-size:18.500px;line-height:1.7;color:var(--soft);margin:12px 0 18px;text-wrap:pretty}
+.list{display:grid;gap:4px}
+.taleRow{display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:start}
+.taleRow .num{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 23px/1 var(--title);color:#fff;background:var(--toub)}
+.taleRow span{flex:1}.taleRow strong{display:block;font:800 22px/1.35 var(--title)}.taleRow small{display:block;font-size:16px;line-height:1.5;color:var(--soft)}
+.taleRow em{font:700 15px var(--title);color:var(--palm);border:2px solid var(--palm);border-radius:10px;padding:0 8px;flex:none}.taleRow i{color:var(--palm);flex:none}.taleRow i svg{width:24px;height:24px;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{border:0;background:none;padding:0;color:inherit;text-align:start}.card img,.card .noimg{display:grid;place-items:center;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:linear-gradient(135deg,var(--clay),var(--ember));color:#fff;font:800 54px/1 var(--title)}.card b{display:block;font:700 19px/1.4 var(--title);padding:6px 4px 0}
+.prose{font:400 calc(25px*var(--fs))/1.8 var(--read)}.prose>p,.prose section p{margin:0 0 .7em;text-wrap:pretty}
+.prose h1{font:800 clamp(36px,10vw,52px)/1.2 var(--title);color:var(--toub2);margin:4px 0 14px;text-wrap:balance}.kick{font:600 17px/1.5 var(--ui);color:var(--clay)}
+.cover{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:50% 40%;border-radius:20px;margin-bottom:14px;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.w{border:0;background:none;padding:0;font:inherit;color:var(--toub);text-decoration:underline dotted 2px;text-underline-offset:.28em}.wn{font:500 .72em/1.5 var(--ui);background:var(--night);color:#fff;border-radius:10px;padding:3px 10px;margin:0 6px}
+blockquote{margin:22px 0;padding:14px 18px;text-align:center;font:700 1.15em/1.8 var(--read);color:var(--toub2);background:var(--linen);border-radius:20px}
+.moral{background:var(--night);color:#fbeccb;border-radius:20px;padding:4px 20px 8px;margin:22px 0}.moral h2{color:var(--gold);margin:14px 0 4px}
+.prose ul{padding-inline-start:1.1em;margin:0}.short{font-weight:700}.from{font:500 16px/1.6 var(--ui)!important;color:var(--soft)}.prose>.btn.big{margin-top:14px}
+figure{margin:0 0 16px}figure img{width:100%;max-height:62vh;object-fit:cover;border-radius:20px;display:block}figcaption,.src{font:500 15px/1.6 var(--ui);color:var(--soft);padding-top:6px}
+.gloss,.prov{margin:0;display:grid}.gloss>div,.prov>div{padding:12px 0;border-bottom:1px solid var(--line)}.gloss [hidden]{display:none}.gloss dt,.gloss dt button{font:800 21px/1.4 var(--title);color:var(--toub2);border:0;background:none;padding:0;text-align:start}.gloss dd{margin:0;font:500 17.500px/1.6 var(--ui)}
+.prov dt{font:700 27px/1.6 var(--read);color:var(--toub2)}.prov dd{margin:0;font-size:17.500px}.prov span{color:var(--soft)}
+#q{margin-bottom:12px}
+.riddle{background:var(--night);color:#fff;border-radius:26px;padding:26px 20px;text-align:center;display:flex;flex-direction:column;gap:16px;min-height:340px;justify-content:center}.riddle small{color:var(--gold)}.riddle p{font:700 33px/1.6 var(--read);text-wrap:balance}.riddle strong{font:800 38px/1.3 var(--title);color:var(--gold)}.riddle div{display:flex;gap:10px;justify-content:center}
+.rhyme h3{font:800 22px var(--title);color:var(--clay)}.rhyme p{font-size:18px}.rhyme{margin-bottom:22px}.rhyme blockquote{font-size:25px;margin:8px 0}

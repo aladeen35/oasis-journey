@@ -14,7 +14,7 @@ await p.goto(URL + "?q=low");
 await p.waitForSelector("body[data-ready='1']", { timeout: 240000 });
 await p.evaluate(() => localStorage.clear());
 await p.screenshot({ path: out + "/c2-start.png" });
-await p.fill("#name", "بشرى"); await p.click("#looks button[data-i='5']"); await p.click("#solo");
+await p.click("#tabs [data-tab=players]"); await p.fill("#name", "بشرى"); await p.click("#looks button[data-i='5']"); await p.click("#tabs [data-tab=home]"); await p.click("#solo");
 await p.waitForFunction(() => window.__game?.player, null, { timeout: 120000 });
 // chapter one already done
 await p.evaluate(() => { const G = __game.G; G.world.n = { talk: { x: 1 }, gave: { x: 1 }, dig: { x: 12 }, stone: { x: 8 }, water: { x: 3 } }; for (let i = 0; i < 6; i++) G.world.got["d" + i] = 1; __game.apply(); });

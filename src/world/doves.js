@@ -3,7 +3,7 @@
 // tree where the doves gather, a cattle pen with seven humped Butana bulls, a berseem field, the healer's hut and
 // the envious witch's house. Also the bulls, the doves and the crows, built and animated in code.
 import * as THREE from "three";
-import { mats, rng, stick, COLLIDERS, WALLS, wallRect, tukul, zariba, palms } from "./world.js";
+import { her, mats, rng, stick, COLLIDERS, WALLS, wallRect, tukul, zariba, palms } from "./world.js";
 import { nileHeight, house, shadeTree, fields, sagia, felucca, angareeb, zeerStand, zEdge, WATER_Y } from "./nile.js";
 
 const TAU = Math.PI * 2;
@@ -27,7 +27,7 @@ export function dovecote() {
   for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.2, y = 2.2 + (k % 3) * 1.1, r = 1.8 - 0.75 * (y / 5.2); g.add(stick(new THREE.Vector3(Math.cos(a) * (r - 0.2), y, Math.sin(a) * (r - 0.2)), new THREE.Vector3(Math.cos(a) * (r + 0.6), y + 0.05, Math.sin(a) * (r + 0.6)), 0.025, M.pole)); }
   const crown = new THREE.Mesh(new THREE.ConeGeometry(0.95, 0.9, 16), new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.9 })); crown.position.y = 5.6; g.add(crown);
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  return g;
+  return her(g, "dovecote");
 }
 // a bundle of fresh berseem (clover) carried on the head
 export function berseemBundle() {

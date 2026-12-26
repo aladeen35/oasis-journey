@@ -4,7 +4,7 @@
 // woodcutter's grass hut among acacia trees. Everything is built in code from shaped primitives.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons";
-import { mats, rng, stick, fbm, sstepX as sstep, COLLIDERS, WALLS, wallRect, tukul, palms, POND } from "./world.js";
+import { her, mats, rng, stick, fbm, sstepX as sstep, COLLIDERS, WALLS, wallRect, tukul, palms, POND } from "./world.js";
 
 const TAU = Math.PI * 2;
 /* ---------------- layout ---------------- */
@@ -90,19 +90,60 @@ function carpetTexture() {
     g.fillStyle = "#1c2440"; g.beginPath(); g.moveTo(w / 2, 70); g.lineTo(w / 2 + 40, w / 2); g.lineTo(w / 2, w - 70); g.lineTo(w / 2 - 40, w / 2); g.closePath(); g.fill();
   });
 }
-function leafTexture(h1, h2, seed) {
+function leafTexture(h1, h2, seed, l0 = 26) {
+  if (seed < 10) return canvasTex(256, 256, (g, w) => { // a spray of small leaves on twigs, round in outline
+    const r = rng(seed); g.clearRect(0, 0, w, w); g.strokeStyle = "#5b4a30"; g.lineWidth = 2; g.lineCap = "round";
+    for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + r() * 0.4, R = 70 + r() * 48, bx = Math.cos(a) * R, by = Math.sin(a) * R; g.beginPath(); g.moveTo(128, 128); g.quadraticCurveTo(128 + bx * 0.5 + (r() - 0.5) * 30, 128 + by * 0.5 + (r() - 0.5) * 30, 128 + bx, 128 + by); g.stroke();
+      for (let k = 0; k < 34; k++) { const t = 0.18 + r() * 0.88, side = r() < 0.5 ? 1 : -1, x = 128 + bx * t + (r() - 0.5) * 22, y = 128 + by * t + (r() - 0.5) * 22, l = 6 + r() * 6; g.fillStyle = `hsl(${h1 + r() * (h2 - h1)},${34 + r() * 22}%,${l0 + r() * 20}%)`; g.beginPath(); g.ellipse(x, y, l, l * 0.42, a + side * (0.7 + r() * 0.5), 0, TAU); g.fill(); } }
+  });
   return canvasTex(128, 128, (g, w) => {
     const r = rng(seed); g.clearRect(0, 0, w, w);
     for (let i = 0; i < 240; i++) { const x = 8 + r() * 112, y = 8 + r() * 112, a = r() * TAU, l = 5 + r() * 7; g.fillStyle = `hsl(${h1 + r() * (h2 - h1)},${35 + r() * 25}%,${22 + r() * 22}%)`; g.beginPath(); g.ellipse(x, y, l, l * 0.38, a, 0, TAU); g.fill(); }
   });
 }
+// limewash over mud plaster: a pale, softly blotched wall that the colour of each house tints
+function limewash() {
+  return canvasTex(512, 512, (g, w) => {
+    const r = rng(77); g.fillStyle = "#e9e4dc"; g.fillRect(0, 0, w, w);
+    for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * w, q = 20 + r() * 80, k = r() < 0.5, c = g.createRadialGradient(x, y, 0, x, y, q); c.addColorStop(0, k ? "rgba(255,252,244,.22)" : "rgba(150,128,104,.13)"); c.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = c; for (const dx of [-w, 0, w]) for (const dy of [-w, 0, w]) { g.setTransform(1, 0, 0, 1, dx, dy); g.fillRect(x - q, y - q, q * 2, q * 2); } g.setTransform(1, 0, 0, 1, 0, 0); }
+    g.lineWidth = 1; for (let i = 0; i < 500; i++) { g.strokeStyle = `rgba(110,85,60,${0.04 + r() * 0.07})`; const x = r() * w, y = r() * w, a = r() * TAU, l = 10 + r() * 34; g.beginPath(); g.arc(x, y, l, a, a + 0.9); g.stroke(); } // hand strokes
+  }, true, [2, 1]);
+}
+// the painted fronts of Nubian houses: four designs in one atlas (1 = door side at 68% of the width), hand-drawn shapes
+const MURALS = 4;
+function muralAtlas() {
+  return canvasTex(1024, 512 * MURALS, (g, W2) => {
+    const H = 512, P = [["#1f6f9a", "#c2452d", "#f3b53a", "#fbf6ea"], ["#a02a73", "#1f7a5a", "#f0a02e", "#fbf6ea"], ["#c2452d", "#1f6f9a", "#fbf6ea", "#2a2433"], ["#1f7a5a", "#d9672b", "#f7d25a", "#fbf6ea"]];
+    for (let k = 0; k < MURALS; k++) {
+      const [a, b, c, d] = P[k], r = rng(400 + k), dx = W2 * 0.68; g.save(); g.translate(0, k * H); g.beginPath(); g.rect(0, 2, W2, H - 4); g.clip();
+      const tri = (x, y, q, h, f) => { g.fillStyle = f; g.beginPath(); g.moveTo(x, y); g.lineTo(x + q / 2, y - h); g.lineTo(x + q, y); g.fill(); };
+      const dia = (x, y, q, f) => { g.fillStyle = f; g.beginPath(); g.moveTo(x, y - q); g.lineTo(x + q * 0.7, y); g.lineTo(x, y + q); g.lineTo(x - q * 0.7, y); g.fill(); };
+      const plate = (x, y, q) => { [[1, a], [0.8, d], [0.6, b], [0.36, c]].forEach(([m, f]) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, q * m, 0, TAU); g.fill(); }); g.strokeStyle = b; g.lineWidth = 2; for (let i = 0; i < 12; i++) { const n = i / 12 * TAU; g.beginPath(); g.moveTo(x + Math.cos(n) * q * 0.82, y + Math.sin(n) * q * 0.82); g.lineTo(x + Math.cos(n) * q, y + Math.sin(n) * q); g.stroke(); } };
+      // the frieze under the roof, and the painted skirt with a zigzag
+      for (let i = 0; i < 32; i++) { tri(i * 32, 74, 32, 30, i % 2 ? a : b); } g.fillStyle = c; g.fillRect(0, 78, W2, 6); g.fillStyle = a; g.fillRect(0, 90, W2, 4);
+      g.fillStyle = a; g.fillRect(0, H - 92, W2, 92); for (let i = 0; i < 22; i++) tri(i * 47, H - 88, 47, 26, i % 2 ? a : b); g.strokeStyle = c; g.lineWidth = 6; g.beginPath(); for (let i = 0; i <= 44; i++) g.lineTo(i * 23.5, H - 50 + (i % 2 ? 11 : -11)); g.stroke();
+      // the stepped crown over the door with a plate in the middle
+      for (let i = 0; i < 5; i++) { g.fillStyle = [a, d, b, d, c][i]; const w = 330 - i * 58; g.fillRect(dx - w / 2, 158 - i * 13, w, 14); } plate(dx, 128, 24);
+      for (const s of [-1, 1]) { g.fillStyle = b; g.fillRect(dx + s * 156 - 9, 172, 18, H - 264); for (let y = 190; y < H - 105; y += 30) dia(dx + s * 156, y, 10, c); }
+      // around the window
+      const wx = W2 * 0.24; g.strokeStyle = b; g.lineWidth = 9; g.strokeRect(wx - 92, 112, 184, 176); for (let i = 0; i < 9; i++) { dia(wx - 84 + i * 21, 304, 9, i % 2 ? a : c); }
+      // pictures of the river and the desert on the open wall
+      const mx = W2 * 0.43, my = 246;
+      if (k === 0) { g.fillStyle = b; g.beginPath(); g.moveTo(mx - 68, 342); g.quadraticCurveTo(mx - 20, 318, mx + 26, 334); g.lineTo(mx + 74, 330); g.lineTo(mx + 28, 350); g.quadraticCurveTo(mx - 20, 364, mx - 96, 352); g.fill(); for (const q of [-34, 14]) { g.fillRect(mx + q, 348, 7, 20); } g.fillStyle = d; g.beginPath(); g.arc(mx + 32, 334, 3.5, 0, TAU); g.fill(); plate(mx, my - 40, 44); }
+      if (k === 1) { g.fillStyle = b; g.fillRect(mx - 5, my - 30, 10, 140); for (let i = 0; i < 9; i++) { const n = Math.PI + i / 8 * Math.PI; g.strokeStyle = b; g.lineWidth = 7; g.beginPath(); g.moveTo(mx, my - 30); g.quadraticCurveTo(mx + Math.cos(n) * 42, my - 40 + Math.sin(n) * 46, mx + Math.cos(n) * 66, my - 14 + Math.sin(n) * 30); g.stroke(); } g.fillStyle = c; for (const q of [-14, 0, 14]) { g.beginPath(); g.arc(mx + q, my - 12, 7, 0, TAU); g.fill(); } }
+      if (k === 2) { g.fillStyle = a; g.beginPath(); g.arc(mx, my - 24, 46, 0.7, TAU - 0.7, false); g.arc(mx + 20, my - 24, 34, TAU - 0.9, 0.9, true); g.fill(); g.beginPath(); for (let i = 0; i < 10; i++) { const n = i / 10 * TAU - Math.PI / 2, q = i % 2 ? 8 : 20; g.lineTo(mx + 34 + Math.cos(n) * q, my - 24 + Math.sin(n) * q); } g.fillStyle = b; g.fill(); for (let i = 0; i < 5; i++) dia(mx - 60 + i * 30, 340, 16, i % 2 ? a : b); }
+      if (k === 3) { for (const s of [-1, 1]) { g.fillStyle = s < 0 ? a : b; g.beginPath(); g.ellipse(mx + s * 34, my + 60, 26, 15, s * 0.2, 0, TAU); g.fill(); g.beginPath(); g.arc(mx + s * 14, my + 44, 10, 0, TAU); g.fill(); g.beginPath(); g.moveTo(mx + s * 52, my + 56); g.lineTo(mx + s * 82, my + 46); g.lineTo(mx + s * 78, my + 72); g.fill(); g.fillStyle = c; g.beginPath(); g.moveTo(mx + s * 5, my + 42); g.lineTo(mx - s * 3, my + 46); g.lineTo(mx + s * 5, my + 50); g.fill(); } plate(mx, my - 40, 42); }
+      // sun-faded paint
+      g.globalCompositeOperation = "destination-out"; for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(0,0,0,${0.3 + r() * 0.7})`; g.fillRect(r() * W2, r() * H, 1 + r() * 4, 1 + r() * 3); } g.restore();
+    }
+  });
+}
 function nmats() {
   if (NM) return NM;
-  const M = mats();
+  const M = mats(), LW = limewash();
   NM = {
-    plaster: new THREE.MeshStandardMaterial({ map: M.mud.map, normalMap: M.mud.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), color: 0xffd9a8, roughness: 0.95 }), // ochre mud plaster
-    lime: new THREE.MeshStandardMaterial({ map: M.mud.map, normalMap: M.mud.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), color: 0xfff6ea, roughness: 0.95 }), // whitewash
-    red: new THREE.MeshStandardMaterial({ map: M.mud.map, normalMap: M.mud.normalMap, normalScale: new THREE.Vector2(0.6, 0.6), color: 0xe8a77c, roughness: 0.95 }),
+    ...Object.fromEntries(Object.entries({ plaster: 0xf0bd78, lime: 0xf1e8d8, red: 0xd98658, sky: 0x9fd0d8, rose: 0xf0b49c }).map(([k, c]) => [k, new THREE.MeshStandardMaterial({ map: LW, normalMap: M.mud.normalMap, normalScale: new THREE.Vector2(0.55, 0.55), color: c, roughness: 0.95 })])),
+    mural: new THREE.MeshStandardMaterial({ map: muralAtlas(), alphaTest: 0.5, roughness: 0.92 }),
     trimW: new THREE.MeshStandardMaterial({ color: 0xf6f2ea, roughness: 0.9 }),
     wood: new THREE.MeshStandardMaterial({ color: 0x6b4728, roughness: 0.75 }), woodL: new THREE.MeshStandardMaterial({ color: 0x9c7348, roughness: 0.8 }),
     mat: new THREE.MeshStandardMaterial({ map: matTexture(), roughness: 1, side: THREE.DoubleSide }),
@@ -111,7 +152,7 @@ function nmats() {
     clay: new THREE.MeshStandardMaterial({ color: 0xb4643a, roughness: 0.8 }), clayDark: new THREE.MeshStandardMaterial({ color: 0x7c3f22, roughness: 0.6 }),
     rope: M.rope, pole: M.pole, straw: M.straw, rock: M.rock, thatch: M.thatch,
     acacia: new THREE.MeshStandardMaterial({ map: leafTexture(70, 95, 4), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }),
-    neem: new THREE.MeshStandardMaterial({ map: leafTexture(95, 125, 8), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 }),
+    neem: new THREE.MeshStandardMaterial({ map: leafTexture(74, 104, 8, 25), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 }),
     crop: new THREE.MeshStandardMaterial({ map: leafTexture(85, 120, 12), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }),
     bark: new THREE.MeshStandardMaterial({ color: 0x5b4533, roughness: 0.95 }), barkDry: new THREE.MeshStandardMaterial({ color: 0x8a7458, roughness: 1 }),
     hull: new THREE.MeshStandardMaterial({ color: 0x3a5d74, roughness: 0.6 }), hullIn: new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.8, side: THREE.DoubleSide }),
@@ -124,7 +165,7 @@ const shadowAll = (g, cast = true) => { g.traverse(o => { if (o.isMesh) { o.cast
 /* ---------------- buildings ---------------- */
 // a flat-roofed mud house: plaster walls, a parapet with a white band, a painted iron door, small barred windows
 export function house({ w = 5.5, d = 4.4, h = 3.1, mat = "plaster", door = ["#2f5d8a", "#F2C14E"], seed = 1, crenel = false } = {}) {
-  const N = nmats(), g = new THREE.Group(), body = N[mat];
+  const N = nmats(), g = new THREE.Group(), body = N[mat === "plaster" ? ["plaster", "sky", "plaster", "rose"][seed % 4] : mat];
   const box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), body); box.position.y = h / 2; g.add(box);
   const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.16, d + 0.08), N.trimW); band.position.y = h - 0.05; g.add(band);
   const par = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.45, d + 0.04), body); par.position.y = h + 0.2; g.add(par);
@@ -132,21 +173,25 @@ export function house({ w = 5.5, d = 4.4, h = 3.1, mat = "plaster", door = ["#2f
   if (crenel) { // stepped merlons along the front
     const geo = new THREE.BoxGeometry(0.34, 0.36, 0.22); for (let x = -w / 2 + 0.3; x <= w / 2 - 0.25; x += 0.62) { const m = new THREE.Mesh(geo, N.trimW); m.position.set(x, h + 0.6, d / 2 - 0.02); g.add(m); }
   }
+  // the painted front
+  { const k = seed % MURALS, pg = new THREE.PlaneGeometry(w - 0.04, h - 0.18), uv = pg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, (MURALS - 1 - k + uv.getY(i)) / MURALS); const mu = new THREE.Mesh(pg, N.mural); mu.position.set(0, (h - 0.18) / 2 + 0.02, d / 2 + 0.008); g.add(mu); }
+  // the mastaba: a mud bench beside the door
+  { const L = w * 0.4, mb = new THREE.Mesh(new THREE.BoxGeometry(L, 0.42, 0.5), body); mb.position.set(-w / 2 + L / 2 + 0.1, 0.21, d / 2 + 0.25); g.add(mb); const t = new THREE.Mesh(new THREE.BoxGeometry(L + 0.04, 0.05, 0.54), N.trimW); t.position.set(mb.position.x, 0.44, mb.position.z); g.add(t); }
   // the door on the front (+z) face
   const dm = new THREE.MeshStandardMaterial({ map: doorTexture(door[0], door[1], seed), roughness: 0.55, metalness: 0.35 });
-  const dr = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 2.15), dm); dr.position.set(w * 0.18, 1.12, d / 2 + 0.012); g.add(dr);
+  const dr = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 2.15), dm); dr.position.set(w * 0.18, 1.12, d / 2 + 0.03); g.add(dr);
   const frame = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.35, 0.08), N.trimW); frame.position.set(w * 0.18, 1.17, d / 2 - 0.02); g.add(frame);
   const step = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.18, 0.5), N.red); step.position.set(w * 0.18, 0.09, d / 2 + 0.25); g.add(step);
   // windows: dark opening, wooden shutters, a white surround
   for (const x of [-w * 0.26, w * 0.42].slice(0, w > 4.6 ? 2 : 1)) {
     if (Math.abs(x - w * 0.18) < 1.2) continue;
-    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshStandardMaterial({ color: 0x1b140f, roughness: 1 })); win.position.set(x, 1.85, d / 2 + 0.012); g.add(win);
+    const win = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshStandardMaterial({ color: 0x1b140f, roughness: 1 })); win.position.set(x, 1.85, d / 2 + 0.032); g.add(win);
     const sur = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.05), N.trimW); sur.position.set(x, 1.85, d / 2 - 0.0); g.add(sur);
-    for (let i = -1; i <= 1; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.6, 0.025), N.wood); bar.position.set(x + i * 0.16, 1.85, d / 2 + 0.03); g.add(bar); }
+    for (let i = -1; i <= 1; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.6, 0.025), N.wood); bar.position.set(x + i * 0.16, 1.85, d / 2 + 0.05); g.add(bar); }
   }
   // roof drain spouts (مزاريب)
   for (const x of [-w / 2 + 0.6, w / 2 - 0.6]) { const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.55, 6), N.wood); sp.rotation.x = Math.PI / 2; sp.position.set(x, h - 0.1, d / 2 + 0.25); g.add(sp); }
-  return shadowAll(g);
+  return her(shadowAll(g), "jalous");
 }
 // the palace enclosure: thick walls with white crenellations, round corner towers, an arched gate with studded doors
 export function palace() {
@@ -162,6 +207,9 @@ export function palace() {
     const b = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 1.08, 0.22, 18), N.trimW); b.position.set(x, H + 1.0, z); g.add(b);
     const top = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.9, 18), N.trimW); top.position.set(x, H + 2.05, z); g.add(top);
   }
+  // a painted band of triangles inside and outside the front wall
+  { const shp = new THREE.BufferGeometry(), v = [], q = 0.5; const L = (W - gateW - 2.6) / 2; for (const s of [-1, 1]) for (const f of [-1, 1]) for (let i = 0; i * q < L - q; i++) { const x = s * (gateW / 2 + 1.4 + i * q), z = z0 + f * (T / 2 + 0.012), y = 2.7; const A = [x, y, z], B2 = [x + s * q, y, z], C = [x + s * q / 2, y + 0.42, z]; v.push(...(s * f > 0 ? [...A, ...B2, ...C] : [...B2, ...A, ...C])); }
+    shp.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); shp.computeVertexNormals(); g.add(new THREE.Mesh(shp, new THREE.MeshStandardMaterial({ color: 0xa8392a, roughness: 0.95, side: THREE.DoubleSide }))); }
   // gate: two tall pylons and an arch, a white trim band, the doors swung inward
   for (const s of [-1, 1]) {
     const py = new THREE.Mesh(new THREE.BoxGeometry(1.2, H + 1.9, 1.3), N.plaster); py.position.set(s * (gateW / 2 + 0.6), (H + 1.9) / 2, z0); g.add(py);
@@ -207,7 +255,7 @@ export function angareeb() {
   for (const z of [-0.42, 0.42]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.95, 8), N.woodL); r.rotation.z = Math.PI / 2; r.position.set(0, 0.43, z); g.add(r); }
   for (const x of [-0.9, 0.9]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.9, 8), N.woodL); r.rotation.x = Math.PI / 2; r.position.set(x, 0.43, 0); g.add(r); }
   const web = new THREE.Mesh(new THREE.PlaneGeometry(1.78, 0.82), new THREE.MeshStandardMaterial({ map: matTexture("#d8c39a", "#c2a878", "#8a5a32"), roughness: 1, side: THREE.DoubleSide })); web.rotation.x = -Math.PI / 2; web.position.y = 0.44; g.add(web);
-  return shadowAll(g);
+  return her(shadowAll(g), "angareb");
 }
 // clay water jars in a wooden stand (مزيرة), each with a lid and a dark damp bottom
 export function zeerStand() {
@@ -222,14 +270,14 @@ export function zeerStand() {
   }
   for (const x of [-0.92, 0.92]) for (const z of [-0.3, 0.3]) g.add(stick(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 0.95, z), 0.04, N.wood));
   for (const y of [0.25, 0.7]) for (const z of [-0.3, 0.3]) g.add(stick(new THREE.Vector3(-0.95, y, z), new THREE.Vector3(0.95, y, z), 0.03, N.wood));
-  return shadowAll(g);
+  return her(shadowAll(g), "zeer");
 }
 // the kitchen hearth: three stones (لدايات) holding a pot over a small fire
 export function hearth() {
   const N = nmats(), g = new THREE.Group();
   for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.4; const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.17, 0), N.rock); s.position.set(Math.cos(a) * 0.28, 0.12, Math.sin(a) * 0.28); s.scale.set(1, 1.3, 1); g.add(s); }
   const ash = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16), new THREE.MeshStandardMaterial({ color: 0x3a3330, roughness: 1 })); ash.rotation.x = -Math.PI / 2; ash.position.y = 0.01; g.add(ash);
-  return shadowAll(g);
+  return her(shadowAll(g), "kanoon");
 }
 // a palm-leaf fan (هبّابة) hung on the kitchen wall
 export function fanMesh() {
@@ -294,11 +342,13 @@ export function stall(seed, goods = "onion") {
 /* ---------------- trees and fields ---------------- */
 // leaf clusters for a canopy: flattened spheres of crossed leaf cards, merged into one geometry
 function canopy(points, flat, size, seed) {
-  const r = rng(seed), parts = [];
-  for (const [x, y, z, s] of points) for (let k = 0; k < 3; k++) {
-    const p = new THREE.PlaneGeometry(size * s, size * s * 0.8); p.rotateX(-Math.PI / 2 + (r() - 0.5) * 0.9); p.rotateY(r() * TAU); p.translate(x + (r() - 0.5) * size * 0.5 * s, y + (r() - 0.5) * size * flat * s, z + (r() - 0.5) * size * 0.5 * s); parts.push(p);
+  const r = rng(seed), parts = [], c = points.reduce((o, p) => [o[0] + p[0] / points.length, Math.min(o[1], p[1]), o[2] + p[2] / points.length], [0, 1e9, 0]), v = new THREE.Vector3();
+  for (const [x, y, z, s] of points) for (let k = 0; k < 9; k++) {
+    const q = size * s * (0.4 + r() * 0.22), p = new THREE.PlaneGeometry(q, q); p.rotateX(-Math.PI / 2 + (r() - 0.5) * (flat < 0.5 ? 1.3 : 2.6)); p.rotateY(r() * TAU);
+    const a = r() * TAU, d = Math.sqrt(r()) * size * 0.52 * s, px = x + Math.cos(a) * d, py = y + (r() - 0.5) * size * flat * s, pz = z + Math.sin(a) * d; p.translate(px, py, pz);
+    v.set(px - c[0], (py - c[1]) * 1.4 + 0.8, pz - c[2]).normalize(); const n = p.attributes.normal; for (let i = 0; i < 4; i++) n.setXYZ(i, v.x * 0.75, v.y * 0.75 + 0.35, v.z * 0.75); parts.push(p);
   }
-  const g = mergeGeometries(parts); const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); return g;
+  return mergeGeometries(parts);
 }
 function branchesTo(ends, base, rad, mat, g) { for (const e of ends) g.add(stick(base, e, rad, mat)); }
 // umbrella thorn acacia (طلح/سنط): forked crooked trunk, a wide flat crown; `dry` leaves only bare branches
@@ -310,7 +360,7 @@ export function acacia(seed, { dry = false, s = 1 } = {}) {
   for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + r() * 0.8, d = (1.2 + r() * 1.3) * s; const e = new THREE.Vector3(Math.cos(a) * d, H * (0.82 + r() * 0.15), Math.sin(a) * d); g.add(stick(fork, e, 0.09 * s, dry ? N.barkDry : N.bark)); tops.push(e);
     for (let k = 0; k < 2; k++) { const e2 = e.clone().add(new THREE.Vector3((r() - 0.5) * 1.4 * s, 0.25 + r() * 0.3, (r() - 0.5) * 1.4 * s)); g.add(stick(e, e2, 0.04 * s, dry ? N.barkDry : N.bark)); tops.push(e2); } }
   if (!dry) { const pts = tops.map(t => [t.x, t.y + 0.15, t.z, 1.2 + r() * 0.5]); const c = new THREE.Mesh(canopy(pts, 0.25, 1.9 * s, seed), N.acacia); g.add(c); }
-  g.userData.h = H; return shadowAll(g);
+  g.userData.h = H; return her(shadowAll(g), "hashab");
 }
 // a big shade tree (haraz / neem): thick trunk and a dense round crown
 export function shadeTree(seed, { s = 1, neem = true } = {}) {
@@ -362,7 +412,7 @@ export function sagia() {
   for (const z of [-0.5, 1.0]) { g.add(stick(new THREE.Vector3(-1.1, 0, z), new THREE.Vector3(0, 2.2, z), 0.08, N.wood)); g.add(stick(new THREE.Vector3(1.1, 0, z), new THREE.Vector3(0, 2.2, z), 0.08, N.wood)); }
   const trough = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.25, 3), N.plaster); trough.position.set(0, 2.0, 2.0); g.add(trough);
   g.userData.tick = (t, dt) => { wheel.rotation.z -= dt * 0.35; };
-  return shadowAll(g);
+  return her(shadowAll(g), "sagia");
 }
 
 /* ---------------- whole region ---------------- */

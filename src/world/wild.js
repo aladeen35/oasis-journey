@@ -3,7 +3,7 @@
 // and to the north a rocky mountain with the ghoul's cave. Also the ghoul and the hyenas, built and animated in code.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons";
-import { mats, rng, stick, fbm, sstepX as sstep, COLLIDERS, WALLS, wallRect, tukul, zariba, cookPot } from "./world.js";
+import { her, mats, rng, stick, fbm, sstepX as sstep, COLLIDERS, WALLS, wallRect, tukul, zariba, cookPot } from "./world.js";
 import { angareeb } from "./nile.js";
 
 const TAU = Math.PI * 2;
@@ -82,7 +82,7 @@ export function baobab(seed = 4) {
   for (let i = 0; i < 12; i++) { const e = ends[Math.floor(r() * ends.length)], L = 0.4 + r() * 0.6; g.add(stick(e, e.clone().add(new THREE.Vector3(0, -L, 0)), 0.01, W.pole)); const pod = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), W.pod); pod.scale.set(1, 1.7, 1); pod.position.copy(e).add(new THREE.Vector3(0, -L - 0.2, 0)); g.add(pod); }
   // the hollow: a dark opening on the south side, big enough for two girls to hide
   const hole = new THREE.Mesh(new THREE.CircleGeometry(0.75, 20), W.dark); hole.scale.y = 1.5; hole.position.set(0, 1.05, 1.98); g.add(hole);
-  return shadowAll(g);
+  return her(shadowAll(g), "tabaldi");
 }
 // a boulder: a lumpy dodecahedron, flattened a little
 export function boulder(seed, s = 1) {
@@ -169,8 +169,8 @@ export function buildWild(scene, statics, { shadows = true } = {}) {
   for (let i = 0; i < 26; i++) { const a = R() * TAU, d = 14 + R() * 45, x = Math.cos(a) * d, z = 10 + Math.sin(a) * d; if (z < -10 || Math.hypot(x - WILD.village.x, z - WILD.village.z) < 13 || Math.hypot(x - WILD.baobab.x, z - WILD.baobab.z) < 6) continue; put(bush(1000 + i, 0.8 + R() * 0.6), x, z, R() * TAU); }
   // clues around the hut: Fatna's bracelet, a broken water jar, the ghoul's clawed prints
   out.clues = [
-    { id: "k0", obj: put(bracelet(), WILD.hut.x - 2.2, WILD.hut.z + 2.8, 0.4, 0.03, scene), text: "سوار فاطمة! كانت هنا، والعجوز تقول إنها لم ترَ أحدًا." },
-    { id: "k1", obj: put(brokenJar(), WILD.hut.x + 2.4, WILD.hut.z - 2.0, 0, 0, scene), text: "جرّة ماء مكسورة… كأن البنات أسقطنها وهنّ يجرين خائفات." },
+    { id: "k0", obj: put(bracelet(), WILD.hut.x - 2.2, WILD.hut.z + 2.8, 0.4, 0.03, scene), text: "سوار فاطمة، وتحته حفرة صغيرة فيها لقمٌ مدفونة! البنات دفنّ الطعام ولم يأكلنه." },
+    { id: "k1", obj: put(brokenJar(), WILD.hut.x + 2.4, WILD.hut.z - 2.0, 0, 0, scene), text: "قادوس من طين نيّ، ذاب وانكسر من الماء. من يطلب ماءً في وعاء كهذا؟ هذه حيلة ذكيّة!" },
     { id: "k2", obj: put(prints(true), WILD.hut.x - 0.6, WILD.hut.z - 3.6, 2.6, 0, scene), text: "آثار أقدام ضخمة بمخالب! تخرج من باب كوخ العجوز وتذهب نحو الجبل." },
   ];
   // the trail of small footprints from the village to the baobab

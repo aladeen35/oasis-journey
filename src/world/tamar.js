@@ -2,7 +2,7 @@
 // tamarind (عرديب), the dogs' shade, tamarind and dom trees with pods to gather, a small hamlet to the east with the
 // blacksmith's open forge, and a rocky ridge to the north where the ghoul lives.
 import * as THREE from "three";
-import { mats, rng, stick, fbm, sstepX as sstep, COLLIDERS, WALLS, wallRect, tukul, zariba } from "./world.js";
+import { her, mats, rng, stick, fbm, sstepX as sstep, COLLIDERS, WALLS, wallRect, tukul, zariba } from "./world.js";
 import { acacia, shadeTree, angareeb } from "./nile.js";
 import { boulder, bush } from "./wild.js";
 
@@ -54,7 +54,7 @@ export function forge() {
   g.traverse(o => { if (o.isMesh && o !== coal) { o.castShadow = true; o.receiveShadow = true; } }); return g;
 }
 // a big tamarind: a thick short trunk and a wide, dense, dark crown
-export function tamarind(seed, s = 1) { const t = shadeTree(seed, { s, neem: true }); t.traverse(o => { if (o.isMesh && o.material?.color && o.geometry.type !== "TubeGeometry" && o.geometry.type !== "CylinderGeometry") { o.material = o.material.clone(); o.material.color.multiplyScalar(0.8); } }); return t; }
+export function tamarind(seed, s = 1) { const t = shadeTree(seed, { s, neem: true }); t.traverse(o => { if (o.isMesh && o.material?.color && o.geometry.type !== "TubeGeometry" && o.geometry.type !== "CylinderGeometry") { o.material = o.material.clone(); o.material.color.multiplyScalar(0.8); } }); return her(t, "ardeb"); }
 
 /* ---------------- the region ---------------- */
 export function buildTamar(scene, statics, { shadows = true } = {}) {

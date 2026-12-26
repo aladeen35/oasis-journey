@@ -85,6 +85,7 @@ export class Sfx {
   theme() { const t = this.melody(["A4", "B4", "D5", "E5", "D5", "B4", "A4", null, "F#4", "A4", "B4", "A4"], [0.22, 0.22, 0.44, 0.22, 0.22, 0.44, 0.44, 0.22, 0.22, 0.22, 0.22, 0.9], { vol: 0.3 }); this.melody(["D4", null, "A3", null, "D4", null, "E4", "D4"], [0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.44, 0.9], { vol: 0.2 }); return t; }
   chime() { this.melody(["E5", "B4", "A4"], [0.18, 0.18, 0.6], { vol: 0.25 }); }
   // the daluka drum: deep strokes in the centre, bright slaps at the rim, a 6/8 dance pattern
+  drum(side = 0) { if (side) { this.noise(0.05, { vol: 0.4, freq: 1900, type: "bandpass", q: 1.4 }); this.tone(330, 0.07, { type: "triangle", vol: 0.22 }); } else { this.tone(98, 0.32, { type: "sine", vol: 0.6, slide: -28 }); this.noise(0.06, { vol: 0.25, freq: 420 }); } }
   drums(bars = 2) {
     const c = this.ctx; if (!c) return; const u = 0.19, pat = "D.tD.t.tD.tt"; let t = 0;
     for (let b = 0; b < bars; b++) for (const ch of pat) {

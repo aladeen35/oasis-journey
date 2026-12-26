@@ -99,7 +99,7 @@ export class Player {
     const s = Math.sin(this.camYaw), c = Math.cos(this.camYaw); let dx = 0, dz = 0;
     if (mag) { dx = -s * (-jy) + c * jx; dz = -c * (-jy) - s * jx; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; }
     const kid = this.av.kind === "boy" || this.av.kind === "girl", M = this.mount;
-    const top = (this.speedK ?? 1) * (M ? 2.6 * M.speedK * (run || mag > 0.92 ? 1.25 : 1) : (kid ? 2.2 : 2.6) * (run || mag > 0.92 ? 1.25 : 1) * (this.carry ? 0.72 : 1));
+    const top = (this.speedK ?? 1) * (this.boost || 1) * (M ? 2.6 * M.speedK * (run || mag > 0.92 ? 1.25 : 1) : (kid ? 2.2 : 2.6) * (run || mag > 0.92 ? 1.25 : 1) * (this.carry ? 0.72 : 1));
     const tv = top * Math.pow(mag, 1.2), k = M ? (mag ? 2.2 : 3.5) : mag ? 5 : 8, a = 1 - Math.exp(-dt * k);
     const pvx = this.vx, pvz = this.vz;
     this.vx += (dx * tv - this.vx) * a; this.vz += (dz * tv - this.vz) * a;

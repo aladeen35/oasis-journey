@@ -6,6 +6,7 @@ export const CAST = {
   prince: { id: "m-prince", kind: "man", name: "ود السلطان", color: "#E9B85A", acc: ["imma", "shawl:#1F6D6A:#E9B85A", "sword"], h: 0.985 },
   wazir: { id: "m-wazir-son", kind: "man", name: "ود الوزير", color: "#7A4A9A", acc: ["imma", "shawl:#6B3F8C:#E9B85A"], h: 1.0 },
   qadi: { id: "m-qadi-son", kind: "man", name: "ود القاضي", color: "#3D3A36", acc: ["imma", "shawl:#3A3632:#d9cdb4", "beads"], h: 0.99 },
+  tajir: { id: "m-villager", kind: "man", name: "ود كبير التجّار", color: "#B0762A", acc: ["immaBig", "shawl:#8a2f5a:#E9B85A", "beads"], h: 1.01 },
   hattab: { id: "m-hattab-son", kind: "man", name: "ود الحطّاب", color: "#8a5a32", acc: ["axe"], h: 0.975 },
   // townsfolk (no name tags)
   man1: { id: "m-villager", kind: "man", acc: ["imma"], h: 1.0 },
@@ -17,6 +18,7 @@ export const CAST = {
   fatna: { id: "f-fatna", kind: "woman", name: "فاطمة السمحة", color: "#F2C14E", acc: [], h: 0.95 },
   mother: { id: "f-mother", kind: "woman", name: "أم فاطمة", color: "#2E6B5E", acc: [], h: 0.99 },
   oldwoman: { id: "f-oldwoman", kind: "woman", name: "العجوز", color: "#7d6a4e", acc: [], h: 0.93 },
+  maryamS: { id: "g-hijab-green", kind: "girl", name: "مريم", color: "#3A8F5C", acc: [], h: 0.92 },
   friend1: { id: "g-friend1", kind: "girl", name: "آمنة", color: "#D9772B", acc: [], h: 1.0 },
   friend2: { id: "g-friend2", kind: "girl", name: "حوّاء", color: "#6B4FA0", acc: [], h: 0.97 },
   nimair: { id: "m-nimair", kind: "man", name: "ود النمير", color: "#B03A2E", acc: ["imma", "shawl:#B03A2E:#F2C14E", "sword"], h: 1.0 },

@@ -15,8 +15,8 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) process
 await p.goto(URL + "?q=" + (process.env.Q || "low"));
 await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
 await p.evaluate(() => localStorage.clear());
-await p.fill("#name", "محمد"); await p.click("#looks button[data-i='4']");
-await p.click("#paths button[data-path='tale:dahab']");
+await p.click("#tabs [data-tab=players]"); await p.fill("#name", "محمد"); await p.click("#looks button[data-i='4']");
+await p.click("#tabs [data-tab=home]"); await p.click("#paths button[data-path='tale:dahab']");
 await p.click("#solo");
 await p.waitForFunction(() => window.__game?.player && window.__game.G.dialog, null, { timeout: 120000 });
 ok(await p.evaluate(() => document.querySelector("#dlgTxt").textContent.includes("حجيتكم")), "the storyteller opens");
