@@ -96,7 +96,7 @@ function attachImma(obj) {
   const [geo, mat] = immaParts();
   const t = new THREE.Mesh(geo, mat); t.name = "imma"; t.castShadow = true; t.frustumCulled = false;
   // the band sits on the forehead line, about 13 cm above the head bone pivot, slightly back
-  t.position.copy(hp).addScaledVector(up, 0.147).add(new THREE.Vector3(0, 0, -0.018));
+  t.position.copy(hp).addScaledVector(up, 0.159).add(new THREE.Vector3(0, 0, -0.018));
   obj.add(t); t.updateMatrixWorld(true); head.attach(t);
 }
 

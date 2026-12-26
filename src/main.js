@@ -89,7 +89,7 @@ function resize() {
 if (QS.post) {
   composer = new EffectComposer(R, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
   composer.addPass(new RenderPass(scene, cam));
-  bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.18, 0.5, 0.95); composer.addPass(bloom);
+  bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.18, 0.5, 1.3); composer.addPass(bloom);
   composer.addPass(new OutputPass());
 }
 addEventListener("resize", resize); resize();
