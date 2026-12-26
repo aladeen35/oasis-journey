@@ -4,8 +4,8 @@ import { execFileSync } from "child_process"; import { mkdirSync, unlinkSync } f
 const { launch, open } = await import(process.env.PW_REQUIRE), U = process.env.URL, out = new URL("../public/assets/book/", import.meta.url).pathname; mkdirSync(out, { recursive: true });
 // region → [id, distance, camera angle from the object, camera height, look height, tool held by the player]; the object is where the glass finds it
 const J = {
-  oasis: [["qutiya", 8, 0.6, 2, 1.8], ["kanoon", 3, 0.7, 1.4, 0.5], ["palm", 9, 0.4, 1.7, 3.4], ["camel", 5, 0.8, 1.7, 1.4], ["torya", 3, 0.8, 1.5, 0.4], ["tambour", 0, 0, 0, 0, 1], ["daluka", 0, 0, 0, 0, 1], ["girba", 0, 0, 0, 0, 1], ["lantern", 0, 0, 0, 0, 1]],
-  nile: [["jalous", 9, 0.5, 1.9, 1.7], ["zeer", 3, 0.5, 1.4, 0.8], ["angareb", 3.4, 0.6, 1.5, 0.4], ["sagia", 8, 0.8, 2.2, 1.4], ["nile", 9, 0.2, 2.6, 1], ["hashab", 9, 0.6, 1.8, 2.6]],
+  oasis: [["qutiya", 8, 0.6, 2, 1.8], ["kanoon", 3, 0.7, 1.4, 0.5], ["palm", 9, 0.4, 1.7, 3.4], ["camel", 5, 0.8, 1.7, 1.4],],
+  nile: [["jalous", 9, 0.5, 1.9, 1.7], ["zeer", 3, 0.5, 1.4, 0.8], ["angareb", 3.4, 0.6, 1.5, 0.4], ["sagia", 8, 0.8, 2.2, 1.4], ["nile", 9, -0.5, 2.6, 1], ["hashab", 13, 2.4, 1.8, 2.4]],
   doves: [["dovecote", 9, 0.6, 2, 2.6]], wild: [["tabaldi", 14, 0.4, 2, 3.8]], tamar: [["ardeb", 11, 0.4, 1.9, 3]],
 };
 const b = await launch(), q = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(J);

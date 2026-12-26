@@ -73,14 +73,18 @@ function immaParts() {
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   immaMat = new THREE.MeshStandardMaterial({ map: tex, color: 0xffffff, roughness: 0.9 });
   const parts = [];
-  // wraps: tori stacked and slightly tilted, wider at the middle
-  // a wide, low wrap: round band over the forehead, a second band crossing it, a soft crown
-  const wraps = [[0.098, 0.028, 0.0, 0.0], [0.101, 0.03, 0.035, 0.18], [0.096, 0.028, 0.065, -0.16], [0.08, 0.026, 0.09, 0.1]];
-  for (const [R, r, y, tilt] of wraps) { const t = new THREE.TorusGeometry(R, r, 10, 40); t.rotateX(Math.PI / 2); t.rotateZ(tilt * 0.4); t.translate(0, y, 0); parts.push(t); }
-  const dome = new THREE.SphereGeometry(0.093, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2); dome.scale(1, 0.62, 1.05); dome.translate(0, 0.075, 0); parts.push(dome);
-  const tail = new THREE.CylinderGeometry(0.026, 0.02, 0.1, 8); tail.rotateX(0.5); tail.translate(0, 0.04, -0.1); parts.push(tail);
-  immaGeo = mergeGeometries(parts.map(p => p.toNonIndexed()));
-  immaGeo.computeVertexNormals();
+  // one long cloth wound round and round: flat folded bands that cross each other over the forehead, low and wide
+  const p = new THREE.Vector3();
+  for (let k = 0; k < 13; k++) {
+    const h = k / 12, side = k % 2 ? 1 : -1, tilt = side * (0.3 - 0.14 * h), R = 0.079 + 0.029 * Math.sin((0.22 + h * 0.7) * Math.PI) - 0.026 * h * h, y = -0.006 + 0.1 * h, t = new THREE.TorusGeometry(1, 1, 12, 72), P = t.attributes.position;
+    for (let i = 0; i <= 12; i++) for (let q = 0; q <= 72; q++) { // tube angle a, turn angle b
+      const a = -i / 12 * Math.PI * 2, b = q / 72 * Math.PI * 2, fold = 1 + 0.07 * Math.sin(a * 4 + k * 2 + 0.6 * Math.sin(b * 2 + k)), w = (0.021 + 0.003 * Math.sin(b * 3 + k * 1.7)) * fold, u = 0.0125 * fold;
+      const rr = R + Math.cos(a) * u - Math.sin(a) * 0.007 * (h > 0.5 ? h : 0); p.set(Math.cos(b) * rr, y + Math.sin(a) * w + Math.cos(b) * Math.tan(tilt) * R * 0.55, Math.sin(b) * rr * 1.08); P.setXYZ(i * 73 + q, p.x, p.y, p.z);
+    }
+    t.computeVertexNormals(); parts.push(t);
+  }
+  const dome = new THREE.SphereGeometry(0.094, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2); dome.scale(1, 0.72, 1.06); dome.translate(0, 0.05, 0); parts.push(dome);
+  immaGeo = mergeGeometries(parts);
   return [immaGeo, immaMat];
 }
 function attachImma(obj) {

@@ -528,7 +528,7 @@ export function campfire(scene, p) {
   const fm = new THREE.MeshBasicMaterial({ map: flameTexture(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const r = rng(77); const flames = [];
   for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.5 + r() * 0.3, 0.8 + r() * 0.5), fm); s.position.set((r() - 0.5) * 0.3, 0.5 + r() * 0.12, (r() - 0.5) * 0.3); s.rotation.y = i / 6 * Math.PI; g.add(s); flames.push(s); }
-  const core = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 1.6, 0.4), toneMapped: false })); core.position.y = 0.2; g.add(core);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 8).scale(1, 0.4, 1), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 0.45, 0.1), toneMapped: false })); core.position.y = 0.1; g.add(core);
   const L = new THREE.PointLight(0xff8a3a, 6, 14, 1.8); L.position.set(0, 1.0, 0); g.add(L);
   scene.add(g);
   // level: 0 cold embers … 1 full fire; it eases toward the wanted level
@@ -536,7 +536,7 @@ export function campfire(scene, p) {
   g.userData.tick = t => {
     lv += (g.userData.level - lv) * 0.04; const k = Math.max(0.04, lv);
     flames.forEach((f, i) => { f.visible = lv > 0.03; f.scale.set(0.4 + 0.6 * k, (1 + 0.18 * Math.sin(t * 9 + i * 1.7)) * k, 1); f.position.y = 0.2 + 0.3 * k + 0.04 * Math.sin(t * 7 + i); });
-    core.visible = lv > 0.03; core.scale.setScalar(0.5 + 0.5 * k); core.material.color.setRGB(1 + 3 * k, 0.35 + 1.25 * k, 0.1 + 0.3 * k);
+    core.visible = lv > 0.03; core.scale.setScalar(0.5 + 0.5 * k); core.material.color.setRGB(0.8 + 0.7 * k, 0.2 + 0.3 * k, 0.05 + 0.08 * k);
     L.intensity = (5 + Math.sin(t * 13) * 0.8 + Math.sin(t * 7.3) * 0.6) * (0.08 + 0.92 * lv);
   };
   return g;

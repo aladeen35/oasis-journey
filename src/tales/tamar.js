@@ -150,7 +150,7 @@ export function createTale(ctx) {
     T.jar = bigJar(); T.jar.position.set(ZEER.x, ctx.hY(ZEER.x, ZEER.z) - 0.04, ZEER.z); scene.add(T.jar); COLLIDERS.push({ x: ZEER.x, z: ZEER.z, r: 0.85 });
     // the three hounds tied under the shade
     DOGS.forEach(([name, col], i) => {
-      const d = new Dog(); d.root.scale.setScalar(1.3); d.root.traverse(o => { if (o.isMesh && o.material.color?.getHex() === 0xc9a06a) { o.material = o.material.clone(); o.material.color.set(col); } });
+      const d = new Dog(col); d.root.scale.setScalar(1.3);
       const o = { d, i, name, x: TAM.kennel.x - 1 + i, z: TAM.kennel.z + 0.2, yaw: Math.PI, sp: 0, follow: -1 }; o.home = V3(o.x, o.z); scene.add(d.root); T.dogs.push(o);
     });
     T.ghoul = new Ghoul({ kid: !!ctx.settings?.kid }); scene.add(T.ghoul.root);

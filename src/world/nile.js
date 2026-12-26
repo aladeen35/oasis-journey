@@ -154,7 +154,7 @@ function nmats() {
     acacia: new THREE.MeshStandardMaterial({ map: leafTexture(70, 95, 4), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }),
     neem: new THREE.MeshStandardMaterial({ map: leafTexture(74, 104, 8, 25), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85 }),
     crop: new THREE.MeshStandardMaterial({ map: leafTexture(85, 120, 12), alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }),
-    bark: new THREE.MeshStandardMaterial({ color: 0x5b4533, roughness: 0.95 }), barkDry: new THREE.MeshStandardMaterial({ color: 0x8a7458, roughness: 1 }),
+    bark: new THREE.MeshStandardMaterial({ map: barkTexture(), roughness: 0.95 }), barkDry: new THREE.MeshStandardMaterial({ color: 0x8a7458, roughness: 1 }),
     hull: new THREE.MeshStandardMaterial({ color: 0x3a5d74, roughness: 0.6 }), hullIn: new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.8, side: THREE.DoubleSide }),
     sail: new THREE.MeshStandardMaterial({ color: 0xefe7d6, roughness: 0.95, side: THREE.DoubleSide }),
   };
@@ -350,24 +350,38 @@ export function canopy(points, flat, size, seed) {
   }
   return mergeGeometries(parts);
 }
+// furrowed bark: long dark cracks between pale grey-brown ridges
+function barkTexture() {
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256; const g = c.getContext("2d"), r = rng(31); g.fillStyle = "#7d6450"; g.fillRect(0, 0, 256, 256); g.lineCap = "round";
+  for (let i = 0; i < 420; i++) { const x = r() * 256, y = r() * 256, l = 20 + r() * 60, b = (r() - 0.5) * 10; g.strokeStyle = i % 5 < 3 ? "rgba(44,30,22,.5)" : "rgba(190,165,140,.35)"; g.lineWidth = 1 + r() * 3.2; for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { g.beginPath(); g.moveTo(y + ox, x + oy); g.quadraticCurveTo(y + ox + l / 2, x + oy + b, y + ox + l, x + oy); g.stroke(); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 4; return t;
+}
+// a bough: a bent tube that thins toward its end
+export function bough(a, b, r0, r1, sag, mat, side = 0) {
+  const m = a.clone().lerp(b, 0.5); m.y += sag; m.x += side; m.z -= side * 0.6; const c = new THREE.QuadraticBezierCurve3(a, m, b), n = r0 > 0.07 ? 8 : 4, k = r0 > 0.2 ? 11 : r0 > 0.07 ? 8 : 5, t = new THREE.TubeGeometry(c, n, 1, k), P = t.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < P.count; i++) { const h = Math.floor(i / (k + 1)) / n, q = c.getPointAt(h), R = r0 + (r1 - r0) * h; v.fromBufferAttribute(P, i).sub(q).multiplyScalar(R).add(q); P.setXYZ(i, v.x, v.y, v.z); }
+  return new THREE.Mesh(t, mat);
+}
+// a flared foot where the trunk meets the ground
+function foot(r, h, mat) { const g = new THREE.CylinderGeometry(r * 0.94, r * 1.7, h, 11, 3, true), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getY(i) * 0.3, u.getX(i)); return new THREE.Mesh(g, mat).translateY(h / 2 - 0.12); }
 function branchesTo(ends, base, rad, mat, g) { for (const e of ends) g.add(stick(base, e, rad, mat)); }
 // umbrella thorn acacia (طلح/سنط): forked crooked trunk, a wide flat crown; `dry` leaves only bare branches
 export function acacia(seed, { dry = false, s = 1 } = {}) {
   const N = nmats(), g = new THREE.Group(), r = rng(seed); const H = (3.4 + r() * 1.4) * s;
   const fork = new THREE.Vector3((r() - 0.5) * 0.4, H * 0.45, (r() - 0.5) * 0.4);
-  g.add(stick(new THREE.Vector3(0, -0.1, 0), fork, 0.16 * s, dry ? N.barkDry : N.bark));
+  const B = dry ? N.barkDry : N.bark, low = fork.clone().multiplyScalar(0.82); g.add(foot(0.17 * s, 0.4 * s, B), bough(new THREE.Vector3(0, -0.1, 0), fork, 0.18 * s, 0.13 * s, 0, B, (r() - 0.5) * 0.35));
   const tops = [];
-  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + r() * 0.8, d = (1.2 + r() * 1.3) * s; const e = new THREE.Vector3(Math.cos(a) * d, H * (0.82 + r() * 0.15), Math.sin(a) * d); g.add(stick(fork, e, 0.09 * s, dry ? N.barkDry : N.bark)); tops.push(e);
-    for (let k = 0; k < 2; k++) { const e2 = e.clone().add(new THREE.Vector3((r() - 0.5) * 1.4 * s, 0.25 + r() * 0.3, (r() - 0.5) * 1.4 * s)); g.add(stick(e, e2, 0.04 * s, dry ? N.barkDry : N.bark)); tops.push(e2); } }
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + r() * 0.8, d = (1.2 + r() * 1.3) * s; const e = new THREE.Vector3(Math.cos(a) * d, H * (0.82 + r() * 0.15), Math.sin(a) * d); g.add(bough(low, e, 0.115 * s, 0.05 * s, 0.35 * s, B)); tops.push(e);
+    for (let k = 0; k < 2; k++) { const e2 = e.clone().add(new THREE.Vector3((r() - 0.5) * 1.4 * s, 0.25 + r() * 0.3, (r() - 0.5) * 1.4 * s)); g.add(bough(e, e2, 0.048 * s, 0.018 * s, 0.05, B)); tops.push(e2); } }
   if (!dry) { const pts = tops.map(t => [t.x, t.y + 0.15, t.z, 1.2 + r() * 0.5]); const c = new THREE.Mesh(canopy(pts, 0.25, 1.9 * s, seed), N.acacia); g.add(c); }
   g.userData.h = H; return her(shadowAll(g), "hashab");
 }
 // a big shade tree (haraz / neem): thick trunk and a dense round crown
 export function shadeTree(seed, { s = 1, neem = true } = {}) {
   const N = nmats(), g = new THREE.Group(), r = rng(seed); const H = 4.4 * s;
-  const top = new THREE.Vector3(0, H * 0.55, 0); g.add(stick(new THREE.Vector3(0, -0.1, 0), top, 0.3 * s, N.bark));
+  const top = new THREE.Vector3(0, H * 0.55, 0); g.add(foot(0.34 * s, 0.6 * s, N.bark), bough(new THREE.Vector3(0, -0.1, 0), top, 0.36 * s, 0.27 * s, 0, N.bark, (r() - 0.5) * 0.3));
   const pts = [];
-  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + r(), d = 1.6 * s; const e = new THREE.Vector3(Math.cos(a) * d, H * (0.8 + r() * 0.2), Math.sin(a) * d); g.add(stick(top, e, 0.12 * s, N.bark)); pts.push([e.x, e.y, e.z, 1.5]); }
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + r(), d = 1.6 * s; const e = new THREE.Vector3(Math.cos(a) * d, H * (0.8 + r() * 0.2), Math.sin(a) * d); g.add(bough(top.clone().multiplyScalar(0.84), e, 0.22 * s, 0.07 * s, 0.4 * s, N.bark)); pts.push([e.x, e.y, e.z, 1.5]); }
   for (let i = 0; i < 14; i++) { const a = r() * TAU, d = r() * 2.6 * s; pts.push([Math.cos(a) * d, H * (0.85 + r() * 0.45), Math.sin(a) * d, 1.3 + r() * 0.6]); }
   const c = new THREE.Mesh(canopy(pts, 0.8, 2.0 * s, seed + 5), neem ? N.neem : N.acacia); g.add(c);
   return shadowAll(g);

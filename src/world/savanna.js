@@ -2,6 +2,7 @@
 // merchant's compound with its sheep pen and great water jars, a well with a trough, and the open pasture to the
 // north with acacias, thorn bushes, a rocky hill and the hunter's net. Also the sheep, the gazelles, the dog and the ants.
 import * as THREE from "three";
+import { Rig, eyes, horn } from "../actors/skin.js";
 import { mergeGeometries } from "three/addons";
 import { mats, rng, stick, fbm, sstepX as sstep, COLLIDERS, WALLS, wallRect, tukul, zariba } from "./world.js";
 import { house, acacia, zeerStand, angareeb } from "./nile.js";
@@ -98,24 +99,17 @@ export function buildSavanna(scene, statics, { shadows = true } = {}) {
 
 /* ---------------- creatures ---------------- */
 const blob = (rx, ry, rz) => { const g = new THREE.SphereGeometry(1, 14, 10); g.scale(rx, ry, rz); return g; };
-function woolTex() {
-  const c = document.createElement("canvas"); c.width = c.height = 128; const g = c.getContext("2d"); g.fillStyle = "#efe6d2"; g.fillRect(0, 0, 128, 128); const r = rng(5);
-  for (let i = 0; i < 420; i++) { g.strokeStyle = r() < 0.5 ? "rgba(180,165,135,.5)" : "rgba(255,255,250,.6)"; g.lineWidth = 1.5; g.beginPath(); g.arc(r() * 128, r() * 128, 2 + r() * 3, 0, 5); g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t;
-}
-let WOOL = null;
 // a desert sheep: woolly cream body, black head and legs (like the Sudanese desert breeds), drooping ears
 export class Sheep {
   constructor(seed, s = 1) {
-    WOOL = WOOL || new THREE.MeshStandardMaterial({ map: woolTex(), roughness: 1 });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x1e1814, roughness: 0.7 });
-    this.root = new THREE.Group(); this.body = new THREE.Group(); this.body.scale.setScalar(s); this.root.add(this.body);
-    const b = new THREE.Mesh(blob(0.3, 0.28, 0.45), WOOL); b.position.y = 0.62; this.body.add(b);
-    this.head = new THREE.Group(); this.head.position.set(0, 0.74, 0.44); this.body.add(this.head);
-    const hd = new THREE.Mesh(blob(0.1, 0.12, 0.17), dark); hd.position.z = 0.08; hd.rotation.x = 0.5; this.head.add(hd);
-    for (const sd of [-1, 1]) { const e = new THREE.Mesh(blob(0.08, 0.03, 0.04), dark); e.position.set(sd * 0.1, 0.02, 0); e.rotation.z = sd * -0.6; this.head.add(e); }
-    this.legs = []; for (const [x, z] of [[0.13, 0.25], [-0.13, 0.25], [0.13, -0.25], [-0.13, -0.25]]) { const hip = new THREE.Group(); hip.position.set(x, 0.45, z); const g = new THREE.CylinderGeometry(0.03, 0.035, 0.45, 6); g.translate(0, -0.225, 0); hip.add(new THREE.Mesh(g, dark)); this.body.add(hip); this.legs.push(hip); }
-    this.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
+    const R = new Rig(this.body), W = "#efe6d2", D = "#2a211b";
+    R.chain(R.root, [[0, 0.62, 0.24, 0.2], [0, 0.63, 0, 0.235], [0, 0.65, -0.26, 0.21]], W, 0.9).chain(R.root, [[0, 0.72, -0.46, 0.05], [0, 0.5, -0.52, 0.06], [0, 0.32, -0.51, 0.03]], W);
+    const hd = this.head = R.bone(R.root, [0, 0.76, 0.4]);
+    R.limb(hd, [0, 0.7, 0.32], [0, 0.86, 0.46], 0.13, 0.09, W, 0.85).chain(hd, [[0, 0.9, 0.48, 0.082], [0, 0.86, 0.58, 0.066], [0, 0.79, 0.67, 0.046]], D, 0.85);
+    for (const e of [-1, 1]) R.chain(hd, [[e * 0.065, 0.93, 0.46, 0.022], [e * 0.13, 0.86, 0.46, 0.034], [e * 0.15, 0.77, 0.47, 0.014]], D);
+    this.legs = []; for (const [x, z] of [[0.11, 0.24], [-0.11, 0.24], [0.11, -0.26], [-0.11, -0.26]]) { const hip = R.bone(R.root, [x, 0.5, z]), b = z < 0 ? -0.03 : 0; R.chain(hip, [[x * 0.9, 0.56, z, 0.11], [x, 0.4, z, 0.055]], W).chain(hip, [[x, 0.38, z, 0.042], [x, 0.24, z + b, 0.029], [x, 0.1, z, 0.022], [x, 0.03, z + 0.012, 0.028]], D); this.legs.push(hip); }
+    R.build("sheep", 0.021, 0.05); eyes(hd, 0.062, 0.13, 0.15, 0.012); this.body.scale.setScalar(s);
     this.ph = seed; this.t = seed; this.sp = 0;
   }
   update(dt, speed) {
@@ -127,21 +121,19 @@ export class Sheep {
 // a dorcas gazelle: slender, sandy back, white belly, a dark stripe on the flank, lyre horns; the mother is white
 export class Gazelle {
   constructor({ white = false, fawn = false } = {}) {
-    const coat = new THREE.MeshStandardMaterial({ color: white ? 0xf6f2ea : 0xc89a5e, roughness: 0.85, emissive: white ? 0x403828 : 0 }), belly = new THREE.MeshStandardMaterial({ color: 0xf6f1e6, roughness: 0.9 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.6 });
-    const s = fawn ? 0.55 : white ? 1.15 : 1; this.root = new THREE.Group(); this.body = new THREE.Group(); this.body.scale.setScalar(s); this.root.add(this.body);
-    const t = new THREE.Mesh(blob(0.17, 0.2, 0.42), coat); t.position.y = 0.72; this.body.add(t);
-    const bl = new THREE.Mesh(blob(0.15, 0.1, 0.36), belly); bl.position.y = 0.62; this.body.add(bl);
-    if (!white) for (const sd of [-1, 1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.05, 0.5), dark); st.position.set(sd * 0.16, 0.68, 0); this.body.add(st); }
-    this.neck = new THREE.Group(); this.neck.position.set(0, 0.82, 0.36); this.body.add(this.neck);
-    const nk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.4, 8), coat); nk.position.y = 0.17; nk.rotation.x = 0.35; this.neck.add(nk);
-    const hd = new THREE.Mesh(blob(0.07, 0.07, 0.14), coat); hd.position.set(0, 0.38, 0.1); hd.rotation.x = 0.6; this.neck.add(hd);
-    for (const sd of [-1, 1]) {
-      const ear = new THREE.Mesh(blob(0.025, 0.08, 0.04), coat); ear.position.set(sd * 0.06, 0.46, 0.04); ear.rotation.z = sd * -0.5; this.neck.add(ear);
-      if (!fawn) { const c = new THREE.CatmullRomCurve3([new THREE.Vector3(sd * 0.03, 0.44, 0.06), new THREE.Vector3(sd * 0.06, 0.6, 0.0), new THREE.Vector3(sd * 0.05, 0.72, 0.04)]); this.neck.add(new THREE.Mesh(new THREE.TubeGeometry(c, 8, 0.012, 5), dark)); }
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 4), dark); eye.position.set(sd * 0.055, 0.4, 0.16); this.neck.add(eye);
+    const s = fawn ? 0.55 : white ? 1.15 : 1; this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
+    const R = new Rig(this.body), T = white ? "#f8f4ec" : "#c6965a", W = "#f6f1e6", D = white ? "#d8cdb8" : "#4a2f1c", N = "#241a14";
+    R.chain(R.root, [[0, 0.76, 0.26, 0.13], [0, 0.77, 0.02, 0.145], [0, 0.79, -0.26, 0.13], [0, 0.78, -0.36, 0.1]], T, 0.85).chain(R.root, [[0, 0.66, 0.2, 0.085], [0, 0.68, -0.2, 0.08]], W, 0.95);
+    for (const e of [-1, 1]) R.limb(R.root, [e * 0.112, 0.7, 0.2], [e * 0.108, 0.725, -0.2], 0.022, 0.02, D);
+    R.limb(R.root, [0, 0.82, -0.45], [0, 0.72, -0.5], 0.022, 0.012, N);
+    const nk = this.neck = R.bone(R.root, [0, 0.84, 0.3]);
+    R.chain(nk, [[0, 0.82, 0.29, 0.1], [0, 1.0, 0.41, 0.062], [0, 1.16, 0.46, 0.05]], T, 0.85).limb(nk, [0, 0.82, 0.39], [0, 1.02, 0.46], 0.05, 0.03, W).chain(nk, [[0, 1.22, 0.47, 0.062], [0, 1.19, 0.56, 0.05], [0, 1.14, 0.65, 0.03]], T, 0.85).limb(nk, [0, 1.135, 0.665], [0, 1.13, 0.67], 0.022, 0.02, N);
+    for (const e of [-1, 1]) {
+      R.chain(nk, [[e * 0.045, 1.26, 0.44, 0.015], [e * 0.09, 1.33, 0.42, 0.026], [e * 0.12, 1.4, 0.41, 0.008]], T);
+      if (!fawn) horn(nk, [[e * 0.028, 0.43, 0.18], [e * 0.05, 0.56, 0.12], [e * 0.075, 0.68, 0.1], [e * 0.055, 0.8, 0.14]], 0.016, 0x2a1c12, true);
     }
-    this.legs = []; for (const [x, z] of [[0.09, 0.28], [-0.09, 0.28], [0.09, -0.3], [-0.09, -0.3]]) { const hip = new THREE.Group(); hip.position.set(x, 0.62, z); const g = new THREE.CylinderGeometry(0.018, 0.026, 0.62, 6); g.translate(0, -0.31, 0); hip.add(new THREE.Mesh(g, coat)); this.body.add(hip); this.legs.push(hip); }
-    this.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    this.legs = []; for (const [x, z] of [[0.07, 0.25], [-0.07, 0.25], [0.075, -0.3], [-0.075, -0.3]]) { const hip = R.bone(R.root, [x, 0.66, z]), b = z < 0 ? -0.05 : 0.01; R.chain(hip, [[x * 0.9, 0.74, z, z < 0 ? 0.1 : 0.07], [x, 0.56, z + (z < 0 ? 0.02 : 0), 0.045], [x, 0.36, z + b, 0.021], [x, 0.1, z, 0.015]], T).limb(hip, [x, 0.06, z + 0.005], [x, 0.022, z + 0.015], 0.018, 0.02, N); this.legs.push(hip); }
+    const coat = R.build(white ? "gazelle-white" : "gazelle", 0.0155, 0.032, "#ffffff"); if (white) coat.material.emissive.set(0x403828); eyes(nk, 0.047, 0.395, 0.24, 0.014); this.body.scale.setScalar(s);
     this.ph = 0; this.t = Math.random() * 9; this.sp = 0; this.struggle = 0;
   }
   update(dt, speed) {
@@ -155,18 +147,18 @@ export class Gazelle {
 }
 // a lean saluki-like dog: lies panting until given water, then stands and wags
 export class Dog {
-  constructor() {
-    const coat = new THREE.MeshStandardMaterial({ color: 0xc9a06a, roughness: 0.85 }), dark = new THREE.MeshStandardMaterial({ color: 0x2a1c12 });
+  constructor(tint = null) { // tint: recolours the sandy coat
     this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
-    const t = new THREE.Mesh(blob(0.13, 0.14, 0.38), coat); t.position.y = 0.5; this.body.add(t);
-    this.head = new THREE.Group(); this.head.position.set(0, 0.66, 0.38); this.body.add(this.head);
-    const hd = new THREE.Mesh(blob(0.07, 0.08, 0.16), coat); hd.position.z = 0.06; this.head.add(hd);
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 4), dark); nose.position.set(0, -0.01, 0.22); this.head.add(nose);
-    for (const sd of [-1, 1]) { const ear = new THREE.Mesh(blob(0.03, 0.08, 0.04), coat); ear.position.set(sd * 0.07, 0.0, -0.02); ear.rotation.z = sd * 0.2; this.head.add(ear); }
-    this.tongue = new THREE.Mesh(blob(0.025, 0.008, 0.05), new THREE.MeshStandardMaterial({ color: 0xd86a6a })); this.tongue.position.set(0, -0.06, 0.18); this.head.add(this.tongue);
-    this.tail = new THREE.Group(); this.tail.position.set(0, 0.55, -0.36); this.body.add(this.tail); const tg = new THREE.CylinderGeometry(0.012, 0.02, 0.35, 5); tg.translate(0, -0.17, 0); const tl = new THREE.Mesh(tg, coat); tl.rotation.x = -2.4; this.tail.add(tl);
-    this.legs = []; for (const [x, z] of [[0.07, 0.25], [-0.07, 0.25], [0.07, -0.25], [-0.07, -0.25]]) { const hip = new THREE.Group(); hip.position.set(x, 0.42, z); const g = new THREE.CylinderGeometry(0.018, 0.022, 0.42, 6); g.translate(0, -0.21, 0); hip.add(new THREE.Mesh(g, coat)); this.body.add(hip); this.legs.push(hip); }
-    this.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    const R = new Rig(this.body), T = tint === null ? "#c9a06a" : "#e8e0d6", W = tint === null ? "#ead9bd" : "#ffffff", N = "#241a14";
+    // a saluki: deep chest, tucked waist, long legs, feathered ears and tail
+    R.chain(R.root, [[0, 0.55, 0.24, 0.115], [0, 0.55, 0.08, 0.125], [0, 0.6, -0.14, 0.085], [0, 0.58, -0.3, 0.095]], T, 0.8).limb(R.root, [0, 0.47, 0.22], [0, 0.48, 0.08], 0.07, 0.06, W);
+    const hd = this.head = R.bone(R.root, [0, 0.66, 0.3]);
+    R.chain(hd, [[0, 0.6, 0.27, 0.085], [0, 0.78, 0.38, 0.055]], T, 0.85).chain(hd, [[0, 0.83, 0.41, 0.06], [0, 0.82, 0.5, 0.042], [0, 0.79, 0.62, 0.024]], T, 0.88).limb(hd, [0, 0.795, 0.638], [0, 0.793, 0.642], 0.016, 0.014, N);
+    for (const e of [-1, 1]) R.chain(hd, [[e * 0.05, 0.86, 0.39, 0.016], [e * 0.075, 0.79, 0.385, 0.028], [e * 0.078, 0.71, 0.39, 0.02]], tint === null ? "#a87a44" : "#a89a8c");
+    this.tongue = new THREE.Mesh(blob(0.016, 0.006, 0.04), new THREE.MeshStandardMaterial({ color: 0xd86a6a })); this.tongue.position.set(0, 0.095, 0.27); this.tongue.rotation.x = 0.5; hd.add(this.tongue);
+    this.tail = R.bone(R.root, [0, 0.62, -0.37]); R.chain(this.tail, [[0, 0.61, -0.37, 0.026], [0, 0.5, -0.5, 0.018], [0, 0.46, -0.62, 0.026], [0, 0.52, -0.72, 0.01]], T);
+    this.legs = []; for (const [x, z] of [[0.065, 0.24], [-0.065, 0.24], [0.07, -0.29], [-0.07, -0.29]]) { const hip = R.bone(R.root, [x, 0.5, z]), b = z < 0 ? -0.06 : 0.005; R.chain(hip, [[x * 0.9, 0.56, z, z < 0 ? 0.08 : 0.06], [x, 0.42, z + (z < 0 ? 0.03 : 0), 0.042], [x, 0.24, z + b, 0.02], [x, 0.08, z + b * 0.6, 0.016]], T).limb(hip, [x, 0.026, z + b * 0.6], [x, 0.022, z + b * 0.6 + 0.045], 0.024, 0.02, W); this.legs.push(hip); }
+    R.build(tint === null ? "dog" : "dog-tint", 0.0145, 0.032, tint); eyes(hd, 0.042, 0.185, 0.16, 0.011);
     this.t = 0; this.ph = 0; this.sp = 0; this.lying = true;
   }
   update(dt, speed) {
@@ -175,7 +167,7 @@ export class Dog {
     this.body.position.y += ((lie ? -0.3 : 0) - this.body.position.y) * (1 - Math.exp(-dt * 6));
     this.legs.forEach((l, i) => { l.rotation.x = lie ? (i < 2 ? -1.3 : 1.3) : Math.sin(this.ph + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.6 * Math.min(1, this.sp); });
     this.tongue.visible = this.lying; this.tongue.scale.y = 1 + 0.4 * Math.sin(this.t * 10); // panting
-    this.tail.rotation.y = this.lying ? 0 : Math.sin(this.t * 14) * 0.7; this.head.rotation.x = lie ? 0.25 : 0;
+    this.tail.rotation.y = this.lying ? 0 : Math.sin(this.t * 14) * 0.6; this.head.rotation.x = lie ? 0.25 : 0;
   }
 }
 // a column of ants: small dark bodies marching from the hill to the spilled sesame and on to the sack

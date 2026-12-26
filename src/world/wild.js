@@ -2,9 +2,10 @@
 // Fatna's village of grass huts to the south, a dry wadi with a well, the great baobab with the "old woman's" hut,
 // and to the north a rocky mountain with the ghoul's cave. Also the ghoul and the hyenas, built and animated in code.
 import * as THREE from "three";
+import { Rig, eyes } from "../actors/skin.js";
 import { mergeGeometries } from "three/addons";
 import { her, mats, rng, stick, fbm, sstepX as sstep, COLLIDERS, WALLS, wallRect, tukul, zariba, cookPot } from "./world.js";
-import { angareeb, canopy, leafTexture } from "./nile.js";
+import { angareeb, canopy, bough, leafTexture } from "./nile.js";
 
 const TAU = Math.PI * 2;
 export const WILD = {
@@ -78,8 +79,7 @@ export function baobab(seed = 4) {
   const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push(new THREE.Vector2(1.55 + 0.6 * Math.sin(t * Math.PI * 0.85) - 0.9 * t * t + (t < 0.06 ? (0.06 - t) * 6 : 0), t * 6.2)); }
   const trunk = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), W.bark); g.add(trunk);
   const top = new THREE.Vector3(0, 5.9, 0), ends = [];
-  // a limb: a bent tube that thins toward its end
-  const limb = (a, b, r0, r1, sag) => { const m = a.clone().lerp(b, 0.5); m.y += sag; const c = new THREE.QuadraticBezierCurve3(a, m, b), t = new THREE.TubeGeometry(c, 8, 1, 9), P = t.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { const k = Math.floor(i / 10) / 8, q = c.getPointAt(k), R = r0 + (r1 - r0) * k; v.fromBufferAttribute(P, i).sub(q).multiplyScalar(R).add(q); P.setXYZ(i, v.x, v.y, v.z); } return new THREE.Mesh(t, W.bark); };
+  const limb = (a, b, r0, r1, sag) => bough(a, b, r0, r1, sag, W.bark);
   for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + r() * 0.5, d = 2.6 + r() * 1.6, e = new THREE.Vector3(Math.cos(a) * d, 7.2 + r() * 1.5, Math.sin(a) * d); g.add(limb(top.clone().add(new THREE.Vector3(Math.cos(a) * 0.3, -0.5, Math.sin(a) * 0.3)), e, 0.52, 0.2, 0.7)); ends.push(e);
     for (let k = 0; k < 2; k++) { const e2 = e.clone().add(new THREE.Vector3((r() - 0.5) * 2.2, 0.6 + r() * 0.8, (r() - 0.5) * 2.2)); g.add(limb(e, e2, 0.19, 0.06, 0.12)); ends.push(e2); } }
   // sparse leaves on the branch ends, pods hanging on long stalks
@@ -272,24 +272,20 @@ export class Ghoul {
 }
 
 /* ---------------- hyenas ---------------- */
-let HY = null;
-function hyMats() { return HY || (HY = { fur: new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (g, w) => { g.fillStyle = "#a88a5c"; g.fillRect(0, 0, w, w); const r = rng(9); for (let i = 0; i < 60; i++) { g.fillStyle = "rgba(50,35,20,.75)"; g.beginPath(); g.ellipse(r() * w, r() * w, 3 + r() * 4, 2 + r() * 3, r() * 3, 0, 7); g.fill(); } }, [2, 2]), roughness: 0.95 }), dark: new THREE.MeshStandardMaterial({ color: 0x2a1e14, roughness: 0.8 }) }); }
 export class Hyena {
   constructor(path, seed) {
-    const H = hyMats(); this.path = path; this.wi = 0; this.r = rng(seed);
+    this.path = path; this.wi = 0; this.r = rng(seed);
     this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
-    const blob = (rx, ry, rz) => { const g = new THREE.SphereGeometry(1, 14, 10); g.scale(rx, ry, rz); return g; };
-    // sloping back: high shoulders, low rump
-    const torso = new THREE.Mesh(blob(0.2, 0.24, 0.5), H.fur); torso.position.set(0, 0.62, 0); torso.rotation.x = -0.22; this.body.add(torso);
-    const mane = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.5), H.dark); mane.position.set(0, 0.86, 0.12); mane.rotation.x = -0.25; this.body.add(mane);
-    this.head = new THREE.Group(); this.head.position.set(0, 0.82, 0.48); this.body.add(this.head);
-    const skull = new THREE.Mesh(blob(0.13, 0.13, 0.16), H.fur); this.head.add(skull);
-    const muzzle = new THREE.Mesh(blob(0.08, 0.08, 0.13), H.dark); muzzle.position.set(0, -0.04, 0.15); this.head.add(muzzle);
-    for (const s of [-1, 1]) { const ear = new THREE.Mesh(blob(0.06, 0.07, 0.02), H.fur); ear.position.set(s * 0.1, 0.13, -0.02); this.head.add(ear); const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 4), H.dark); eye.position.set(s * 0.07, 0.04, 0.12); this.head.add(eye); }
-    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.3, 6), H.dark); tail.position.set(0, 0.55, -0.5); tail.rotation.x = -2.4; this.body.add(tail);
+    // sloping back: strong shoulders, low rump, a dark mane and spots
+    const R = new Rig(this.body), T = "#a88a5c", D = "#2e2118", S = "#54402a";
+    R.chain(R.root, [[0, 0.7, 0.3, 0.19], [0, 0.66, 0.02, 0.19], [0, 0.58, -0.28, 0.155], [0, 0.54, -0.38, 0.12]], T, 0.8).chain(R.root, [[0, 0.93, 0.36, 0.035], [0, 0.87, 0.08, 0.035], [0, 0.76, -0.18, 0.025]], D, 0.6).chain(R.root, [[0, 0.6, -0.49, 0.03], [0, 0.42, -0.57, 0.04], [0, 0.32, -0.57, 0.015]], D);
+    const sr = rng(9); for (let i = 0; i < 26; i++) { const e = i % 2 ? 1 : -1, z = 0.36 - sr() * 0.72, a = sr() * 1.5 - 0.35, y = 0.66 + z * 0.22; R.limb(R.root, [e * Math.cos(a) * 0.135, y + Math.sin(a) * 0.15, z], [e * Math.cos(a) * 0.135, y + Math.sin(a) * 0.15, z + 0.03], 0.02, 0.018, S); }
+    const hd = this.head = R.bone(R.root, [0, 0.82, 0.44]);
+    R.chain(hd, [[0, 0.74, 0.34, 0.15], [0, 0.86, 0.5, 0.115]], T, 0.85).chain(hd, [[0, 0.93, 0.54, 0.105], [0, 0.9, 0.64, 0.085]], T).chain(hd, [[0, 0.875, 0.7, 0.068], [0, 0.85, 0.78, 0.055]], D);
+    for (const s of [-1, 1]) R.chain(hd, [[s * 0.07, 1.0, 0.5, 0.032], [s * 0.095, 1.06, 0.49, 0.036]], D);
     this.legs = [];
-    for (const [x, z, L] of [[0.12, 0.3, 0.62], [-0.12, 0.3, 0.62], [0.11, -0.32, 0.5], [-0.11, -0.32, 0.5]]) { const hip = new THREE.Group(); hip.position.set(x, L, z); const g = new THREE.CylinderGeometry(0.03, 0.05, L, 6); g.translate(0, -L / 2, 0); hip.add(new THREE.Mesh(g, H.fur)); this.body.add(hip); this.legs.push(hip); }
-    this.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    for (const [x, z, L] of [[0.11, 0.3, 0.64], [-0.11, 0.3, 0.64], [0.1, -0.34, 0.5], [-0.1, -0.34, 0.5]]) { const hip = R.bone(R.root, [x, L, z]), b = z < 0 ? -0.05 : 0.01; R.chain(hip, [[x * 0.9, L + 0.04, z, 0.115], [x, L * 0.72, z, 0.065], [x, L * 0.45, z + b, 0.036]], T).chain(hip, [[x, L * 0.42, z + b, 0.034], [x, 0.1, z, 0.028], [x, 0.03, z, 0.034], [x, 0.028, z + 0.05, 0.028]], D); this.legs.push(hip); }
+    R.build("hyena", 0.0185, 0.045); eyes(hd, 0.062, 0.115, 0.265, 0.014);
     // what it can see: a faint fan on the ground, and a "!" when it notices someone
     const fan = new THREE.Mesh(new THREE.CircleGeometry(1, 24, -0.65, 1.3), new THREE.MeshBasicMaterial({ color: 0xffe9a0, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
     fan.rotation.x = -Math.PI / 2; fan.rotation.z = Math.PI / 2; fan.position.y = 0.05; fan.scale.setScalar(this.range = 8.5); this.root.add(fan); this.fan = fan;

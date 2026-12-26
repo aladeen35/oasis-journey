@@ -128,7 +128,7 @@ function lanternTool() { // a storm lantern hanging from its wire handle (origin
   const g = new THREE.Group(), tin = std(0x9a3b2a, 0.42, 0.6), iron = std(0x55565a, 0.4, 0.8);
   mesh(new THREE.TorusGeometry(0.085, 0.005, 6, 20, Math.PI), iron, 0, -0.085, 0, g);
   mesh(new THREE.CylinderGeometry(0.035, 0.06, 0.05, 16), tin, 0, -0.1, 0, g); mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.03, 10), iron, 0, -0.065, 0, g);
-  mesh(new THREE.SphereGeometry(0.062, 18, 12), new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: 0xff9d2e, emissiveIntensity: 2.4, roughness: 0.1, transparent: true, opacity: 0.72 }), 0, -0.19, 0, g).scale.y = 1.25;
+  mesh(new THREE.SphereGeometry(0.062, 18, 12), new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: 0xff9d2e, emissiveIntensity: 1.6, roughness: 0.1, transparent: true, opacity: 0.72 }), 0, -0.19, 0, g).scale.y = 1.25;
   mesh(new THREE.CylinderGeometry(0.055, 0.082, 0.075, 18), tin, 0, -0.305, 0, g); mesh(new THREE.CylinderGeometry(0.084, 0.084, 0.012, 18), iron, 0, -0.345, 0, g);
   for (const s of [-1, 1]) { const w = mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.24, 6), iron, s * 0.077, -0.2, 0, g); w.rotation.z = s * 0.05; }
   return g;
@@ -154,6 +154,9 @@ function girbaTool() { // goatskin water bag hanging from a rope
   for (const s of [-1, 1]) { const l = mesh(new THREE.ConeGeometry(0.035, 0.1, 8), hide, s * 0.085, -0.4, 0, g); l.rotation.z = Math.PI - s * 0.5; } mesh(new THREE.CylinderGeometry(0.022, 0.04, 0.08, 10), hide, 0, -0.07, 0, g);
   const r = mesh(new THREE.TorusGeometry(0.05, 0.007, 6, 16), mats().rope, 0, -0.04, 0, g); r.scale.y = 0.9; return g;
 }
+
+// the hand objects on their own, for the encyclopedia pictures (tools/studio.html)
+export const handObjects = () => ({ lantern: lanternTool(), tambour: tambourTool(), daluka: dalukaTool(), girba: girbaTool(), torya: hoe() });
 
 const KEYS = ["dates", "stones", "bucket", "tool", "bricks", "straw", "wood", "bowl", "hare", "fish", "eggs", "bundle", "bag"];
 export class Gear {

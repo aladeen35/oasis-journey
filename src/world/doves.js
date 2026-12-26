@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { her, mats, rng, stick, COLLIDERS, WALLS, wallRect, tukul, zariba, palms } from "./world.js";
 import { nileHeight, house, shadeTree, fields, sagia, felucca, angareeb, zeerStand, zEdge, WATER_Y } from "./nile.js";
+import { Rig, eyes, horn } from "../actors/skin.js";
 
 const TAU = Math.PI * 2;
 export const DOVES = {
@@ -84,36 +85,32 @@ export function buildDoves(scene, statics, { palmsQ = 50, lod = true, shadows = 
 }
 
 /* ---------------- the bulls: humped Butana zebu with long curved horns and a dewlap ---------------- */
-const BULL_COL = [0xe9e2d6, 0xb0562e, 0x6b3a22, 0xd8cdb8, 0x3a2a22, 0xc89a68, 0x8a4a2a];
+const BULL_COL = [0xe9e2d6, 0x9a5a3a, 0x6b3a22, 0xd8cdb8, 0x3a2a22, 0xc89a68, 0x8a4a2a];
 const BEAD_COL = ["#1F6D6A", "#B03A2E", "#E9B85A", "#6B3F8C", "#2F5D8A", "#1f7a5a", "#C8501E"];
 export class Bull {
   constructor(i) {
-    const col = BULL_COL[i % BULL_COL.length], m = new THREE.MeshStandardMaterial({ color: col, roughness: 0.85 }), dark = new THREE.MeshStandardMaterial({ color: 0x1d1612, roughness: 0.6 }), horn = new THREE.MeshStandardMaterial({ color: 0xd9ccb0, roughness: 0.5 });
-    const blob = (rx, ry, rz) => { const g = new THREE.SphereGeometry(1, 16, 12); g.scale(rx, ry, rz); return g; };
     this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
-    const torso = new THREE.Mesh(blob(0.42, 0.44, 0.95), m); torso.position.y = 1.05; this.body.add(torso);
-    const hump = new THREE.Mesh(blob(0.24, 0.28, 0.28), m); hump.position.set(0, 1.48, 0.55); this.body.add(hump);
-    const dew = new THREE.Mesh(blob(0.12, 0.3, 0.32), m); dew.position.set(0, 0.72, 0.82); this.body.add(dew);
-    this.head = new THREE.Group(); this.head.position.set(0, 1.18, 1.05); this.body.add(this.head);
-    const skull = new THREE.Mesh(blob(0.2, 0.22, 0.33), m); skull.position.z = 0.15; skull.rotation.x = 0.5; this.head.add(skull);
-    const muz = new THREE.Mesh(blob(0.15, 0.12, 0.12), dark); muz.position.set(0, -0.15, 0.42); this.head.add(muz);
+    const R = new Rig(this.body), C = "#ffffff", S = "#8f857c", D = "#231b16"; // the coat is tinted per bull; shaded points stay darker
+    R.chain(R.root, [[0, 1.08, 0.7, 0.32], [0, 1.1, 0.3, 0.41], [0, 1.08, -0.2, 0.42], [0, 1.14, -0.62, 0.34], [0, 1.16, -0.85, 0.22]], C, 0.84).limb(R.root, [0, 0.86, 0.2], [0, 0.88, -0.3], 0.24, 0.24, C);
+    R.limb(R.root, [0, 1.46, 0.46], [0, 1.66, 0.36], 0.2, 0.12, S, 0.75).chain(R.root, [[0, 0.95, 1.0, 0.1], [0, 0.68, 0.86, 0.12], [0, 0.62, 0.55, 0.1]], C, 0.42);
+    R.chain(R.root, [[0, 1.3, -1.0, 0.045], [0, 0.95, -1.1, 0.026], [0, 0.6, -1.1, 0.022]], C).limb(R.root, [0, 0.55, -1.1], [0, 0.34, -1.09], 0.05, 0.018, D);
+    const hd = this.head = R.bone(R.root, [0, 1.2, 0.95]);
+    R.chain(hd, [[0, 1.2, 0.85, 0.24], [0, 1.28, 1.06, 0.18]], C, 0.72).chain(hd, [[0, 1.36, 1.12, 0.15], [0, 1.24, 1.32, 0.115], [0, 1.1, 1.46, 0.085]], C, 0.9).limb(hd, [0, 1.07, 1.49], [0, 1.03, 1.52], 0.088, 0.078, D).limb(hd, [0, 1.16, 1.12], [0, 1.04, 1.36], 0.1, 0.06, C, 0.8);
     for (const s of [-1, 1]) {
-      const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(s * 0.12, 0.16, 0), new THREE.Vector3(s * 0.42, 0.28, -0.05), new THREE.Vector3(s * 0.55, 0.62, 0.05), new THREE.Vector3(s * 0.45, 0.88, 0.12)]);
-      const hg = new THREE.TubeGeometry(curve, 12, 0.045, 7); const hp = hg.attributes.position; // taper toward the tip
-      this.head.add(new THREE.Mesh(hg, horn));
-      const ear = new THREE.Mesh(blob(0.1, 0.04, 0.06), m); ear.position.set(s * 0.25, 0.04, 0.0); ear.rotation.z = s * 0.5; this.head.add(ear);
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), dark); eye.position.set(s * 0.16, 0.06, 0.22); this.head.add(eye);
-      void hp;
+      R.chain(hd, [[s * 0.13, 1.38, 1.07, 0.035], [s * 0.26, 1.34, 1.03, 0.055], [s * 0.36, 1.27, 1.02, 0.018]], C);
+      horn(hd, [[s * 0.09, 0.27, 0.13], [s * 0.3, 0.36, 0.1], [s * 0.5, 0.62, 0.16], [s * 0.5, 0.92, 0.26], [s * 0.4, 1.1, 0.27]], 0.052, 0xd9ccb0);
     }
+    this.legs = [];
+    for (const [s, front] of [[1, 1], [-1, 1], [1, 0], [-1, 0]]) {
+      const x = s * 0.22, z = front ? 0.58 : -0.64, kz = front ? z + 0.02 : z - 0.08, hip = R.bone(R.root, [x, 0.9, z]);
+      R.chain(hip, front ? [[x * 0.95, 1.06, z, 0.2], [x, 0.76, z, 0.115], [x, 0.44, kz, 0.068]] : [[x * 0.9, 1.1, z, 0.26], [x, 0.78, z + 0.02, 0.15], [x, 0.46, kz, 0.07]], C).chain(hip, [[x, 0.44, kz, 0.066], [x, 0.2, z, 0.046], [x, 0.13, z, 0.056]], S).chain(hip, [[x, 0.085, z + 0.01, 0.056], [x, 0.055, z + 0.03, 0.058]], D);
+      this.legs.push({ hip, front, side: s });
+    }
+    R.build("bull", 0.036, 0.09, BULL_COL[i % BULL_COL.length]); eyes(hd, 0.125, 0.14, 0.26, 0.022);
     // a necklace of coloured beads: each brother had his own colour
     const beads = new THREE.Group(); const bm = new THREE.MeshStandardMaterial({ color: new THREE.Color(BEAD_COL[i]), roughness: 0.3 });
     for (let k = 0; k < 14; k++) { const a = k / 14 * TAU; const b = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), bm); b.position.set(Math.cos(a) * 0.27, Math.sin(a) * 0.3, 0); beads.add(b); }
-    beads.position.set(0, 1.05, 0.78); beads.rotation.x = -0.35; this.body.add(beads);
-    const tail = stick(new THREE.Vector3(0, 1.3, -0.92), new THREE.Vector3(0, 0.55, -1.0), 0.03, m); this.body.add(tail);
-    this.legs = [];
-    for (const [x, z, front] of [[0.24, 0.62, 1], [-0.24, 0.62, 1], [0.24, -0.66, 0], [-0.24, -0.66, 0]]) {
-      const hip = new THREE.Group(); hip.position.set(x, 0.86, z); const g = new THREE.CylinderGeometry(0.07, 0.11, 0.86, 8); g.translate(0, -0.43, 0); hip.add(new THREE.Mesh(g, m)); const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.08, 8), dark); hoof.position.y = -0.86; hip.add(hoof); this.body.add(hip); this.legs.push({ hip, front, side: x > 0 ? 1 : -1 });
-    }
+    beads.scale.set(0.8, 1.05, 1); beads.position.set(0, 1.17, 0.95); beads.rotation.x = -0.75; this.body.add(beads);
     this.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
     this.ph = Math.random() * TAU; this.t = Math.random() * 9; this.sp = 0; this.color = BEAD_COL[i];
   }

@@ -87,7 +87,7 @@ export function createBag(x) {
   T.tick = (dt, t) => {
     const P = x.player(); if (!P) return;
     if (T.boost > 0) T.boost -= dt; T.speed = T.boost > 0 ? 1.3 : 1;
-    if (T.on && T.sel === "lantern") { light.position.set(P.x + Math.sin(P.yaw) * 0.6, x.me().root.position.y + 1.35, P.z + Math.cos(P.yaw) * 0.6); light.intensity = 9 + Math.sin(t * 13) * 0.5 + Math.sin(t * 7.3) * 0.5; }
+    if (T.on && T.sel === "lantern") { light.position.set(P.x + Math.sin(P.yaw) * 1.3 + Math.cos(P.yaw) * -0.5, x.me().root.position.y + 1.1, P.z + Math.cos(P.yaw) * 1.3 + Math.sin(P.yaw) * 0.5); light.intensity = 7 + Math.sin(t * 13) * 0.5 + Math.sin(t * 7.3) * 0.5; }
     if (T.on && T.sel === "glass") {
       let b = null, bd = 1e9; for (const s of T.spots) if (!s.done) { const d = Math.hypot(s.pos.x - P.x, s.pos.z - P.z); if (d < bd) { bd = d; b = s; } }
       T.near = bd < 3.4 ? b : null; spark.visible = !!b && bd < 45; if (b) { spark.position.copy(b.pos); spark.position.y += (b.h || 1.4) + 0.12 * Math.sin(t * 2); spark.material.opacity = 0.75 + 0.25 * Math.sin(t * 5); }
