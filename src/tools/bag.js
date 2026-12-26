@@ -80,7 +80,7 @@ export function createBag(x) {
 
   T.find = s => {
     const e = entry(s.id), n = found(), fresh = !n.has(s.id); n.add(s.id); x.store.set("found-" + x.pid(), [...n]); s.done = true; x.sfx[fresh ? "done" : "ui"]();
-    panel.innerHTML = `<h2>${e.title}</h2>${e.photo ? `<img src="${x.url("assets/book/" + e.id + "-s.webp")}" alt="${e.photo.alt.replace(/"/g, "&quot;")}">` : ""}<p>${e.short}</p><p>${x.toAr(n.size)} من ${x.toAr(DATA.entries.length)}${fresh ? " · أُضيف إلى كتابك" : ""}</p><div class="row2"><button class="btn" data-t="">أكمل السير</button><button class="btn main" id="bagRead">اقرأ في الكتاب</button></div>`;
+    panel.innerHTML = `<h2>${e.title}</h2>${e.photo ? `<img src="${x.url("assets/book/" + e.id + "-s.webp")}" alt="${e.photo.alt.replace(/"/g, "&quot;")}">` : ""}<p>${e.short}</p><p>${x.toAr(n.size)} من ${x.toAr(FIND.filter(entry).length)}${fresh ? " · أُضيف إلى كتابك" : ""}</p><div class="row2"><button class="btn" data-t="">أكمل السير</button><button class="btn main" id="bagRead">اقرأ في الكتاب</button></div>`;
     panel.classList.remove("hidden"); $("#bagRead").onclick = () => { panel.classList.add("hidden"); x.openBook(s.id); };
   };
   T.interactable = () => (T.on && T.sel === "glass" && T.near ? [{ pos: T.near.pos, r: 3.4, label: "انظر: " + entry(T.near.id).title, icon: "glass", act: () => T.find(T.near) }] : []);
