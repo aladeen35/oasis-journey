@@ -13,7 +13,7 @@
 | Photographs of the heritage pages | listed one by one, with author, licence and link, in the book itself («عن الكتاب») and in `src/book/heritage.json` | Wikimedia Commons | see each entry | Encyclopedia (`assets/book/`, resized) |
 
 Palms, huts, the well, dates, grass, water ripples and sounds are generated in code, and so are the camels, donkeys,
-hares and fish (`src/actors/animals.js`, shaped primitives with their own walking gaits, no third-party models).
+hares and fish (`src/actors/animals.js`, sculpted in code by `src/actors/skin.js` with their own walking gaits, no third-party models).
 
 The game logo (`assets/brand/logo.png`, icons derived from it) was supplied by the owner, Al-Bushra Technology.
 
@@ -33,4 +33,5 @@ The Sultan's town (houses, palace, throne, angareebs, zeer stand, sagia, felucca
 The twenty-one tales follow the plots of «الأحاجي السودانية» by Abdullah al-Tayyib (tales he collected from grandmothers in the late 1950s). They are
 retold in our own words and softened for children; the printed text is not reproduced, and every tale names its page in the original.
 «أم توب بنّي» and «أم دهيبون» come from oral versions shared by readers on the forum rawah.ahlamontada.net, also retold.
+Pages without a photograph show pictures made with the game itself (`tools/make-stills.mjs`, `tools/studio.html`).
 Riddles, proverbs and children's rhymes are Sudanese oral tradition, checked against «الريف المكنون» by Ahmad Sulayman Abkar; the source of each item is in `src/book/heritage.json`.
