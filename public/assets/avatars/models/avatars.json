@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T21:42:02.274Z",
+ "generated": "2026-12-26T21:47:07.697Z",
  "avatars": [
   {
    "id": "m-thobe-shemagh",
@@ -7,7 +7,7 @@
    "g": "m",
    "file": "models/avatars/m-thobe-shemagh.glb",
    "tris": 6732,
-   "kb": 424,
+   "kb": 421,
    "hip": 0.895,
    "src": "Adults/Male_Adult_19"
   },
@@ -28,7 +28,7 @@
    "g": "f",
    "file": "models/avatars/f-hijab-white.glb",
    "tris": 6992,
-   "kb": 436,
+   "kb": 428,
    "hip": 0.923,
    "src": "Adults/Female_Adult_06"
   },
@@ -78,7 +78,7 @@
    "g": "f",
    "file": "models/avatars/g-bushra.glb",
    "tris": 6870,
-   "kb": 461,
+   "kb": 464,
    "hip": 0.757,
    "src": "Children/Female_Child_02"
   },
@@ -88,7 +88,7 @@
    "g": "f",
    "file": "models/avatars/g-hijab-green.glb",
    "tris": 6870,
-   "kb": 293,
+   "kb": 292,
    "hip": 0.757,
    "src": "Children/Female_Child_02"
   },
@@ -228,7 +228,7 @@
    "g": "f",
    "file": "models/avatars/g-friend1.glb",
    "tris": 6870,
-   "kb": 386,
+   "kb": 397,
    "hip": 0.757,
    "src": "Children/Female_Child_02"
   },
@@ -238,7 +238,7 @@
    "g": "f",
    "file": "models/avatars/g-friend2.glb",
    "tris": 6870,
-   "kb": 458,
+   "kb": 464,
    "hip": 0.757,
    "src": "Children/Female_Child_02"
   },

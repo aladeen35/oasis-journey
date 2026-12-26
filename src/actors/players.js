@@ -1,3 +1,4 @@
+// Saves keep the index of the look: never reorder, only append.
 // The characters a player can choose. `model` is the avatar file; `acc` dresses it (see avatars.js).
 export const PLAYERS = [
   { id: "m-sudan-jalabiya", kind: "man", t: "جلابية وعِمّة", c: "#2F6FB0" },

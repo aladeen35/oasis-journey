@@ -27,16 +27,16 @@ fs.mkdirSync(path.join(OUT, "avatars"), { recursive: true });
 // Modest, Gulf/Sudan-friendly selection. `g` picks the animation set (male / female clips).
 export const AVATARS = [
   // player looks (training)
-  { id: "m-thobe-shemagh", src: "Adults/Male_Adult_19", g: "m", kind: "man" },
+  { id: "m-thobe-shemagh", src: "Adults/Male_Adult_19", g: "m", kind: "man", recolor: { skin: 0.66 } },
   { id: "m-sudan-jalabiya", src: "Adults/Male_Adult_15", g: "m", kind: "man", accessory: "imma", recolor: { skin: 0.68, capWhite: true } },
-  { id: "f-hijab-white", src: "Adults/Female_Adult_06", g: "f", kind: "woman" },
+  { id: "f-hijab-white", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.64 } },
   { id: "f-sudan-toub-orange", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.62, toub: ["#C8501E", "#F2C14E"] } },
   { id: "f-sudan-toub-teal", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.56, toub: ["#0F6E6A", "#E9C46A"] } },
   { id: "b-blue", src: "Children/Male_Child_01", g: "m", kind: "boy" },
   // Atheer and Bushra from the logo: the app adds the jalabiya, curls and satchel; a violet and gold toub over a long dress
   { id: "b-atheer", src: "Children/Male_Child_02", g: "m", kind: "boy", recolor: { skin: 1.36 } },
-  { id: "g-bushra", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.62, toub: ["#A8327A", "#F2C14E"], hue: [70, 175] } },
-  { id: "g-hijab-green", src: "Children/Female_Child_02", g: "f", kind: "girl" },
+  { id: "g-bushra", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.62, toub: ["#A8327A", "#F2C14E"], hue: [70, 175], scarf: "#9A2C74" } },
+  { id: "g-hijab-green", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.6, scarf: "#2F7D52" } },
   // the tale of Wad al-Sultan: every man wears the jalabiya and sirwal of Male_Adult_15, told apart by
   // skin tone, the colour of the jalabiya, the cap, and the turban, shawl, sword, cane or axe the app adds
   { id: "m-sultan", src: "Adults/Male_Adult_15", g: "m", kind: "man", recolor: { skin: 0.5, jalabiya: "#F6F3EA", grey: true } },
@@ -55,8 +55,8 @@ export const AVATARS = [
   { id: "f-fatna", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.6, toub: ["#F7F1E3", "#C9A24B"] } },
   { id: "f-mother", src: "Adults/Female_Adult_10", g: "f", kind: "woman", recolor: { skin: 0.5, toubDark: ["#2E6B5E", "#E9C46A"] } },
   { id: "f-oldwoman", src: "Adults/Female_Adult_10", g: "f", kind: "woman", recolor: { skin: 0.4, toubDark: ["#4A3B30", "#7d6a4e"] } },
-  { id: "g-friend1", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.55, toub: ["#D9772B", "#F2C14E"], hue: [70, 175] } },
-  { id: "g-friend2", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.5, toub: ["#6B4FA0", "#E9C46A"], hue: [70, 175] } },
+  { id: "g-friend1", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.55, toub: ["#D9772B", "#F2C14E"], hue: [70, 175], scarf: "#C8861E" } },
+  { id: "g-friend2", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.5, toub: ["#6B4FA0", "#E9C46A"], hue: [70, 175], scarf: "#4F7FA8" } },
   { id: "m-nimair", src: "Adults/Male_Adult_15", g: "m", kind: "man", recolor: { skin: 0.54, jalabiya: "#FFFFFF", capWhite: true } },
   // the tale of «يا حمام يا دمام»: Maryam the Fair in a dove-white toub with blue threads, the envious witch in dusk purple
   { id: "f-maryam", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.58, toub: ["#EEF3F8", "#5B8FB9"] } },
@@ -127,6 +127,8 @@ function recolor(img, rc, role) {
     const u = x / w, v = y / h;
     const skin = role !== "opacity" && hu < 45 && sa > 0.16 && sa < 0.85 && va > 0.12;
     let cloth = false, ref = 0.8;
+    // the girls' maroon scarf in another colour, keeping its folds
+    if (rc.scarf && role !== "opacity" && (hu > 322 || hu < 4) && sa > 0.34 && va > 0.06) { const c = hex(rc.scarf), shade = Math.min(1.25, va / 0.46); data[i] = Math.min(255, c[0] * shade); data[i + 1] = Math.min(255, c[1] * shade); data[i + 2] = Math.min(255, c[2] * shade); continue; }
     if (base) {
       const [h0, h1] = rc.hue || [40, 95];
       if (role === "body" && hu >= h0 && hu <= h1 && sa > 0.12) { cloth = true; ref = 0.5; }

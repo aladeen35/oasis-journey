@@ -47,7 +47,7 @@ const QT = Q ? TIER : "medium", QS = Q || { dpr: 1.5, shadows: 1024, palms: 80, 
 // which place this page shows: the oasis (training, and the storyteller's fire) or the town of the first tale
 const REG = ["nile", "wild", "doves", "sav", "tamar", "king", "bunni", "dahab", "yatim"].includes(q.get("r")) ? q.get("r") : "oasis";
 // the tales: where each one happens and its module
-const TALES = { sultan: { region: "nile", mod: TALE, name: "ود السلطان", skill: "حسن الاختيار" }, fatna: { region: "wild", mod: TALE_F, name: "فاطمة السمحة والغول", skill: "الشجاعة والتسلّل" }, doves: { region: "doves", mod: TALE_D, name: "يا حمام يا دمام", skill: "الوفاء للأهل والغناء" }, orphan: { region: "yatim", mod: TALE_O, name: "محمد اليتيم", skill: "الرحمة بالحيوان" }, tamar: { region: "tamar", mod: TALE_T, name: "عرديب ساسو", skill: "الحذر والفطنة" }, king: { region: "king", mod: TALE_K, name: "الملك البخيل", skill: "الكرم والصدق" }, bunni: { region: "bunni", mod: TALE_B, name: "أم توب بنّي", skill: "الوفاء والتسامح" }, dahab: { region: "dahab", mod: TALE_H, name: "أم دهيبون", skill: "الحذر واختيار الأصحاب" } };
+const TALES = { sultan: { region: "nile", n: 1, c: "#8a5a1e", d: "عنده ثلاثة أصحاب وثلاث بيضات. ساعد ود السلطان ليعرف من هو صاحبه بحق.", mod: TALE, name: "ود السلطان", skill: "حسن الاختيار" }, fatna: { region: "wild", n: 2, c: "#5a2a4a", d: "تتبّع الأثر في الخلاء، واكشف العجوز المتنكّرة، وأنقذ البنات من الغول.", mod: TALE_F, name: "فاطمة السمحة والغول", skill: "الشجاعة والتسلّل" }, doves: { region: "doves", n: 3, c: "#2f6f8f", d: "سبعة ثيران وحمامة بيضاء تعرف اسمك. غنِّ لها حتى تنزل.", mod: TALE_D, name: "يا حمام يا دمام", skill: "الوفاء للأهل والغناء" }, orphan: { region: "yatim", n: 4, c: "#2f6b45", d: "خمسة ريالات فدى بها ثعبانًا وفأرًا وسمكة. والمعروف لا يضيع.", mod: TALE_O, name: "محمد اليتيم", skill: "الرحمة بالحيوان" }, tamar: { region: "tamar", n: 5, c: "#6b3a1e", d: "غولٌ حفظ أغنية الباب. نادِ كلباتك الثلاث: عرديب، ساسو، نمرة.", mod: TALE_T, name: "عرديب ساسو", skill: "الحذر والفطنة" }, king: { region: "king", n: 6, c: "#7a5a1e", d: "ملكٌ يخاف على ذهبه وغريبٌ حلو اللسان. أخرج ستّ البنات من البرج.", mod: TALE_K, name: "الملك البخيل", skill: "الكرم والصدق" }, bunni: { region: "bunni", n: 7, c: "#7a4a2a", d: "غارت منها البنات فتركنها في البحر. اتبع غناءها حتى تجدها.", mod: TALE_B, name: "أم توب بنّي", skill: "الوفاء والتسامح" }, dahab: { region: "dahab", n: 8, c: "#8a6a2a", d: "بئرٌ جفّت وآثارٌ على الرمل. تسلّل إلى الكهف والغول نائم.", mod: TALE_H, name: "أم دهيبون", skill: "الحذر واختيار الأصحاب" } };
 // the miserly king's tale is set in the same riverside town as «ود السلطان»
 const TOWN = REG === "nile" || REG === "king" || REG === "yatim";
 // «أم توب بنّي» is set in the dove village on the Nile of «يا حمام يا دمام»
@@ -351,7 +351,7 @@ const beacon = (() => {
 })();
 
 /* ---------- people ---------- */
-const lib = new AvatarLib("assets/avatars/");
+const lib = new AvatarLib("assets/avatars/"); Avatar.cam = cam;
 export const LOOKS = PLAYERS;
 const lookOf = id => LOOKS.find(l => l.id === id || l.old === id) || LOOKS[0], withDress = (l, o) => ({ kind: l.kind, id: l.id, acc: l.acc, ...o });
 const COLORS = ["#F2C46D", "#3EC1D3", "#9BD45B", "#FF8A65", "#C9A0FF"];
@@ -425,6 +425,7 @@ function renderProfiles() {
   add.onclick = () => { if (profiles.length >= 8) { $("#startMsg").textContent = "يكفي ثمانية لاعبين على هذا الجهاز"; return; } const p = { id: newId(), name: "", look: 0 }; profiles.push(p); store.set("profiles", profiles); selectProfile(p); $("#name").focus(); };
   box.append(add);
 }
+let drawShelf = () => {};
 function startScreen() {
   $("#name").value = profile.name || "";
   const box = $("#looks");
@@ -434,12 +435,29 @@ function startScreen() {
   $("#name").onchange = () => { profile.name = ($("#name").value || "").trim().slice(0, 14); store.set("profiles", profiles); renderProfiles(); };
   renderProfiles();
   const last = store.get("lastRoom"); if (last) $("#code").value = last;
-  // the path: training in the oasis, or a tale
-  const paths = $("#paths");
-  const mark = () => paths.querySelectorAll("button[data-path]").forEach(b => b.setAttribute("aria-checked", b.dataset.path === (profile.path || "training")));
-  paths.onclick = e => { const b = e.target.closest("button[data-path]"); if (!b || b.disabled) return; profile.path = b.dataset.path; store.set("profiles", profiles); mark(); sfx.unlock(); sfx.ui(); };
+  // the shelf: the training oasis and the playable tales, in order
+  const paths = $("#paths"), ORD = ["", "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة", "التاسعة"];
+  const shelf = [{ path: "training", cover: "oasis", t: "الواحة", o: "التدريب", d: "تعلّم الحفر والبناء والطبخ والركوب والصيد. تستطيع أن تتخطّاه.", c: "#1b7f9c" }, ...Object.entries(TALES).sort((x, y) => x[1].n - y[1].n).map(([k, T]) => ({ path: "tale:" + k, cover: k, t: T.name, o: "الحكاية " + ORD[T.n], d: T.d, c: T.c }))];
+  const isDone = p => p.path.startsWith("tale:") && store.get("tale-" + p.path.slice(5) + "-" + pid);
+  drawShelf = () => {
+    paths.innerHTML = shelf.map(p => `<button type="button" role="radio" data-path="${p.path}" style="--c:${p.c}"><img src="${url("assets/covers/" + p.cover + ".webp")}" alt="" width="304" height="412" decoding="async">${isDone(p) ? '<i title="اكتملت"><svg><use href="#i-check"/></svg></i>' : ""}<span class="cap"><small>${p.o}</small>${p.t}</span></button>`).join("");
+    paths.querySelectorAll("img").forEach(im => { im.onerror = () => im.remove(); }); mark();
+    const im = $("#who"); im.innerHTML = `<img src="${url("assets/looks/" + (LOOKS[profile.look | 0] || LOOKS[0]).id + ".webp")}" alt=""><span><small>يلعب الآن</small><br><b></b></span>`; im.querySelector("b").textContent = profile.name || "اختر اسمك";
+  };
+  const mark = (scroll = true) => {
+    const cur = shelf.find(p => p.path === (profile.path || "training")) || shelf[0];
+    paths.querySelectorAll("button").forEach(b => { const on = b.dataset.path === cur.path; b.setAttribute("aria-checked", on); if (on && scroll) { const go = () => paths.scrollTo({ left: b.offsetLeft - (paths.clientWidth - b.offsetWidth) / 2, behavior: "instant" }); go(); requestAnimationFrame(go); } });
+    $("#pickT").textContent = cur.t; $("#pickD").textContent = cur.d;
+    const reg = cur.path === "training" ? "oasis" : TALES[cur.path.slice(5)].region, begun = !!store.get(saveKey("solo"))?.posR?.[reg];
+    $("#solo").textContent = isDone(cur) ? "العبها مرة أخرى" : begun ? "واصل" : cur.path === "training" ? "ابدأ التدريب" : "ابدأ الحكاية";
+  };
+  paths.onclick = e => { const b = e.target.closest("button[data-path]"); if (!b) return; profile.path = b.dataset.path; store.set("profiles", profiles); mark(false); b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); sfx.unlock(); sfx.ui(); };
   if (TALE_KEY && profile.path !== "tale:" + TALE_KEY) profile.path = "tale:" + TALE_KEY;
-  mark();
+  const showTab = k => {
+    if (k === "book") { openBook(); return; } if (k === "menu") { openMenu(); return; }
+    document.querySelectorAll("#start .tab").forEach(x => x.classList.toggle("hidden", x.dataset.tab !== k)); $("#tabs").querySelectorAll("button").forEach(x => x.setAttribute("aria-current", x.dataset.tab === k)); if (k === "home") drawShelf();
+  };
+  $("#tabs").onclick = e => { const b = e.target.closest("button"); if (b) { sfx.unlock(); sfx.ui(); showTab(b.dataset.tab); } }; $("#who").onclick = () => showTab("players");
   $("#solo").onclick = () => begin(null);
   $("#create").onclick = () => begin(newCode());
   $("#joinForm").onsubmit = e => { e.preventDefault(); const c = cleanCode($("#code").value); if (c.length !== 4) { $("#startMsg").textContent = "رمز الغرفة أربعة أحرف إنجليزية"; return; } begin(c); };
@@ -447,7 +465,7 @@ function startScreen() {
   $("#load").classList.add("hidden"); $("#start").classList.remove("hidden");
   if (q.get("auto")) begin(q.get("room") ? cleanCode(q.get("room")) : null);
   // nothing selected in this browser yet: a first visit starts in the training oasis
-  $("#taleDone").textContent = store.get("tale-sultan-" + pid) ? "✓" : ""; $("#taleDone2").textContent = store.get("tale-fatna-" + pid) ? "✓" : ""; $("#taleDone3").textContent = store.get("tale-doves-" + pid) ? "✓" : ""; $("#taleDone4").textContent = store.get("tale-orphan-" + pid) ? "✓" : ""; $("#taleDone5").textContent = store.get("tale-tamar-" + pid) ? "✓" : ""; $("#taleDone6").textContent = store.get("tale-king-" + pid) ? "✓" : ""; $("#taleDone7").textContent = store.get("tale-bunni-" + pid) ? "✓" : ""; $("#taleDone8").textContent = store.get("tale-dahab-" + pid) ? "✓" : "";
+  drawShelf();
 }
 
 async function begin(code) {
@@ -476,7 +494,7 @@ async function begin(code) {
   player.camPos.copy(cam.position); { const L = TOWN ? NILE.square : WILDS ? WILD.village : VILLAGE ? DOVES.square : REG === "sav" ? SAV.square : REG === "tamar" ? TAM.square : V.village; player.camLook.set(L.x, 2, L.z); } player.intro = 3;
   sfx.setAmbience(REG);
   input = new Input(canvas, $("#joy"), $("#act"));
-  $("#start").classList.add("hidden"); $("#hud").classList.remove("hidden");
+  $("#start").classList.add("hidden"); $("#hud").classList.remove("hidden"); document.body.classList.add("playing");
   if (G.transport) {
     $("#roomTag").classList.remove("hidden"); $("#roomCode").textContent = G.room;
     G.sender = new Sender(G.transport, 8);
@@ -838,18 +856,19 @@ function speakerAv(who) { if (who === "grandma") return grandma; if (who === "me
 function say(lines, done, opts = {}) {
   lines = lines.map(l => typeof l === "string" ? { who: "grandma", t: l } : l);
   G.dialog = { lines, i: -1, done, opts, cast: new Set(lines.map(l => speakerAv(l.who)).filter(Boolean)), auto: !player?.cine };
-  if (input) input.enabled = false; document.body.classList.add("talking");
+  if (input) input.enabled = false; document.body.classList.add("talking"); Avatar.hideNames = true;
   $("#dlg").classList.remove("hidden"); nextLine();
 }
 function nextLine() {
   const d = G.dialog; if (!d) return; d.i++;
   for (const a of d.cast) a.setPose?.(null);
   if (d.i >= d.lines.length) {
-    $("#dlg").classList.add("hidden"); G.dialog = null; document.body.classList.remove("talking"); if (input && !G.story) input.enabled = true; if (d.auto) cine(null);
+    $("#dlg").classList.add("hidden"); G.dialog = null; document.body.classList.remove("talking"); Avatar.hideNames = false; if (input && !G.story) input.enabled = true; if (d.auto) cine(null);
     canvas.focus({ preventScroll: true }); d.done?.(d.choice); return;
   }
   const L = d.lines[d.i], sp = speakerAv(L.who);
   $("#dlgWho").textContent = L.who === "me" ? profile.name : CAST[L.who]?.name || NAMES[L.who] || "";
+  { const f = $("#dlgFace"), src = L.who === "me" ? "assets/looks/" + (LOOKS[profile.look] || LOOKS[0]).id + "-face.webp" : CAST[L.who] ? "assets/cast/" + L.who + ".webp" : null; $("#dlg").classList.toggle("noface", !src); if (src) { f.onerror = () => $("#dlg").classList.add("noface"); f.src = url(src); } }
   $("#dlg").classList.toggle("narr", L.who === "narr");
   $("#dlgTxt").textContent = L.t;
   const box = $("#dlgChoices"); box.textContent = "";
@@ -968,7 +987,8 @@ $("#copyCode").onclick = async () => { try { await navigator.clipboard.writeText
 // skills the family has learned so far
 const SKILLS = [["dig", "الحفر"], ["brick", "البناء"], ["stir", "الطبخ"], ["ride", "الركوب"], ["hutch", "التسلّل والإمساك"], ["fish", "صيد السمك"], ["grill", "الشواء"], ["light", "إشعال الإشارة"]];
 function renderSkills() { $("#skills").innerHTML = SKILLS.map(([k, t]) => `<span class="${total(G.world, k) > 0 || (k === "ride" && store.get("rodeOnce")) ? "on" : ""}">${t}</span>`).join(""); }
-$("#menuBtn").onclick = () => { renderSkills(); $("#menu").classList.remove("hidden"); if (input) input.enabled = false; $("#qual").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.q === QT)); };
+const openMenu = () => { renderSkills(); $("#menu").classList.remove("hidden"); if (input) input.enabled = false; $("#qual").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.q === QT)); };
+$("#menuBtn").onclick = openMenu; $("#bookOpen").onclick = () => { $("#menu").classList.add("hidden"); openBook(); };
 // settings: sliders and switches, saved on this device
 {
   const box = $("#settings");
@@ -990,15 +1010,15 @@ $("#mapTabs").onclick = e => { const b = e.target.closest("button"); if (!b) ret
 function openMap() { if (!player) return; $("#map").classList.remove("hidden"); if (input) input.enabled = false; drawMap(); }
 function drawMap() {
   const c = $("#mapC"), g = c.getContext("2d"), S = c.width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
-  g.font = "700 26px Tajawal, sans-serif"; g.textAlign = "center"; g.direction = "rtl";
+  g.font = "700 26px Baloo, sans-serif"; g.textAlign = "center"; g.direction = "rtl";
   if (mapTab === "world") {
     // the regions as an illustrated chart: the oasis, the town on the Nile, the wilderness of the ghoul
     g.fillStyle = "#e7c98f"; g.fillRect(0, 0, S, S);
     g.fillStyle = "#3d8fa0"; g.beginPath(); g.moveTo(0, 170); g.bezierCurveTo(300, 120, 600, 250, S, 150); g.lineTo(S, 250); g.bezierCurveTo(600, 340, 300, 220, 0, 270); g.fill();
     const R2 = [[200, 560, "الواحة", "التدريب", "#9bb36a", true], [520, 390, "مدينة السلطان", "ود السلطان", "#c8a070", true], [760, 430, "قرية الحمام", "يا حمام يا دمام", "#a8c8d8", true], [640, 740, "الخلاء والجبل", "فاطمة السمحة", "#b9a27a", true], [330, 860, "المرعى", "محمد اليتيم", "#c9b25e", true], [860, 650, "عرديب ساسو", "الغول والكلاب", "#8fa86a", true], [300, 260, "مدينة الملك", "الملك البخيل", "#d9b46a", true], [900, 330, "شاطئ النيل", "أم توب بنّي", "#9cc8c8", true], [520, 880, "البئر والسدرة", "أم دهيبون", "#c9a878", true]];
     g.strokeStyle = "rgba(90,60,20,.6)"; g.setLineDash([10, 10]); g.lineWidth = 5; g.beginPath(); g.moveTo(200, 560); g.quadraticCurveTo(360, 520, 520, 390); g.moveTo(520, 390); g.lineTo(760, 430); g.moveTo(200, 560); g.quadraticCurveTo(420, 700, 640, 740); g.moveTo(200, 560); g.quadraticCurveTo(220, 760, 330, 860); g.moveTo(640, 740); g.lineTo(860, 650); g.moveTo(520, 390); g.lineTo(300, 260); g.moveTo(760, 430); g.lineTo(900, 330); g.moveTo(640, 740); g.lineTo(520, 880); g.stroke(); g.setLineDash([]);
-    for (const [x, y, n, sub, col, open] of R2) { g.fillStyle = col; g.globalAlpha = open ? 1 : 0.55; g.beginPath(); g.arc(x, y, 95, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = "#2a1a08"; g.font = "800 30px Tajawal, sans-serif"; g.fillText(n, x, y - 4); g.font = "600 22px Tajawal, sans-serif"; g.fillText(sub, x, y + 30); if ({ oasis: "الواحة", nile: "مدينة السلطان", wild: "الخلاء والجبل", doves: "قرية الحمام" }[REG] === n) { g.strokeStyle = "#E5482F"; g.lineWidth = 6; g.beginPath(); g.arc(x, y, 104, 0, 7); g.stroke(); } }
-    g.font = "600 22px Tajawal, sans-serif"; g.fillStyle = "#2a1a08"; g.fillText("النيل", 520, 215); g.fillText("أنت هنا ↺ الدائرة الحمراء", S / 2, S - 30);
+    for (const [x, y, n, sub, col, open] of R2) { g.fillStyle = col; g.globalAlpha = open ? 1 : 0.55; g.beginPath(); g.arc(x, y, 95, 0, 7); g.fill(); g.globalAlpha = 1; g.fillStyle = "#2a1a08"; g.font = "800 30px Baloo, sans-serif"; g.fillText(n, x, y - 4); g.font = "600 22px Baloo, sans-serif"; g.fillText(sub, x, y + 30); if ({ oasis: "الواحة", nile: "مدينة السلطان", wild: "الخلاء والجبل", doves: "قرية الحمام" }[REG] === n) { g.strokeStyle = "#E5482F"; g.lineWidth = 6; g.beginPath(); g.arc(x, y, 104, 0, 7); g.stroke(); } }
+    g.font = "600 22px Baloo, sans-serif"; g.fillStyle = "#2a1a08"; g.fillText("النيل", 520, 215); g.fillText("أنت هنا ↺ الدائرة الحمراء", S / 2, S - 30);
     return;
   }
   // this place, north up, the whole play area
@@ -1012,7 +1032,7 @@ function drawMap() {
     : REG === "bunni" ? [[DOVES.aunt, "بيت أم توب بنّي"], [DOVES.tree, "الشجرة الكبيرة"], [DOVES.cote, "برج الحمام"], [DOVES.sagia, "الساقية"], [new THREE.Vector3(12, 0, zEdge(12)), "مركب الصيّاد"], [new THREE.Vector3(-44, 0, zEdge(-44) + 10), "كوخ الصيّاد"]]
     : REG === "doves" ? [[DOVES.aunt, "بيت العمّة"], [DOVES.tree, "الشجرة الكبيرة"], [DOVES.cote, "برج الحمام"], [DOVES.pen, "الزريبة"], [DOVES.berseem, "البرسيم"], [DOVES.healer, "الشيخة نفيسة"], [DOVES.witchHouse, "بيت الساحرة"], [DOVES.sagia, "الساقية"]] : WILDS ? [[WILD.village, "قرية فاطمة"], [WILD.well, "البئر"], [WILD.baobab, "التبلدي"], [WILD.cave, "كهف الغول"], [{ x: 0, z: 20 }, "الوادي"]] : REG === "nile" ? [[NILE.palace, "قصر السلطان"], [NILE.square, "السوق"], [NILE.wazir, "بيت الوزير"], [NILE.qadi, "بيت القاضي"], [NILE.river, "شجرة الحراز"], [NILE.grove, "النخيل"], [NILE.woods, "الغابة"], [NILE.sagia, "الساقية"], [NILE.landing, "المشرع"]]
     : [[V.village, "القرية"], [V.well, "البئر"], [V.build, "الكوخ الجديد"], [V.pen, "الحظيرة"], [V.rabbits, "مرعى الأرانب"], [V.lookout, "التلّ"], [W.JETTY.end, "الرصيف"]];
-  g.font = "700 24px Tajawal, sans-serif"; g.lineWidth = 6; g.strokeStyle = "rgba(255,248,232,.9)"; g.fillStyle = "#2a1a08";
+  g.font = "700 24px Baloo, sans-serif"; g.lineWidth = 6; g.strokeStyle = "rgba(255,248,232,.9)"; g.fillStyle = "#2a1a08";
   for (const [p, n] of labels) { const [x, y] = m(p.x, p.z); g.strokeText(n, x, y - 12); g.fillText(n, x, y - 12); }
   const gp = goalPos(); g.save(); drawMarks(g, m, gp, 0); g.restore();
   g.save(); const [px, py] = m(player.x, player.z); g.translate(px, py); g.rotate(-player.yaw + Math.PI); g.fillStyle = "#fff"; g.strokeStyle = "#E5482F"; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -16); g.lineTo(11, 12); g.lineTo(0, 6); g.lineTo(-11, 12); g.closePath(); g.fill(); g.stroke(); g.restore();
@@ -1034,6 +1054,7 @@ $("#reset").onclick = () => {
 };
 
 // minimap: north-up, 45 m around the player
+function openBook() { import("./book/reader.js").then(m => m.open($("#book"), { store, sfx, url, toAr, pid, play: k => { profile.path = "tale:" + k; store.set("profiles", profiles); if (G.started) goTo(TALES[k].region); else begin(null); }, playable: Object.keys(TALES), onClose: () => { if (input && !G.dialog && !G.story) input.enabled = true; } })).catch(e => { console.warn(e); toast("تعذّر فتح الكتاب"); }); if (input) input.enabled = false; }
 const mini = $("#mini"), mg = mini.getContext("2d");
 function drawMini(target) {
   const S = mini.width, C = S / 2, sc = C / 45, px = player.x, pz = player.z;

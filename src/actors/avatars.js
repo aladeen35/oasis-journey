@@ -20,13 +20,13 @@ function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w
 export function makeLabel(name, color = "#F2C46D") {
   const [c, g] = cv(512, 128); const t = canvasTex(c);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, transparent: true }));
-  spr.scale.set(1.1, 0.275, 1); spr.renderOrder = 10;
-  g.font = "800 50px Tajawal, sans-serif"; g.direction = "rtl";
-  const tw = Math.min(380, g.measureText(name).width), w = tw + 80, x = (512 - w) / 2;
-  g.fillStyle = "rgba(13,40,38,.82)"; rr(g, x, 16, w, 96, 48); g.fill();
-  g.fillStyle = color; g.beginPath(); g.arc(x + w - 34, 64, 13, 0, 7); g.fill();
-  g.fillStyle = "#FFF6DE"; g.textAlign = "center"; g.fillText(name, x + (w - 40) / 2, 82, 380);
-  t.needsUpdate = true;
+  spr.scale.set(0.96, 0.24, 1); spr.renderOrder = 10;
+  const draw = () => {
+    g.clearRect(0, 0, 512, 128); g.font = "800 58px Baloo, sans-serif"; g.direction = "rtl"; g.textAlign = "center";
+    g.lineJoin = "round"; g.lineWidth = 14; g.strokeStyle = "rgba(28,21,55,.88)"; g.strokeText(name, 256, 74, 480); g.fillStyle = "#FFF6DE"; g.fillText(name, 256, 74, 480);
+    const w = Math.min(480, g.measureText(name).width); g.fillStyle = "rgba(28,21,55,.88)"; rr(g, 252 - w / 2 , 94, w + 8, 16, 8); g.fill(); g.fillStyle = color; rr(g, 256 - w / 2, 98, w, 8, 4); g.fill(); t.needsUpdate = true;
+  };
+  draw(); document.fonts?.load("800 58px Baloo", name).then(draw).catch(() => {});
   return spr;
 }
 
@@ -92,7 +92,7 @@ function attachImma(obj) {
   const [geo, mat] = immaParts();
   const t = new THREE.Mesh(geo, mat); t.name = "imma"; t.castShadow = true; t.frustumCulled = false;
   // the band sits on the forehead line, about 13 cm above the head bone pivot, slightly back
-  t.position.copy(hp).addScaledVector(up, 0.135).add(new THREE.Vector3(0, 0, -0.018));
+  t.position.copy(hp).addScaledVector(up, 0.147).add(new THREE.Vector3(0, 0, -0.018));
   obj.add(t); t.updateMatrixWorld(true); head.attach(t);
 }
 
@@ -109,11 +109,12 @@ function cloth(hex, stripe = null) {
 // a shawl laid over both shoulders, its two ends hanging down the chest (a ribbon swept along a path)
 function shawlGeo() {
   if (ACC.shawl) return ACC.shawl;
-  const pts = [[-0.12, -0.42, 0.13], [-0.13, -0.18, 0.14], [-0.15, 0.0, 0.1], [-0.17, 0.06, 0.0], [-0.1, 0.07, -0.08], [0, 0.065, -0.1], [0.1, 0.07, -0.08], [0.17, 0.06, 0.0], [0.15, 0.0, 0.1], [0.13, -0.18, 0.14], [0.12, -0.42, 0.13]].map(p => new THREE.Vector3(...p));
+  const pts = [[-0.12, -0.42, 0.13], [-0.13, -0.18, 0.14], [-0.135, -0.02, 0.105], [-0.135, 0.03, 0.0], [-0.09, 0.045, -0.085], [0, 0.045, -0.105], [0.09, 0.045, -0.085], [0.135, 0.03, 0.0], [0.135, -0.02, 0.105], [0.13, -0.18, 0.14], [0.12, -0.42, 0.13]].map(p => new THREE.Vector3(...p));
   const curve = new THREE.CatmullRomCurve3(pts); const N = 60, W = 0.115, pos = [], uv = [], idx = [];
   for (let i = 0; i <= N; i++) {
     const t = i / N, p = curve.getPointAt(t), tg = curve.getTangentAt(t);
     const out = new THREE.Vector3(p.x, 0, p.z).normalize(); if (out.lengthSq() < 0.1) out.set(0, 0, 1);
+    out.lerp(new THREE.Vector3(p.x * 2.2, 1, 0).normalize(), THREE.MathUtils.smoothstep(p.y, -0.06, 0.03) * 0.86).normalize(); // lies flat over the shoulders, not standing like a collar
     const side = new THREE.Vector3().crossVectors(tg, out).normalize(); const w = W * (t < 0.12 || t > 0.88 ? 1 : 0.85);
     for (const s of [-1, 1]) { const q = p.clone().addScaledVector(side, s * w / 2).addScaledVector(out, 0.012); pos.push(q.x, q.y, q.z); uv.push(s < 0 ? 0 : 1, t); }
   }
@@ -256,6 +257,8 @@ export class Avatar {
   // work: 0..1 weight of a procedural bend-and-swing layer used for digging, picking up and carrying
   update(dt, { speed = 0, turnRate = 0, accel = 0, sitting = false, lookAt = null, work = 0 } = {}) {
     if (!this.ready) return;
+    // the name keeps a readable, modest size on screen: smaller up close, larger far away, gone beyond 40 m
+    if (this.label && Avatar.cam) { const d = Avatar.cam.position.distanceTo(this.root.position), k = THREE.MathUtils.clamp(d / 7, 0.34, 2.2); this.label.scale.set(0.96 * k, 0.24 * k, 1); this.label.visible = !Avatar.hideNames && d < 40 && d > 0.9; }
     this.breath += dt * 1.6; this.sitting = sitting;
     this.lean += (THREE.MathUtils.clamp(accel * 0.02 + speed * 0.025, -0.1, 0.14) - this.lean) * (1 - Math.exp(-dt * 6));
     this.bank += (THREE.MathUtils.clamp(-turnRate * speed * 0.03, -0.14, 0.14) - this.bank) * (1 - Math.exp(-dt * 6));

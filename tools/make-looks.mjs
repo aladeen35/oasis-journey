@@ -6,15 +6,13 @@ import { writeFileSync, mkdirSync } from "fs";
 const require = createRequire(process.env.PW_REQUIRE || import.meta.url);
 const { chromium } = require("playwright");
 const URL = process.env.URL || "http://127.0.0.1:8777/";
-const IDS = ["m-sudan-jalabiya", "m-thobe-shemagh", "f-hijab-white", "f-sudan-toub-teal", "b-atheer", "g-bushra"];
 const b = await chromium.launch({ executablePath: process.env.PW_CHROME, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const p = await b.newPage();
 p.on("pageerror", e => console.error(e.message));
-await p.goto(URL + "tools/looks.html?ids=" + IDS.join(","));
+await p.goto(URL + "tools/looks.html");
 await p.waitForSelector("body[data-done='1']", { timeout: 180000 });
 const looks = await p.evaluate(() => window.__looks);
-const dir = new URL_("public/assets/looks/");
-mkdirSync(dir, { recursive: true });
+const dir = new URL_("public/assets/"); for (const d of ["looks/", "cast/"]) mkdirSync(new URL_(d, dir), { recursive: true });
 for (const [id, d] of Object.entries(looks)) { const buf = Buffer.from(d.split(",")[1], "base64"); writeFileSync(new URL_(id + ".webp", dir), buf); console.log(id, buf.length); }
 await b.close();
 function URL_(path, base = new globalThis.URL("../", import.meta.url)) { return new globalThis.URL(path, base); }

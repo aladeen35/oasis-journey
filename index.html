@@ -13,8 +13,8 @@
 <meta property="og:title" content="لعبة الرحلة · الأحاجي السودانية في لعبة">
 <meta property="og:description" content="الأحاجي السودانية في لعبة… عشان ما ننسى ماضينا. حكايات الجدّة حليمة تعيشها أنت وعائلتك.">
 <meta property="og:image" content="assets/brand/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/baloo-bhaijaan-2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/readex-pro.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/src/ui/game.css">
 </head>
 <body>
@@ -27,35 +27,35 @@
 </section>
 
 <section id="start" class="screen hidden" aria-label="البداية">
-  <div class="card">
+  <div class="tab" data-tab="home">
     <h1 class="logoH"><img class="logo" src="assets/brand/logo.png" alt="رحلة الواحة" width="1536" height="1024"></h1>
-    <p class="sub"><b class="slogan">الأحاجي السودانية في لعبة</b><br>عشان ما ننسى ماضينا</p>
-    <div class="fld"><span>اللاعبون</span><div id="profiles" class="profiles" role="radiogroup" aria-label="اللاعبون"></div></div>
-    <label class="fld"><span>اسمك</span><input id="name" maxlength="14" autocomplete="nickname" placeholder="مثلًا: أثير"></label>
-    <div class="fld"><span>شخصيتك</span><div id="looks" class="looks" role="radiogroup" aria-label="شخصيتك"></div></div>
-    <div class="fld"><span>إلى أين؟</span>
-      <div id="paths" class="paths" role="radiogroup" aria-label="المسار">
-        <button type="button" role="radio" data-path="training"><b>التدريب · الواحة</b><small>تعلّم الحفر والبناء والطبخ والركوب والصيد. يمكنك تخطّيه.</small></button>
-        <button type="button" role="radio" data-path="tale:sultan"><b>الحكاية الأولى · ود السلطان <i id="taleDone"></i></b><small>من الأحاجي السودانية: من هو الصاحب الحقيقي؟</small></button>
-        <button type="button" role="radio" data-path="tale:doves"><b>الحكاية الثالثة · يا حمام يا دمام <i id="taleDone3"></i></b><small>اجمع الريش، وقُد الثيران السبعة، وغنِّ للحمام حتى تجيبك أمّك</small></button>
-        <button type="button" role="radio" data-path="tale:orphan"><b>الحكاية الرابعة · محمد اليتيم <i id="taleDone4"></i></b><small>ارعَ غنم التاجر، وارحم كل حيوانٍ تلقاه… فالمعروف يرجع إليك</small></button>
-        <button type="button" role="radio" data-path="tale:tamar"><b>الحكاية الخامسة · عرديب ساسو <i id="taleDone5"></i></b><small>غنِّ أغنية الباب، واتبع آثار الغول، واكمن له بكلابك الثلاثة</small></button>
-        <button type="button" role="radio" data-path="tale:king"><b>الحكاية السادسة · الملك البخيل <i id="taleDone6"></i></b><small>هرّب ستّ البنات من البرج متنكّرة، واكشف المحتال أمام أبيها</small></button>
-        <button type="button" role="radio" data-path="tale:bunni"><b>الحكاية السابعة · أم توب بنّي <i id="taleDone7"></i></b><small>ابحث عن أختك التي تركتها البنات الحاسدات في البحر، واتبع غناءها</small></button>
-        <button type="button" role="radio" data-path="tale:dahab"><b>الحكاية الثامنة · أم دهيبون <i id="taleDone8"></i></b><small>اقرأ آثار البئر الناشفة، وتسلّل إلى كهف الغول النائم، وامسح أثركما بجريدة النخل</small></button>
-        <button type="button" role="radio" data-path="tale:fatna"><b>الحكاية الثانية · فاطمة السمحة والغول <i id="taleDone2"></i></b><small>تتبّع الأثر، واكشف الغولة، وتسلّل، ونازل الغول لإنقاذ فاطمة</small></button>
-      </div>
-    </div>
-    <div class="modes">
-      <button id="solo" class="btn main">العب وحدك</button>
-      <button id="create" class="btn">أنشئ غرفة للعائلة</button>
-    </div>
-    <form id="joinForm" class="join"><input id="code" maxlength="4" inputmode="latin" autocapitalize="characters" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button class="btn">انضم</button></form>
-    <p id="startMsg" class="msg" role="status"></p>
-    <p class="note">حتى أربعة لاعبين في الغرفة: أنشئ غرفة وشارك رمزها.</p>
-    <p class="legal"><a href="privacy.html">سياسة الخصوصية</a> · البشرى للتكنولوجيا</p>
+    <p class="slogan">عشان ما ننسى ماضينا</p>
+    <button type="button" id="who" class="who"></button>
+    <div id="paths" class="shelf" role="radiogroup" aria-label="اختر حكاية"></div>
+    <div class="go"><h2 id="pickT"></h2><p id="pickD"></p><button id="solo" class="btn main big"></button></div>
   </div>
+  <div class="tab sheet hidden" data-tab="players">
+    <h2>من يلعب؟</h2>
+    <div id="profiles" class="profiles" role="radiogroup" aria-label="اللاعبون"></div>
+    <label class="fld"><span>الاسم</span><input id="name" maxlength="14" autocomplete="nickname" placeholder="مثلًا: أثير"></label>
+    <div class="fld"><span>الشخصية</span><div id="looks" class="looks" role="radiogroup" aria-label="الشخصية"></div></div>
+  </div>
+  <div class="tab sheet hidden" data-tab="family">
+    <h2>العبوا معًا</h2>
+    <p>حتى أربعة لاعبين في حكاية واحدة، كلٌّ من جهازه. واحد ينشئ الغرفة ويرسل رمزها، والباقون يكتبونه.</p>
+    <button id="create" class="btn main big">أنشئ غرفة</button>
+    <form id="joinForm" class="join"><label class="fld"><span>عندي رمز</span><input id="code" maxlength="4" inputmode="latin" autocapitalize="characters" placeholder="ABCD" aria-label="رمز الغرفة"></label><button class="btn">انضم</button></form>
+  </div>
+  <p id="startMsg" class="msg" role="status"></p>
+  <nav id="tabs" aria-label="أقسام اللعبة">
+    <button type="button" data-tab="home" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-fire"/></svg>الحكايات</button>
+    <button type="button" data-tab="book"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg>الكتاب</button>
+    <button type="button" data-tab="players"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-me"/></svg>اللاعبون</button>
+    <button type="button" data-tab="family"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-family"/></svg>العائلة</button>
+    <button type="button" data-tab="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg>الإعدادات</button>
+  </nav>
 </section>
+<section id="book" class="hidden" role="dialog" aria-label="كتاب الأحاجي"></section>
 
 <div id="fade"><b></b></div>
 <section id="map" class="hidden" role="dialog" aria-label="الخريطة">
@@ -72,7 +72,8 @@
     <div id="roomTag" class="hidden" title="رمز الغرفة"><b id="roomCode"></b><button id="copyCode" class="mini-btn" aria-label="انسخ الرمز">نسخ</button></div>
     <ul id="players"></ul>
   </section>
-  <canvas id="mini" width="220" height="220" aria-label="خريطة صغيرة"></canvas>
+  <div id="miniBox"><canvas id="mini" width="260" height="260" aria-label="خريطة صغيرة"></canvas></div>
+  <button id="toolBtn" class="hidden" aria-label="الحقيبة"><svg viewBox="0 0 24 24" aria-hidden="true"><use id="toolIco" href="#i-bag"/></svg><small id="toolNum"></small></button>
   <div id="inv"></div>
   <div id="joy" aria-label="عصا التحكم"><i></i></div>
   <section id="fight" class="hidden" aria-live="polite"><span id="hearts" aria-label="القلوب"></span><div class="gbar"><small>الغول</small><u><i id="ghoulBar"></i></u></div></section>
@@ -83,35 +84,47 @@
   <button id="menuBtn" aria-label="القائمة"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button>
   <div id="toasts" aria-live="polite"></div>
   <section id="dlg" class="hidden" role="dialog" aria-label="حديث">
-    <b id="dlgWho">الجدّة حليمة</b><p id="dlgTxt"></p><div id="dlgChoices" class="choices"></div><button id="dlgNext" class="btn main">التالي</button>
+    <img id="dlgFace" alt="" width="160" height="160"><div class="say"><b id="dlgWho">الجدّة حليمة</b><p id="dlgTxt"></p></div><div id="dlgChoices" class="choices"></div><button id="dlgNext" class="btn main">التالي</button>
   </section>
   <section id="win" class="hidden"><svg viewBox="0 0 24 24" width="46" height="46" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><div><b id="winT"></b><small id="winS"></small></div></section>
-  <section id="menu" class="hidden" role="dialog" aria-label="القائمة">
-    <h2>القائمة</h2>
-    <div class="fld"><span>جودة الرسوم</span><div class="seg" id="qual"><button data-q="low">خفيفة</button><button data-q="medium">متوسطة</button><button data-q="high">عالية</button></div></div>
-    <p class="note">تغيير الجودة يعيد تحميل الصفحة ويحفظ تقدّمك.</p>
-    <div class="fld"><span>مهارات تعلّمتموها</span><div class="skills" id="skills"></div></div>
-    <details class="settings" id="settings"><summary>الإعدادات</summary>
-      <label class="rng"><span>الموسيقى</span><input type="range" min="0" max="1" step="0.05" data-k="music"></label>
-      <label class="rng"><span>المؤثرات</span><input type="range" min="0" max="1" step="0.05" data-k="sfx"></label>
-      <label class="rng"><span>أصوات المكان</span><input type="range" min="0" max="1" step="0.05" data-k="amb"></label>
-      <label class="rng"><span>سرعة الكاميرا</span><input type="range" min="0.4" max="2" step="0.1" data-k="sens"></label>
-      <label class="chk"><input type="checkbox" data-k="bigText"> خط كبير</label>
-      <label class="chk"><input type="checkbox" data-k="joyLeft"> عصا التحكم على اليمين</label>
-      <label class="chk"><input type="checkbox" data-k="reduce"> حركة أقل للكاميرا</label>
-      <label class="chk"><input type="checkbox" data-k="vibrate"> اهتزاز الجوال</label>
-      <label class="chk"><input type="checkbox" data-k="kid"> وضع الصغار: غول أقل إخافة ونزال أسهل</label>
-    </details>
-    <button id="mapOpen" class="btn">الخريطة</button>
-    <p class="note">التحكم: عصا التحكم أو الأسهم/WASD للمشي (Shift للركض)، اسحب الشاشة للنظر، قرّب بإصبعين أو بعجلة الفأرة، زر الإجراء أو المسافة للتفاعل.</p>
-    <div class="modes"><button id="menuClose" class="btn main">متابعة</button><button id="leave" class="btn">تبديل اللاعب</button></div>
-    <button id="reset" class="btn reset">ابدأ من جديد</button>
-    <p class="note">«ابدأ من جديد» يمسح تقدّم هذا اللاعب فقط ويعيده إلى بداية اللعبة. في الغرفة الجماعية يعود التقدّم المشترك من اللاعبين الآخرين.</p>
-    <p class="credit">رسومات وأصول: Poly Haven (CC0) · شخصيات Microsoft Rocketbox (MIT) · three.js (MIT)</p>
-  </section>
 </div>
 
+<section id="menu" class="hidden" role="dialog" aria-label="القائمة">
+  <header><h2>القائمة</h2><button id="menuClose" class="btn">متابعة</button></header>
+  <div class="ingame quick"><button id="mapOpen" class="btn">الخريطة</button><button id="bookOpen" class="btn">الكتاب</button><button id="leave" class="btn">الشاشة الأولى</button></div>
+  <div class="ingame fld"><span>مهارات تعلّمتها</span><div class="skills" id="skills"></div></div>
+  <div class="fld"><span>جودة الرسوم</span><div class="seg" id="qual"><button data-q="low">خفيفة</button><button data-q="medium">متوسطة</button><button data-q="high">عالية</button></div><small>تغييرها يعيد فتح اللعبة ويحفظ تقدّمك.</small></div>
+  <div class="settings" id="settings">
+    <label class="rng"><span>الموسيقى</span><input type="range" min="0" max="1" step="0.05" data-k="music"></label>
+    <label class="rng"><span>المؤثرات</span><input type="range" min="0" max="1" step="0.05" data-k="sfx"></label>
+    <label class="rng"><span>أصوات المكان</span><input type="range" min="0" max="1" step="0.05" data-k="amb"></label>
+    <label class="rng"><span>سرعة الكاميرا</span><input type="range" min="0.4" max="2" step="0.1" data-k="sens"></label>
+    <label class="chk"><input type="checkbox" data-k="bigText"> خط أكبر</label>
+    <label class="chk"><input type="checkbox" data-k="joyLeft"> عصا التحكم على اليمين</label>
+    <label class="chk"><input type="checkbox" data-k="reduce"> حركة أقل للكاميرا</label>
+    <label class="chk"><input type="checkbox" data-k="vibrate"> اهتزاز الجوال</label>
+    <label class="chk"><input type="checkbox" data-k="kid"> وضع الصغار: غول أقل إخافة ونزال أسهل</label>
+  </div>
+  <details><summary>طريقة التحكم</summary><p>امشِ بعصا التحكم، واسحب الشاشة لتنظر حولك، وقرّب بإصبعين. على الكمبيوتر: الأسهم للمشي، وShift للركض، والمسافة للتفاعل.</p></details>
+  <div class="ingame fld"><button id="reset" class="btn reset">ابدأ من جديد</button><small>يمسح تقدّم هذا اللاعب وحده. في الغرفة الجماعية يعود التقدّم المشترك من بقية اللاعبين.</small></div>
+  <p class="credit"><a href="privacy.html">سياسة الخصوصية</a> · البشرى للتكنولوجيا<br>أصول: Poly Haven (CC0)، Microsoft Rocketbox (MIT)، three.js (MIT)</p>
+</section>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-fire" viewBox="0 0 24 24"><path fill="currentColor" d="M12.4 2c.6 3.4 4.9 5 4.9 9.6 0 1-.2 1.900-.6 2.700-.4-1.200-1-1.900-1.900-2.500.2 2.300-.9 3.600-2 4.500.3-1.700-.4-3.200-1.900-4.300-.2 1.900-1.900 2.700-1.900 5.100 0 .5.1.9.2 1.300C7.200 17.400 6 15.400 6 12.900 6 8.400 10.700 6.600 12.400 2ZM3.300 18.200l17.400 2.300-.3 2L3 20.200Zm17.400 0 .3 2-6.600.900-3.500-.900Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path fill="currentColor" d="M3 4.500C6 3.300 9 3.500 11.200 5v15C9 18.700 6 18.500 3 19.500Zm18 0v15c-3-1-6-.8-8.200.5V5C15 3.500 18 3.300 21 4.500Z"/></symbol>
+  <symbol id="i-me" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.500a4.700 4.700 0 1 1 0 9.400 4.700 4.700 0 0 1 0-9.400ZM3 21.500c.4-5 4-8 9-8s8.600 3 9 8Z"/></symbol>
+  <symbol id="i-family" viewBox="0 0 24 24"><path fill="currentColor" d="M8 3a3.700 3.700 0 1 1 0 7.400A3.700 3.700 0 0 1 8 3Zm9 3.500a2.900 2.900 0 1 1 0 5.800 2.900 2.900 0 0 1 0-5.800ZM1 20.500c.2-5 3-8.500 7-8.500s6.800 3.500 7 8.500Zm15.800 0c-.1-2.700-.8-5-2-6.700.7-.3 1.400-.4 2.200-.4 3.300 0 5.800 2.600 6 7.100Z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="m10 2h4l.6 2.800 1.700.7 2.400-1.600 2.800 2.800-1.600 2.400.7 1.700L23.400 11v3l-2.800.5-.7 1.700 1.600 2.400-2.800 2.800-2.400-1.600-1.700.7L14 23h-4l-.6-2.500-1.700-.7-2.400 1.600-2.800-2.800 1.600-2.400-.7-1.700L.6 14v-3l2.800-.2.7-1.700-1.600-2.400 2.800-2.800 2.400 1.600 1.700-.7ZM12 8.500a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M8 6a4 4 0 0 1 8 0h1.500A3.500 3.500 0 0 1 21 9.500V19a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V9.500A3.500 3.500 0 0 1 6.500 6Zm2 0h4a2 2 0 0 0-4 0Zm-5 6v2h5v2h4v-2h5v-2Z"/></symbol>
+  <symbol id="i-lantern" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 1a4 4 0 0 1 4 4h1l1 3H6l1-3h1a4 4 0 0 1 4-4Zm0 2a2 2 0 0 0-2 2h4a2 2 0 0 0-2-2ZM7 9.500h10l1 9H6Zm5 1.500c-1.500 1.800-2.200 2.800-2.200 4a2.200 2.200 0 0 0 4.400 0c0-1.200-.7-2.200-2.200-4ZM5 20h14v3H5Z"/></symbol>
+  <symbol id="i-tambour" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4 2.500 20 1l.2 2-2.700.3-1.700 8.800a6 6 0 1 1-7.600 0L6.500 4.300l-2.300.2Zm4.600 1.600L10 11.200a6 6 0 0 1 1-.2V3.900Zm4.400-.4V11l1 .2 1.500-7.700ZM12 14.500a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400Z"/></symbol>
+  <symbol id="i-whistle" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M22 6v5h-6.200A7 7 0 1 1 9 6ZM9 10.500a2.700 2.700 0 1 0 0 5.400 2.700 2.700 0 0 0 0-5.400ZM5 1l2 3-1.700 1L3.500 2Zm5-1 .4 3.600-2 .2L8 .3Z"/></symbol>
+  <symbol id="i-girba" viewBox="0 0 24 24"><path fill="currentColor" d="M10 1h4v3l-1 1c4.500 1 8 4.600 8 9.500 0 4.800-4 8.500-9 8.500s-9-3.700-9-8.500C3 9.600 6.500 6 11 5l-1-1Zm-4 14c.5 2.700 2.500 4.500 5 5l.4-1.700C9.700 18 8.200 16.800 7.800 15Z"/></symbol>
+  <symbol id="i-glass" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M10 2a8 8 0 0 1 6.300 12.900l5.600 5.600-1.900 1.900-5.600-5.600A8 8 0 1 1 10 2Zm0 2.500a5.500 5.500 0 1 0 0 11 5.500 5.500 0 0 0 0-11Z"/></symbol>
+  <symbol id="i-umbrella" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1c6 1 10 5 11 11l-2.500-1.300L18 12l-2.500-1.300L13 12v7.500a2.500 2.500 0 0 1-5 0h2a.5.500 0 0 0 1 0V12l-2.500-1.300L6 12l-2.500-1.300L1 12C2 6 6 2 12 1Z"/></symbol>
+  <symbol id="i-daluka" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 2c5 0 9 1.600 9 3.700 0 3-3.600 5.300-4.700 8.300l1.700 7.500c-1.500 1-10.500 1-12 0L7.700 14C6.600 11 3 8.700 3 5.700 3 3.600 7 2 12 2Zm0 1.800c-3.700 0-6.500.9-6.500 1.900s2.800 1.900 6.500 1.900 6.500-.9 6.500-1.900S15.700 3.800 12 3.800Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="currentColor" d="M9 16.200 4.800 12l-2 2L9 20 21.500 7.300l-2-2Z"/></symbol>
   <symbol id="i-brick" viewBox="0 0 24 24"><path fill="currentColor" d="M2 6h9v5H2zm11 0h9v5h-9zM2 13h4v5H2zm6 0h9v5H8zm11 0h3v5h-3z"/></symbol>
   <symbol id="i-straw" viewBox="0 0 24 24"><path fill="currentColor" d="M11 2h2v7l4-5 1.6 1.2L13.5 12H20v2h-6l4.5 6.8-1.7 1.1L13 16v6h-2v-6l-3.8 5.9-1.7-1.1L10 14H4v-2h6.5L5.4 5.2 7 4l4 5Z"/></symbol>
   <symbol id="i-wood" viewBox="0 0 24 24"><path fill="currentColor" d="M3 15.5 17.5 4l2 2.5L5 18zm2 3.5L20 9l1.5 2.6L6.5 21.6ZM18 4.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Z"/></symbol>
