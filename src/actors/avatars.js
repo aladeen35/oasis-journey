@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { GLTFLoader, MeshoptDecoder, SkeletonUtils, mergeGeometries } from "three/addons";
 import { url } from "../core/paths.js";
+import { wearRobe, wearCurls, satchel, wearStraps } from "./robe.js";
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const loadGLB = url => new Promise((res, rej) => loader.load(url, res, undefined, rej));
@@ -164,6 +165,9 @@ function attachAccessories(obj, acc, kind) {
     const [name, c1, c2] = a.split(":");
     if (name === "imma" || name === "immaBig") { attachImma(obj); if (name === "immaBig") obj.traverse(o => { if (o.name === "imma") o.scale.multiply(new THREE.Vector3(1.14, 1.25, 1.14)); }); }
     else if (name === "shawl") { const m = new THREE.Mesh(shawlGeo(), cloth(c1 || "#F2E6C8", c2 || null)); m.castShadow = true; m.frustumCulled = false; m.name = "shawl"; atNeck(obj, m); }
+    else if (name === "robe") wearRobe(obj, kind + ":" + obj.userData.avatarId, c1, c2);
+    else if (name === "curls") wearCurls(obj);
+    else if (name === "bag") { const bag = satchel(); onBone(obj, "Bip01_Spine2", bag, new THREE.Vector3(0, -0.02, -0.165)); wearStraps(obj); }
     else if (name === "sword") onBone(obj, "Bip01_Pelvis", swordMesh(), new THREE.Vector3(0.2, 0.06, 0.02), [0.42, 0, 0.14]);
     else if (name === "cane") onBone(obj, "Bip01_R_Hand", caneMesh(), new THREE.Vector3(-0.08, -0.02, 0.03), [0, 0, 0]);
     else if (name === "axe") onBone(obj, "Bip01_R_Hand", axeMesh(), new THREE.Vector3(-0.08, 0.0, 0.03), [0, Math.PI / 2, 0]);
@@ -208,6 +212,7 @@ export class Avatar {
     const obj = SkeletonUtils.clone(gltf.scene);
     obj.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = this.shadows; o.receiveShadow = false; const ms = Array.isArray(o.material) ? o.material : [o.material]; ms.forEach(m => { m.envMapIntensity = 0.7; if (m.alphaTest) { m.transparent = true; m.alphaTest = 0.04; m.depthWrite = true; } }); } });
     if (info.accessory === "imma" && !this.spec.acc) attachImma(obj);
+    obj.userData.avatarId = id;
     if (this.spec.acc) attachAccessories(obj, this.spec.acc, this.kind);
     this.model.add(obj); this.real = true; this.info = info;
     this.mixer = new THREE.AnimationMixer(obj); this.actions = {}; this.meta = meta;

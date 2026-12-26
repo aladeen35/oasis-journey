@@ -3,7 +3,7 @@
 //   node tools/build-avatars.mjs              -> every avatar and both clip files
 //   node tools/build-avatars.mjs m-sultan ...  -> only these avatars
 //   node tools/build-avatars.mjs --anims       -> only the clip files
-// writes assets/avatars/models/avatars/*.glb, assets/avatars/models/anims-{m,f}.glb and avatars.json
+// writes public/assets/avatars/models/avatars/*.glb, assets/avatars/models/anims-{m,f}.glb and avatars.json
 //
 // Steps per avatar: download FBX + TGA textures from GitHub, parse with three's FBXLoader (in Node),
 // export a skinned glTF, then simplify (meshoptimizer), resize textures to WebP and meshopt-compress.
@@ -20,7 +20,7 @@ import { MeshoptSimplifier, MeshoptEncoder } from "meshoptimizer";
 
 const RAW = "https://raw.githubusercontent.com/microsoft/Microsoft-Rocketbox/master/";
 const CACHE = process.env.RB_CACHE || ".cache/rocketbox";
-const OUT = "assets/avatars/models";
+const OUT = "public/assets/avatars/models";
 fs.mkdirSync(CACHE, { recursive: true });
 fs.mkdirSync(path.join(OUT, "avatars"), { recursive: true });
 
@@ -33,6 +33,9 @@ export const AVATARS = [
   { id: "f-sudan-toub-orange", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.62, toub: ["#C8501E", "#F2C14E"] } },
   { id: "f-sudan-toub-teal", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.56, toub: ["#0F6E6A", "#E9C46A"] } },
   { id: "b-blue", src: "Children/Male_Child_01", g: "m", kind: "boy" },
+  // Atheer and Bushra from the logo: the app adds the jalabiya, curls and satchel; a violet and gold toub over a long dress
+  { id: "b-atheer", src: "Children/Male_Child_02", g: "m", kind: "boy", recolor: { skin: 1.36 } },
+  { id: "g-bushra", src: "Children/Female_Child_02", g: "f", kind: "girl", recolor: { skin: 0.62, toub: ["#A8327A", "#F2C14E"], hue: [70, 175] } },
   { id: "g-hijab-green", src: "Children/Female_Child_02", g: "f", kind: "girl" },
   // the tale of Wad al-Sultan: every man wears the jalabiya and sirwal of Male_Adult_15, told apart by
   // skin tone, the colour of the jalabiya, the cap, and the turban, shawl, sword, cane or axe the app adds
@@ -46,7 +49,7 @@ export const AVATARS = [
   { id: "f-sultana", src: "Adults/Female_Adult_10", g: "f", kind: "woman", recolor: { skin: 0.56, toubDark: ["#7A1E2C", "#E9B85A"] } },
   { id: "f-toub-blue", src: "Adults/Female_Adult_10", g: "f", kind: "woman", recolor: { skin: 0.5, toubDark: ["#25477E", "#F2C14E"] } },
   { id: "f-toub-green", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.52, toub: ["#2E7D4F", "#F4D27A"] } },
-  { id: "b-village", src: "Children/Male_Child_02", g: "m", kind: "boy" },
+  { id: "b-village", src: "Children/Male_Child_02", g: "m", kind: "boy", recolor: { skin: 0.95 } },
   // the tale of Fatna the Beautiful: Fatna in a white toub with gold threads, her mother, the "old woman"
   // (the ghoula in disguise), Fatna's two friends, and Wad al-Nimair
   { id: "f-fatna", src: "Adults/Female_Adult_06", g: "f", kind: "woman", recolor: { skin: 0.6, toub: ["#F7F1E3", "#C9A24B"] } },

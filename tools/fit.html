@@ -1,0 +1,9 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Clothes fitting</title><style>body{margin:0}</style><script type="module">
+// Fitting room: one character from three sides, standing, walking, sitting and bending. ?m=<model>&k=<kind>&acc=a|b
+import * as THREE from "three"; import { AvatarLib, Avatar } from "/src/actors/avatars.js";
+const q = new URLSearchParams(location.search), R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(1500, 700); document.body.append(R.domElement); R.toneMapping = THREE.ACESFilmicToneMapping; R.setClearColor(0xb9a78a);
+const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(22, 1500 / 700, 0.1, 50); s.add(new THREE.HemisphereLight(0xfff4e0, 0xb08a5c, 1.6)); const k = new THREE.DirectionalLight(0xfff0d8, 2.6); k.position.set(2, 3, 3); s.add(k);
+const lib = new AvatarLib("/assets/avatars/"); await lib.init(); const poses = [[0.3, {}], [1.6, {}], [2.9, {}], [0.5, { speed: 1.2 }], [1.57, { speed: 1.3 }], [1.57, { speed: 2.4 }], [0.8, { sitting: true }], [1.2, { work: 1 }]];
+for (const [i, [yaw, st]] of poses.entries()) { const a = new Avatar(lib, { kind: q.get("k"), id: q.get("m"), acc: (q.get("acc") || "").split("|").filter(Boolean), name: "" }); await a.load(); a.root.position.x = (i - 3.5) * 0.78; a.root.rotation.y = yaw; s.add(a.root); for (let f = 0; f < 50 + i * 4; f++) a.update(1 / 30, st); }
+cam.position.set(0, 1.1, 7.4); cam.lookAt(0, 0.66, 0); R.render(s, cam); document.body.dataset.done = 1;
+</script>

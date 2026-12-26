@@ -1,95 +1,122 @@
-// الحكاية الخامسة: «عرديب ساسو» — retold in our own words from the Sudanese folk tale and softened for children:
-// nobody is hurt and nobody dies. Mohammed al-Shatir and his sister Fatima live in a lone hut under a giant tamarind.
-// Fatima opens the door only to their secret song. The ghoul of the black ridge learns the song, and the frightened
-// blacksmith files its tongue so its rough voice turns sweet. Mohammed reads the ghoul's tracks, gets the truth and an
-// iron whistle from the blacksmith, changes the secret word with his sister, and at night lies in wait with his three
-// hounds; when the ghoul sings at the door, the whistle sends the dogs after it until it flees beyond the ridge for good.
+// الحكاية الخامسة: «عرديب ساسو» — follows the tale in «الأحاجي السودانية» (pp. 9–16), in our own words and softened:
+// nobody is hurt and nobody dies. Ardeb, Saso and Nimra are Mohammed al-Shatir's three hunting dogs. His sister Fatima
+// opens the door only to his song. The ghoul sings it in a thick ugly voice and she sends him off; the frightened smith
+// hammers his voice until it rings, but he keeps eating beetles and lizards and spoiling it. The third time he holds back,
+// Fatima opens, and in her fright she points him to the great water jar (الزير). Mohammed comes home thirsty, the ghoul
+// grabs him, and he calls his dogs by name three times, until they break their seven chains and chase the ghoul away for good.
 import * as THREE from "three";
 import { total, count } from "../core/quests.js";
-import { TAM, PODS } from "../world/tamar.js";
+import { TAM } from "../world/tamar.js";
 import { Ghoul, prints } from "../world/wild.js";
 import { Dog } from "../world/savanna.js";
+import { COLLIDERS } from "../world/world.js";
 import { CAST } from "../actors/cast.js";
 
 export const TALE_ID = "tamar";
 export const TALE_TITLE = "الحكاية الخامسة · عرديب ساسو";
 export const CHAPTER = "عرديب ساسو";
 export const GOALS = { dogs: 3, pods: 6, prints: 3, chase: 3 };
-const SONG = "يا عرديب ساسو، يا ضُلّ الحبايب… افتحي يا فاطمة، أخوكِ جاب الخير";
+const SONG = "فاطنة يا فاطنة، افتحي الباب لمحمد الأرباب، يعشّيك ويغدّيك، ويساري الليل يخلّيك";
+const ZEER = new THREE.Vector3(-3.6, 0, 8.4); // the great water jar in the yard, west of the door
 const S = (id, title, hint, target, done, extra = {}) => ({ id, title, hint, target, done, ...extra });
 export const STEPS = [
   S("sister", "كلّم أختك فاطمة", "فاطمة في فناء الكوخ تحت شجرة العرديب", "sister", w => total(w, "zsis") >= 1),
-  S("dogs", "فُكّ كلاب الصيد الثلاثة", "الكلاب مربوطة تحت الظلّة غرب الكوخ", "kennel", w => count(w, "g") >= GOALS.dogs, { goal: GOALS.dogs, have: w => count(w, "g") }),
-  S("pods", "اجمع ثمر العرديب", "تحت أشجار العرديب في الخلاء شمال الكوخ، حزمة ثمر تحت كل شجرة", "pods", w => count(w, "t") >= GOALS.pods, { goal: GOALS.pods, have: w => count(w, "t") }),
-  S("door", "غنِّ أغنية الباب", "فاطمة أقفلت الباب. قف عند الباب وغنِّ أغنيتكما", "door", w => total(w, "zdoor") >= 1),
+  S("dogs", "فُكّ عرديب وساسو ونمرة", "كلبات الصيد الثلاث مربوطات تحت الظلّة غرب الكوخ", "kennel", w => count(w, "g") >= GOALS.dogs, { goal: GOALS.dogs, have: w => count(w, "g") }),
+  S("pods", "اجمع ثمر العرديب", "تحت أشجار العرديب في الخلاء شمال الكوخ، حزمة ثمر تحت كل شجرة", "pods", w => count(w, "j") >= GOALS.pods, { goal: GOALS.pods, have: w => count(w, "j") }),
+  S("door", "غنِّ أغنية الباب", "فاطمة أقفلت الباب. قف عند الباب وغنِّ أغنيتك", "door", w => total(w, "zdoor") >= 1),
   S("prints", "تفحّص الآثار حول الكوخ", "آثار غريبة خلف الكوخ، قرب جذع العرديب", "prints", w => count(w, "f") >= GOALS.prints, { goal: GOALS.prints, have: w => count(w, "f") }),
-  S("smith", "اذهب إلى الحدّاد بخيت", "دكّان الحدّاد في الحِلّة الصغيرة شرق الكوخ", "smith", w => total(w, "zsmith") >= 1),
-  S("warn", "غيّرا كلمة السرّ", "عُد إلى فاطمة وأخبرها بما عرفت", "sister", w => total(w, "zwarn") >= 1),
-  S("hide", "اكمن مع الكلاب", "اختبئ خلف الشجيرات شرق بوابة الفناء، والكلاب معك", "hide", w => total(w, "zhide") >= 1),
-  S("chase", "أطلق الكلاب على الغول", "حين يقترب الغول من الباب، صفّر بالصفّارة", "door", w => total(w, "zchase") >= GOALS.chase, { goal: GOALS.chase, have: w => total(w, "zchase") }),
+  S("smith", "اذهب إلى الحدّاد", "دكّان الحدّاد في الحِلّة الصغيرة شرق الكوخ", "smith", w => total(w, "zsmith") >= 1),
+  S("home", "ارجع إلى البيت وغنِّ لفاطمة", "الليل قريب. قف عند باب الكوخ وغنِّ أغنيتك", "door", w => total(w, "zhome") >= 1),
+  S("zeer", "اشرب من الزير", "أنت عطشان بعد المشوار. الزير الكبير والقرعة في الفناء غرب الباب", "zeer", w => total(w, "zzeer") >= 1),
+  S("chase", "نادِ كلباتك بأسمائها", "الغول ممسك بيدك! نادِ ثلاث مرات: عرديب، ساسو، نمرة", "zeer", w => total(w, "zchase") >= GOALS.chase, { goal: GOALS.chase, have: w => total(w, "zchase") }),
   S("rebab", "الصباح: عُد إلى فاطمة", "فاطمة تنتظرك في الفناء", "sister", w => total(w, "zend") >= 1),
 ];
 export const INTRO = [
   { who: "grandma", t: "حجيتكم ما بجيتكم…", reply: "خيرًا جانا وجاكم" },
-  { who: "grandma", t: "كان في الخلاء شجرة عرديب كبيرة اسمها عرديب ساسو، تحتها كوخ يسكنه أخ وأخته: محمد الشاطر وفاطمة." },
-  { who: "grandma", t: "وكان محمد صيّادًا، عنده ثلاثة كلاب سلوقية سريعة، وفاطمة تقفل الباب حتى يرجع، ولا تفتح إلا لأغنيتهما." },
-  { who: "grandma", t: "وفي الجبل الأسود القريب غولٌ ماكر، يحوم حول الكوخ ويتسمّع…" },
+  { who: "grandma", t: "كان محمد الشاطر يسكن مع أخته فاطمة في الخلاء، بعيدًا عن الناس." },
+  { who: "grandma", t: "وكان صيّادًا يخرج قبل صياح الديك، ومعه ثلاث كلبات قويّات: عرديب، وساسو، ونمرة." },
+  { who: "grandma", t: "وفاطمة تقفل الباب حتى يرجع، ولا تفتح إلا إذا غنّى لها أغنيته." },
+  { who: "grandma", t: "وقريبًا منهما غولٌ صوته غليظ قبيح، سمع الأغنية من وراء الشجر وحفظها…" },
   { who: "grandma", t: "وأنتم الليلة محمد الشاطر. تعالوا ندخل الحكاية." },
 ];
 export function outro() {
   return [
-    { who: "grandma", t: "ورجع الأمان إلى عرديب ساسو، وصار محمد يعزف الربابة تحت الشجرة كل مساء." },
-    { who: "grandma", t: "وتعلّم الحدّاد أن السكوت عن الشرّ خوفًا يفتح للشرّ بابًا." },
-    { who: "grandma", t: "والحكمة يا أحبابي: لا تفتحوا الباب للغريب ولو حفظ كلامكم؛ فالكلام يُسرق… والقلوب لا تُسرق." },
+    { who: "grandma", t: "وعاش محمد وفاطمة في أمان مع عرديب وساسو ونمرة، وصار محمد يعزف ربابته صباحًا ومساءً." },
+    { who: "grandma", t: "وصارت بينه وبين فاطمة كلمة سرّ بعد الأغنية، لا يعرفها أحد غيرهما." },
+    { who: "grandma", t: "والحكمة يا أحبابي: لا تفتحوا الباب لصوتٍ جميل حتى تعرفوا صاحبه. ومن غلبه الخوف فليقل الحقيقة، فالأهل يسامحون." },
     { who: "grandma", t: "وانتهت الحُجوة… وانحترت وانبترت في جُحر الصغيّر فينا!", act: "clap" },
   ];
 }
 const SCENES = {
   sister: [
-    { who: "sister", t: "يا محمد يا أخي، الصيد قليل هذه الأيام. خذ الكلاب واجمع لنا ثمر العرديب من الخلاء." },
-    { who: "sister", t: "وأنا أقفل الباب، ولا أفتح إلا لمن يغنّي أغنيتنا: «" + SONG + "»." },
-    { who: "me", t: "احفظيها في قلبك يا فاطمة، ولا تفتحي لصوتٍ غير صوتي." },
+    { who: "sister", t: "يا محمد يا أخي، الصيد قليل هذه الأيام. خذ الكلبات واجمع لنا ثمر العرديب من الخلاء." },
+    { who: "sister", t: "وأنا أقفل الباب، ولا أفتح إلا إذا غنّيتَ لي: «" + SONG + "»." },
+    { who: "me", t: "احرسي البيت يا فاطمة، ولا تفتحي لصوتٍ غير صوتي." },
   ],
   door: [{ who: "me", t: "(تقف عند الباب وتغنّي…)", choose: [["right", SONG], ["w1", "يا ناس البيت، أنا الضيف الغريب… افتحوا الباب للعطشان"], ["w2", "طق طق يا باب، جيت من السوق… معاي سكّر وشاي"]] }],
-  wrong: [{ who: "sister", t: "هذا ليس كلام أخي! لن أفتح الباب." }],
+  wrong: [{ who: "sister", t: "هذا ليس كلام أخي. لن أفتح الباب." }],
   open: [
-    { who: "sister", t: "أخي! صوتك وكلامك!", act: "cheer" },
-    { who: "sister", t: "لكن اسمع: البارحة جاء صوتٌ خشن كالحجر، يغنّي أغنيتنا نفسها. عرفتُ أنه ليس أنت، فلم أفتح.", act: "think" },
-    { who: "me", t: "صوتٌ خشن يعرف أغنيتنا؟ سأنظر حول البيت." },
+    { who: "sister", t: "أخي! صوتك وكلامك.", act: "cheer" },
+    { who: "sister", t: "اسمع ما جرى. البارحة جاء صوتٌ غليظ يقول: فوطنه يو فوطنه، افتحي البوب، لمحومد الأربوب!", act: "think" },
+    { who: "sister", t: "فقلتُ له: فوت! حسّك حسّ حمار، وحسّ محمد أخوي جرسًا نقّار!", act: "cheer" },
+    { who: "me", t: "صوتٌ غليظ يعرف أغنيتي؟ سأنظر حول البيت." },
+    { who: "sister", t: "والكلبات تعبت معك اليوم. سأربطها تحت الظلّة بسلاسلها السبع حتى ترتاح.", fx: "tie" },
   ],
-  prints: [{ who: "narr", t: "آثار أقدامٍ ضخمة بمخالب… آثار غول! تدور حول الكوخ، ثم تمضي إلى طريق الحِلّة، نحو دكّان الحدّاد." }],
+  prints: [
+    { who: "narr", t: "آثار أقدامٍ ضخمة بمخالب… آثار غول. وبينها قشور خنافس مقروشة." },
+    { who: "narr", t: "تدور الآثار حول الكوخ، ثم تمضي إلى طريق الحِلّة، نحو دكّان الحدّاد." },
+  ],
   smith: [
     { who: "smith", t: "يا ولدي… أعرف لماذا جئت.", act: "think" },
-    { who: "smith", t: "جاءني الغول البارحة بالليل، وقال: «اِبرد لي لساني حتى يصير صوتي ناعمًا مثل صوت محمد». فخفتُ وفعلت." },
-    { who: "smith", t: "أخطأتُ حين سكتُّ خوفًا. خذ هذه الصفّارة من الحديد: صفيرها يوقظ الكلاب ويُرعب الغول.", fx: "whistle" },
-    { who: "smith", t: "وغيّروا كلمة السرّ. الغول يحفظ الأغنية، لكنه لا يعرف ما في قلوبكم." },
+    { who: "smith", t: "جاءني الغول وصاح: هم هم يا حدّاد، يا تطرق لي حسّي يا آكلك! فخفتُ، وطرقتُ صوته حتى صار يرنّ كالجرس." },
+    { who: "smith", t: "وقلتُ له: لا تأكل خنفساء ولا حشرة، وإلا فسد صوتك. فخرج… وقرش أول خنفساء رآها.", act: "shrug" },
+    { who: "smith", t: "ورجع غاضبًا فطرقتُه مرة ثانية، فأكل ضبًّا كبيرًا. واليوم طرقتُه للمرة الثالثة… وأخاف أنه يصبر هذه المرة." },
+    { who: "smith", t: "أخطأتُ حين سكتّ. ارجع إلى أختك بسرعة، وإن ضاق بك الحال فنادِ كلباتك بأسمائها. هي تعرف صوتك." },
   ],
-  warn: [
-    { who: "me", t: "يا فاطمة، الغول حفظ أغنيتنا، والحدّاد برد لسانه فصار صوته ناعمًا." },
-    { who: "sister", t: "يا ساتر! إذن الليلة لا أفتح لأحد، حتى لو غنّى أغنيتنا. ومن كان أخي فليقل بعدها: «والكلاب معاي»." },
-    { who: "me", t: "وأنا أكمن مع الكلاب خلف الشجيرات. نامي مطمئنة." },
-    { who: "narr", t: "وغابت الشمس، وطلع القمر فوق عرديب ساسو…", fx: "night" },
+  home: [
+    { who: "narr", t: "وغابت الشمس، وطلع القمر، ووصلتَ إلى الباب متعبًا…", fx: "night" },
+    { who: "me", t: SONG },
+    { who: "sister", t: "أ… أهلًا يا أخي. ادخل.", fx: "opendoor", act: "think" },
+    { who: "narr", t: "كانت فاطمة ترتجف، ولا تنظر في عينيك." },
+    { who: "me", t: "إني عطشان يا فاطمة. أين الماء؟" },
+    { who: "narr", t: "فأشارت بيدها إلى الزير… ولم تقل شيئًا." },
   ],
-  ghoul: [
-    { who: "ghoul", t: "(بصوتٍ ناعم) " + SONG },
-    { who: "sister", t: "إن كنتَ أخي فقل الكلمة الثانية!" },
-    { who: "ghoul", t: "الكلمة… الثانية؟ أيّ كلمة؟", act: "roar" },
-    { who: "narr", t: "الآن! صفّر بالصفّارة وأطلق الكلاب!" },
+  zeer: [
+    { who: "ghoul", t: "هم فيك! أنا الغول الجلجول!", fx: "jar" },
+    { who: "me", t: "كدى يا فاطنة؟ لماذا لم تخبريني؟" },
+    { who: "sister", t: "سامحني يا أخي! غنّى بصوتٍ مثل صوتك ففتحتُ له، ثم خوّفني فسكتّ.", act: "shrug" },
+    { who: "me", t: "يابا الغول، خلّني أقول كلمة والا كلمتين." },
+    { who: "ghoul", t: "قول… كلمتين بس، وبعدها أشوف شغلي معاك." },
   ],
-  back: [{ who: "narr", t: "رجع الغول يتسلّل نحو الباب… صفّر مرة أخرى!" }],
+  call0: [
+    { who: "me", t: "عرديب! ساسو! نمرة! الليلة صاحبكن أكلوه!", fx: "call" },
+    { who: "narr", t: "لم تسمعك الكلبات… نادِ مرة أخرى." },
+  ],
+  call1: [
+    { who: "me", t: "عرديب! ساسو! نمرة! قطّاعة السلاسل! الليلة صاحبكن أكلوه!", fx: "call" },
+    { who: "narr", t: "صلّت السلاسل تحت الظلّة… نادِ بأعلى صوتك.", fx: "chains" },
+  ],
+  call2: [
+    { who: "me", t: "عرديب! ساسو! نمرة! قطّاعة السبع سلاسل! الليلة صاحبكن أكلوه!", fx: "call" },
+    { who: "narr", t: "انقطعت السلاسل السبع! هو هو هو هو!", fx: "dogs" },
+  ],
   gone: [
-    { who: "narr", t: "وجرى الغول وراء الجبل الأسود، والكلاب تنبح خلفه، ولم يرجع إلى عرديب ساسو أبدًا." },
+    { who: "narr", t: "وجرى الغول وراء الجبل الأسود والكلبات خلفه، ولم تترك منه إلا خصلة شعر، ولم يرجع أبدًا." },
+    { who: "narr", t: "وكانت حدأةٌ تتفرّج من فوق الشجرة، فنبحت عليها الكلبات فطارت محتارة، وسقطت منها ريشة." },
     { who: "narr", t: "وطلع الصباح…", fx: "morning" },
   ],
   end: [
-    { who: "sister", t: "يا أخي الشاطر! نمتُ آمنة، وسمعتُ الكلاب تطرده حتى الجبل.", act: "cheer" },
-    { who: "me", t: "الصفّارة والكلاب والحدّاد… والأهم أنكِ لم تفتحي يا فاطمة." },
-    { who: "narr", t: "وقطع محمد عودًا من العرديب، وشدّ عليه وترًا، فصنع ربابة…", fx: "rebab" },
-    { who: "sister", t: "اعزف يا أخي، اليوم فرح!", party: true },
+    { who: "sister", t: "سامحني يا محمد. خفتُ وغلطتُ، وكان يجب أن أخبرك من أول كلمة.", act: "think" },
+    { who: "me", t: "الخوف يغلب أحيانًا يا فاطمة. أنتِ أختي، والمهم أن نقول الحقيقة لبعضنا." },
+    { who: "narr", t: "وصنع محمد ربابةً بثلاثة أوتار: وترٌ من خصلة الغول، ووترٌ من ضفيرة فاطمة، ووترٌ ربطه بريشة الحدأة.", fx: "rebab" },
+    { who: "narr", t: "قال وتر الغول: جابتني الجرية الشديدة، كنت أحسبها لغف مديدة." },
+    { who: "narr", t: "وقال وتر فاطمة: يا محمد شن سويت؟ إنت قلت لي احرسي البيت." },
+    { who: "narr", t: "وقال وتر الحدأة: جيت أتفرّج فرّجوني، شالوا ريشي وحيّروني." },
+    { who: "sister", t: "اعزف يا أخي، اليوم فرح.", act: "cheer", party: true },
   ],
 };
-export const NAMES = { ghoul: "الغول", dog0: "سهم", dog1: "بركة", dog2: "عنتر" };
-const DOGS = [["سهم", 0xc9a06a], ["بركة", 0xeee2cc], ["عنتر", 0x4a3426]];
+export const NAMES = { ghoul: "الغول", dog0: "عرديب", dog1: "ساسو", dog2: "نمرة" };
+const DOGS = [["عرديب", 0x7a4526], ["ساسو", 0xeee2cc], ["نمرة", 0xd0a25c]];
 const PRINTS = [[-3.6, -1.8, 0.4], [-1.0, -3.2, 1.2], [2.2, -3.0, 2.0]];
 
 export function createTale(ctx) {
@@ -99,15 +126,29 @@ export function createTale(ctx) {
   const st = () => STEPS[G.step]?.id;
   const done = () => { ctx.applyWorld(); ctx.pushNet(true); };
 
+  // the zeer: one great clay jar, tall enough for a ghoul to crouch in, a wooden lid and a drinking gourd on a stone
+  function bigJar() {
+    const g = new THREE.Group(), clay = new THREE.MeshStandardMaterial({ color: 0xb4663c, roughness: 0.85, side: THREE.DoubleSide }), wet = new THREE.MeshStandardMaterial({ color: 0x8e4c2c, roughness: 0.6, side: THREE.DoubleSide });
+    const prof = [[0.36, 0], [0.62, 0.22], [0.78, 0.6], [0.8, 0.95], [0.72, 1.25], [0.64, 1.4], [0.7, 1.5]].map(([x, y]) => new THREE.Vector2(x, y));
+    g.add(new THREE.Mesh(new THREE.LatheGeometry(prof.slice(0, 4), 28), wet), new THREE.Mesh(new THREE.LatheGeometry(prof.slice(3), 28), clay));
+    const lid = new THREE.Group(), l = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.05, 24), new THREE.MeshStandardMaterial({ color: 0x8a5e34, roughness: 0.9 })), k = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), l.material); k.position.y = 0.06; lid.add(l, k); lid.position.y = 1.53; g.add(lid); g.userData.lid = lid;
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.34, 12), new THREE.MeshStandardMaterial({ color: 0x9a8a78, roughness: 1 })); st.position.set(0.95, 0.17, 0.45); g.add(st);
+    const gourd = new THREE.Mesh(new THREE.SphereGeometry(0.15, 16, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc98a3e, roughness: 0.6, side: THREE.DoubleSide })); gourd.position.set(0.95, 0.49, 0.45); g.add(gourd);
+    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g;
+  }
+  // the crunched shells of the beetles the ghoul could not resist
+  function shells(g) { const m = new THREE.MeshStandardMaterial({ color: 0x1d1a22, roughness: 0.3, metalness: 0.3 }); for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 6, i, 2.6, 0, Math.PI / 2), m); b.scale.y = 0.7; b.position.set(Math.cos(i * 2.4) * 0.45, 0.01, Math.sin(i * 2.4) * 0.3); b.rotation.set(0.3, i, 0.2); g.add(b); } }
+
   /* ---------- build ---------- */
   T.build = async world => {
     T.world = world;
-    world.pods.forEach(p => addItem(p.userData.id, "t", p));
-    PRINTS.forEach(([x, z, r], i) => { const g = prints(true); g.position.set(TAM.hut.x + x, ctx.hY(TAM.hut.x + x, TAM.hut.z + z) + 0.01, TAM.hut.z + z); g.rotation.y = r; scene.add(g); addItem("f" + i, "f", g); });
+    world.pods.forEach((p, i) => addItem("j" + i, "j", p));
+    PRINTS.forEach(([x, z, r], i) => { const g = prints(true); shells(g); g.position.set(TAM.hut.x + x, ctx.hY(TAM.hut.x + x, TAM.hut.z + z) + 0.01, TAM.hut.z + z); g.rotation.y = r; scene.add(g); addItem("f" + i, "f", g); });
+    T.jar = bigJar(); T.jar.position.set(ZEER.x, ctx.hY(ZEER.x, ZEER.z) - 0.04, ZEER.z); scene.add(T.jar); COLLIDERS.push({ x: ZEER.x, z: ZEER.z, r: 0.85 });
     // the three hounds tied under the shade
     DOGS.forEach(([name, col], i) => {
-      const d = new Dog(); d.root.traverse(o => { if (o.isMesh && o.material.color?.getHex() === 0xc9a06a) { o.material = o.material.clone(); o.material.color.set(col); } });
-      const o = { d, i, name, x: TAM.kennel.x - 1 + i, z: TAM.kennel.z + 0.2, yaw: Math.PI, sp: 0, follow: -1 }; scene.add(d.root); T.dogs.push(o);
+      const d = new Dog(); d.root.scale.setScalar(1.3); d.root.traverse(o => { if (o.isMesh && o.material.color?.getHex() === 0xc9a06a) { o.material = o.material.clone(); o.material.color.set(col); } });
+      const o = { d, i, name, x: TAM.kennel.x - 1 + i, z: TAM.kennel.z + 0.2, yaw: Math.PI, sp: 0, follow: -1 }; o.home = V3(o.x, o.z); scene.add(d.root); T.dogs.push(o);
     });
     T.ghoul = new Ghoul({ kid: !!ctx.settings?.kid }); scene.add(T.ghoul.root);
     T.g = { x: TAM.lair.x, z: TAM.lair.z, yaw: 0, sp: 0, mode: "away", path: [], state: "idle", k: 0 };
@@ -149,39 +190,46 @@ export function createTale(ctx) {
         const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw), back = 1.5 + (o.follow === 1 ? 0.6 : 0), side = (o.follow - 1) * 1.1, tx = P.x - fx * back + fz * side, tz = P.z - fz * back - fx * side, far = Math.hypot(tx - o.x, tz - o.z);
         o.stuckT = far > 5 && o.sp < 0.8 ? (o.stuckT || 0) + dt : 0; if (far > 20 || o.stuckT > 1.5) { [o.x, o.z] = ctx.collide(tx, tz, tx - fx, tz - fz, 0.3); o.stuckT = 0; o.sp = 0; }
         walkTo(o, tx, tz, dt, far > 4 ? 3.6 : Math.max(1.2, P.sp * 1.1), 0.5, 0.3);
+      } else if (o.back) { // walking home to the shade to be tied
+        o.stuckT = o.sp < 0.4 ? (o.stuckT || 0) + dt : 0; const d = walkTo(o, o.home.x, o.home.z, dt, 2.2, 0.2, 0.3);
+        if (d < 0.35 || o.stuckT > 1.5) { o.x = o.home.x; o.z = o.home.z; o.yaw = Math.PI; o.back = false; o.sp = 0; }
       } else o.sp *= 0.9;
-      o.d.lying = o.follow < 0 && !o.chase && !G.world.got["g" + o.i];
+      o.d.lying = o.follow < 0 && !o.chase && !o.back;
       o.d.root.position.set(o.x, ctx.hY(o.x, o.z), o.z); o.d.root.rotation.y = o.yaw; o.d.update(dt, o.sp);
     }
   }
 
-  /* ---------- the ghoul: creeps to the door, sings, flees from the hounds, creeps back ---------- */
-  const DOOR = () => V3(TAM.door.x, TAM.door.z + 1.6), APPROACH = () => [V3(-13, -2), V3(-11, 8), V3(-6.5, 16.5), V3(0, 15.5), DOOR()];
+  /* ---------- the ghoul: hidden in the zeer, holds Mohammed by the hand, then flees from the hounds ---------- */
   function stepGhoul(dt, P) {
     const g = T.g, Gh = T.ghoul; Gh.root.visible = g.mode !== "away" && g.mode !== "gone";
+    const lid = T.jar.userData.lid, wob = st() === "zeer" ? Math.max(0, Math.sin(ctx.time() * 2.2)) * 0.05 : 0; // the lid stirs: somebody is in there
+    if (g.mode === "away") { lid.rotation.z = wob * Math.sin(ctx.time() * 19); lid.position.y = 1.53 + wob * 0.6; return; }
+    lid.position.set(-1.05, 0.68, 0.1); lid.rotation.z = 1.25; // thrown aside, leaning on the jar
     if (!Gh.root.visible) return;
-    let state = "idle";
-    if (g.mode === "approach" || g.mode === "return") { state = "walk"; if (runPath(g, dt, g.mode === "return" ? 2.0 : 2.4)) { g.mode = "door"; g.yaw = Math.PI; if (!T.sangOnce) { T.sangOnce = true; ctx.say(SCENES.ghoul); } else if (st() === "chase") { sfx.roar?.(0.4); ctx.say(SCENES.back); } } }
-    else if (g.mode === "flee") { state = "flee"; if (runPath(g, dt, 4.6)) { T.dogs.forEach(o => { o.chase = false; }); if (total(G.world, "zchase") >= GOALS.chase) { g.mode = "gone"; ctx.say(SCENES.gone); } else { g.mode = "wait"; g.waitT = 2.2; sfx.roar?.(0.6); } } }
-    else if (g.mode === "wait") { state = "roar"; g.k = 1 - g.waitT / 2.2; g.waitT -= dt; if (g.waitT <= 0) { g.mode = "return"; const r = g.retreat; g.path = r === 2 ? [V3(-11, 8), V3(-6.5, 16.5), V3(0, 15.5), V3(0, 12.5)] : [V3(-11, 8), V3(-6.5, 16.5), V3(0, 15.5), V3(0, 12.5)]; } }
-    else if (g.mode === "door") { state = "idle"; g.yaw = Math.PI; }
-    Gh.root.position.set(g.x, ctx.hY(g.x, g.z), g.z); Gh.root.rotation.y = g.yaw; Gh.update(dt, state, g.k || 0, g.sp);
+    let state = "idle", lift = 0;
+    if (g.mode === "jar") { g.k = Math.min(1, g.k + dt * 1.6); lift = -1.9 * (1 - g.k) ** 2; state = g.k < 1 ? "roar" : "idle"; turnTo(g, Math.atan2(P.x - g.x, P.z - g.z), dt, 3); }
+    else if (g.mode === "scared") { state = "roar"; g.k += dt / 1.8; g.x = ZEER.x; if (g.k >= 1) { g.mode = "flee"; g.path = [V3(-1.5, 12), V3(0, 15.5), V3(-11, 9), V3(-5, -30), V3(-4, -62)]; sfx.roar?.(0.7); } }
+    else if (g.mode === "flee") { state = "flee"; if (runPath(g, dt, 4.6)) { T.dogs.forEach(o => { o.chase = false; }); g.mode = "gone"; ctx.say(SCENES.gone); } }
+    Gh.root.position.set(g.x, ctx.hY(g.x, g.z) + lift, g.z); Gh.root.rotation.y = g.yaw; Gh.update(dt, state, g.mode === "flee" ? 0 : g.k * 0.8, g.sp);
   }
-  function whistle() {
-    const g = T.g, k = total(G.world, "zchase"); if (k >= GOALS.chase) return;
-    sfx.whistle(); ctx.me.emote?.("wave"); ctx.shake(0.15); ctx.vibrate(60);
-    bump(G.world, "zchase", ctx.pid); const n = k + 1; g.retreat = k;
-    g.mode = "flee"; sfx.roar?.(0.8);
-    g.path = n >= GOALS.chase ? [V3(0, 15.5), V3(-11, 8), V3(-4, -30), V3(-4, -62)] : [V3(0, 15.5), V3(-11, 8), TAM.retreat[k].clone()];
-    T.dogs.forEach(o => { o.chase = true; });
-    floatText(n >= GOALS.chase ? "هرب الغول إلى غير رجعة!" : "جرى الغول والكلاب وراءه! " + toAr(n) + " / " + toAr(GOALS.chase)); done();
+  // one call by name; the third breaks the chains
+  function call() {
+    const k = total(G.world, "zchase"); if (k >= GOALS.chase || T.calling) return; T.calling = true; holdCam();
+    ctx.say(SCENES["call" + k], () => { T.calling = false; ctx.cine(null); if (total(G.world, "zchase") > k) return; bump(G.world, "zchase", ctx.pid); floatText(k + 1 >= GOALS.chase ? "جاءت الكلبات!" : "النداء " + toAr(k + 1) + " / " + toAr(GOALS.chase)); done(); });
   }
+  function holdCam() { const P = ctx.player, dx = P.x - ZEER.x, dz = P.z - ZEER.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, y = ctx.hY(ZEER.x, ZEER.z); ctx.cine({ from: new THREE.Vector3(ZEER.x + ux * 4.4 + uz * 2.2, y + 1.9, ZEER.z + uz * 4.4 - ux * 2.2), look: new THREE.Vector3(ZEER.x + ux * 0.5, y + 1.4, ZEER.z + uz * 0.5) }); }
+  function release() { const g = T.g; if (g.mode !== "jar") return; g.mode = "scared"; g.k = 0; T.dogs.forEach(o => { o.back = false; o.follow = -1; o.chase = true; }); sfx.bark(1); }
 
   /* ---------- scene effects ---------- */
   T.fx = fx => {
-    if (fx === "whistle") { G.inv.whistle = 1; ctx.updateInv(); sfx.whistle(0.5); }
-    if (fx === "night") { ctx.night(true); T.npcs.sister.hidden = true; }
-    if (fx === "morning") { ctx.night(false); T.npcs.sister.hidden = false; T.dogs.forEach(o => { o.chase = false; o.follow = o.i; }); }
+    if (fx === "tie") T.dogs.forEach(o => { o.follow = -1; o.back = true; });
+    if (fx === "night") { ctx.night(true); T.dark = true; T.npcs.sister.hidden = true; }
+    if (fx === "opendoor") { sfx.creak?.(1); T.npcs.sister.hidden = false; }
+    if (fx === "jar") { const g = T.g; g.mode = "jar"; g.k = 0; g.x = ZEER.x; g.z = ZEER.z; T.held = true; sfx.roar?.(0.6); ctx.shake(0.3); ctx.vibrate(90); }
+    if (fx === "call") { ctx.me.emote?.("cheer"); }
+    if (fx === "chains") { for (let i = 0; i < 7; i++) sfx.tone(1900 + (i % 3) * 260, 0.12, { type: "triangle", vol: 0.1, at: i * 0.13, filter: ["bandpass", 2200, 5] }); sfx.bark(0.4); }
+    if (fx === "dogs") release();
+    if (fx === "morning") { ctx.night(false); T.dark = false; T.npcs.sister.hidden = false; T.dogs.forEach(o => { o.chase = false; o.follow = o.i; }); }
     if (fx === "rebab") sfx.melody(["D4", "E4", "F#4", "A4", "B4", "A4", "F#4", "E4", "D4", null, "A4", "B4", "D5", "B4", "A4"], [0.3, 0.3, 0.3, 0.45, 0.3, 0.3, 0.3, 0.3, 0.6, 0.15, 0.3, 0.3, 0.45, 0.3, 0.9], { vol: 0.32 });
   };
 
@@ -191,50 +239,53 @@ export function createTale(ctx) {
     const talkTo = (key, label, act, r = 2.4) => { const n = npc[key]; if (n && !n.hidden) out.push({ pos: V3(n.x, n.z), r, label, icon: "talk", act }); };
     if (s === "sister") talkTo("sister", "تحدّث مع فاطمة", () => ctx.say(SCENES.sister, () => { bump(G.world, "zsis", ctx.pid); npc.sister.hidden = true; done(); }));
     if (s === "dogs") T.dogs.forEach(o => { if (G.world.got["g" + o.i]) return; out.push({ pos: V3(o.x, o.z), r: 1.6, label: "فُكّ «" + o.name + "»", icon: "hand", act: () => { ctx.crouch(0.9); P.face = V3(o.x, o.z); P.doWork(0.8); setTimeout(() => { G.world.got["g" + o.i] = 1; o.follow = count(G.world, "g") - 1; sfx.bark(0.7); floatText("«" + o.name + "» معك " + toAr(count(G.world, "g")) + " / " + toAr(GOALS.dogs)); done(); }, 700); } }); });
-    if (s === "pods") for (const it of items) if (it.kind === "t" && !G.world.got[it.id]) out.push({ pos: it.pos, r: 1.4, label: "اجمع ثمر العرديب", icon: "hand", act: () => { ctx.crouch(0.8); P.face = it.pos; P.doWork(0.8); setTimeout(() => { G.world.got[it.id] = 1; sfx.pick(); floatText("ثمر " + toAr(Math.min(GOALS.pods, count(G.world, "t"))) + " / " + toAr(GOALS.pods)); done(); }, 500); } });
+    if (s === "pods") for (const it of items) if (it.kind === "j" && !G.world.got[it.id]) out.push({ pos: it.pos, r: 1.4, label: "اجمع ثمر العرديب", icon: "hand", act: () => { ctx.crouch(0.8); P.face = it.pos; P.doWork(0.8); setTimeout(() => { G.world.got[it.id] = 1; sfx.pick(); floatText("ثمر " + toAr(Math.min(GOALS.pods, count(G.world, "j"))) + " / " + toAr(GOALS.pods)); done(); }, 500); } });
     if (s === "door") out.push({ pos: TAM.door, r: 2.4, label: "غنِّ أغنية الباب", icon: "talk", act: () => { P.face = V3(TAM.hut.x, TAM.hut.z); ctx.say(SCENES.door, ch => { if (ch !== "right") { sfx.thud?.(0.2); ctx.say(SCENES.wrong); return; } sfx.creak?.(1); npc.sister.hidden = false; ctx.say(SCENES.open, () => { bump(G.world, "zdoor", ctx.pid); done(); }); }); } });
     if (s === "prints") for (const it of items) if (it.kind === "f" && !G.world.got[it.id]) out.push({ pos: it.pos, r: 1.5, label: "تفحّص الأثر", icon: "eye", act: () => { ctx.crouch(1.0); P.face = it.pos; setTimeout(() => { G.world.got[it.id] = 1; const n = count(G.world, "f"); floatText(n >= GOALS.prints ? "آثار غول!" : "أثر " + toAr(n) + " / " + toAr(GOALS.prints)); done(); if (n >= GOALS.prints) ctx.say(SCENES.prints); }, 700); } });
     if (s === "smith") talkTo("smith", "تحدّث مع الحدّاد", () => ctx.say(SCENES.smith, () => { bump(G.world, "zsmith", ctx.pid); done(); }));
-    else if (npc.smith) talkTo("smith", "تحدّث", () => ctx.say([{ who: "smith", t: total(G.world, "zsmith") ? "الله يحفظكم يا ولدي. الصفّارة معك؟" : "أهلًا يا ولد الصيّاد." }]));
-    if (s === "warn") talkTo("sister", "تحدّث مع فاطمة", () => ctx.say(SCENES.warn, () => { bump(G.world, "zwarn", ctx.pid); done(); }));
-    if (s === "chase" && ["door", "return"].includes(T.g.mode) && Math.hypot(T.g.x - TAM.door.x, T.g.z - TAM.door.z) < 14) out.push({ pos: V3(P.x, P.z), r: 99, label: "صفّر وأطلق الكلاب", icon: "hand", act: whistle });
-    if (s === "rebab") talkTo("sister", "تحدّث مع فاطمة", () => { const A = npc.sister; ctx.cine({ from: new THREE.Vector3(A.x + 3.4, ctx.hY(A.x, A.z) + 1.7, A.z + 4.2), look: new THREE.Vector3(A.x - 0.5, ctx.hY(A.x, A.z) + 1.0, A.z - 1) }); ctx.say(SCENES.end, () => { ctx.cine(null); bump(G.world, "zend", ctx.pid); T.party = 6; done(); }); }, 3);
+    else if (npc.smith) talkTo("smith", "تحدّث", () => ctx.say([{ who: "smith", t: total(G.world, "zsmith") ? "الله يحفظكم يا ولدي. لا تنسَ: نادِها بأسمائها." : "أهلًا يا ولد الصيّاد." }]));
+    if (s === "home") out.push({ pos: TAM.door, r: 2.4, label: "غنِّ أغنية الباب", icon: "talk", act: () => { P.face = V3(TAM.hut.x, TAM.hut.z); ctx.say(SCENES.home, () => { bump(G.world, "zhome", ctx.pid); done(); }); } });
+    if (s === "zeer") out.push({ pos: ZEER, r: 2.6, label: "اشرب من الزير", icon: "drop", act: () => {
+      const dx = P.x - ZEER.x, dz = P.z - ZEER.z, l = Math.hypot(dx, dz) || 1; P.x = ZEER.x + dx / l * 1.45; P.z = ZEER.z + dz / l * 1.45;
+      ctx.workAt(ZEER, 1.0); sfx.water(); setTimeout(() => { holdCam(); ctx.say(SCENES.zeer, () => { ctx.cine(null); bump(G.world, "zzeer", ctx.pid); done(); }); }, 900);
+    } });
+    if (s === "chase" && !T.calling && T.g.mode === "jar") out.push({ pos: V3(P.x, P.z), r: 99, label: "نادِ كلباتك", icon: "talk", act: call });
+    if (s === "rebab" && !T.dark) talkTo("sister", "تحدّث مع فاطمة", () => { const A = npc.sister; ctx.cine({ from: new THREE.Vector3(A.x + 3.4, ctx.hY(A.x, A.z) + 1.7, A.z + 4.2), look: new THREE.Vector3(A.x - 0.5, ctx.hY(A.x, A.z) + 1.0, A.z - 1) }); ctx.say(SCENES.end, () => { ctx.cine(null); bump(G.world, "zend", ctx.pid); T.party = 6; done(); }); }, 3);
     return out;
   };
   T.goalPos = () => {
     const s = st(), npc = T.npcs; if (!s) return null;
     const nearItem = k => { let b = null, bd = 1e9; for (const it of items) if (it.kind === k && !G.world.got[it.id]) { const d = Math.hypot(it.pos.x - ctx.player.x, it.pos.z - ctx.player.z); if (d < bd) { bd = d; b = it.pos; } } return b; };
-    if (s === "sister" || s === "warn" || s === "rebab") return npc.sister;
+    if (s === "sister" || s === "rebab") return npc.sister;
     if (s === "dogs") return TAM.kennel;
-    if (s === "pods") return nearItem("t");
-    if (s === "door") return TAM.door;
+    if (s === "pods") return nearItem("j");
+    if (s === "door" || s === "home") return TAM.door;
     if (s === "prints") return nearItem("f");
     if (s === "smith") return npc.smith;
-    if (s === "hide") return TAM.hide;
-    if (s === "chase") return V3(T.g.x, T.g.z);
+    if (s === "zeer" || s === "chase") return ZEER;
     return null;
   };
   T.gear = () => ({ eggs: 0, bundle: 0, bucket: 0, tool: 0, wood: 0 });
   T.apply = first => {
     const w = G.world, s = st(), npc = T.npcs; if (!npc.sister) return;
     const idx = STEPS.findIndex(x => x.id === s), past = id => idx < 0 || idx > STEPS.findIndex(x => x.id === id);
-    for (const it of items) { if (it.kind === "t") { it.obj.visible = !w.got[it.id]; it.ring.visible = s === "pods" && !w.got[it.id]; } if (it.kind === "f") it.ring.visible = s === "prints" && !w.got[it.id]; }
+    for (const it of items) { if (it.kind === "j") { it.obj.visible = !w.got[it.id]; it.ring.visible = s === "pods" && !w.got[it.id]; } if (it.kind === "f") it.ring.visible = s === "prints" && !w.got[it.id]; }
+    // another traveller may have moved the tale on: keep the ghoul and the hounds where the story has them
+    if (s === "chase" && T.g.mode === "away") { T.fx("jar"); T.g.k = 1; T.held = first; }
+    if (s === "home") npc.sister.hidden = true;
     if (first) {
-      T.dogs.forEach(o => { if (w.got["g" + o.i]) o.follow = o.i; });
+      delete G.inv.whistle;
+      if (!past("door")) T.dogs.forEach(o => { if (w.got["g" + o.i]) o.follow = o.i; });
+      if (past("chase")) T.dogs.forEach(o => { o.follow = o.i; });
       if (s === "dogs" || s === "pods" || s === "door") npc.sister.hidden = true;
-      if (past("smith")) G.inv.whistle = 1;
-      if (s === "hide" || s === "chase") { ctx.night(true); npc.sister.hidden = true; }
-      if (s === "chase") { const g = T.g; g.mode = "door"; T.sangOnce = true; g.x = DOOR().x; g.z = DOOR().z; g.yaw = Math.PI; }
-    }
+      if (s === "zeer" || s === "chase") { ctx.night(true); T.dark = true; }
+      if (s === "chase") { const P = ctx.player; P.x = ZEER.x + 0.6; P.z = ZEER.z + 1.4; }
+    } else if (past("chase") && T.g.mode === "jar") release();
   };
   T.tick = (dt, P) => {
     for (const n of Object.values(T.npcs)) stepNpc(n, dt, P);
     stepDogs(dt, P); stepGhoul(dt, P);
-    // lying in wait behind the bushes with the hounds: the ghoul comes down from the ridge
-    if (st() === "hide" && Math.hypot(P.x - TAM.hide.x, P.z - TAM.hide.z) < 2.6 && T.dogs.every(o => Math.hypot(o.x - P.x, o.z - P.z) < 6)) {
-      bump(G.world, "zhide", ctx.pid); done(); floatText("اهدأ… شيءٌ ينزل من الجبل");
-      const g = T.g; g.mode = "approach"; g.x = -16; g.z = -12; g.path = APPROACH(); sfx.roar?.(0.3);
-    }
+    P.speedK = T.held && st() === "chase" && T.g.mode === "jar" ? 0.01 : 1; // the ghoul has him by the hand
     // the forge's coals glow and the smith's hammer rings now and then
     const coal = T.world.forge.userData.coal; coal.material.emissiveIntensity = 1.2 + 0.4 * Math.sin(ctx.time() * 5) * Math.sin(ctx.time() * 1.7);
     T.hamT = (T.hamT || 2) - dt; if (T.hamT <= 0) { T.hamT = 3 + Math.random() * 4; const d = Math.hypot(P.x - TAM.forge.x, P.z - TAM.forge.z); if (d < 22) for (let i = 0; i < 3; i++) sfx.tone(1650 + i * 20, 0.18, { type: "triangle", vol: 0.06 * (1 - d / 22), at: i * 0.32, filter: ["bandpass", 1700, 6] }); }

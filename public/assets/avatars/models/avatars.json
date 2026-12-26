@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24T09:35:57.386Z",
+ "generated": "2026-12-26T21:42:02.274Z",
  "avatars": [
   {
    "id": "m-thobe-shemagh",
@@ -61,6 +61,26 @@
    "kb": 319,
    "hip": 0.707,
    "src": "Children/Male_Child_01"
+  },
+  {
+   "id": "b-atheer",
+   "kind": "boy",
+   "g": "m",
+   "file": "models/avatars/b-atheer.glb",
+   "tris": 7310,
+   "kb": 331,
+   "hip": 0.707,
+   "src": "Children/Male_Child_02"
+  },
+  {
+   "id": "g-bushra",
+   "kind": "girl",
+   "g": "f",
+   "file": "models/avatars/g-bushra.glb",
+   "tris": 6870,
+   "kb": 461,
+   "hip": 0.757,
+   "src": "Children/Female_Child_02"
   },
   {
    "id": "g-hijab-green",
@@ -168,7 +188,7 @@
    "g": "m",
    "file": "models/avatars/b-village.glb",
    "tris": 7310,
-   "kb": 311,
+   "kb": 309,
    "hip": 0.707,
    "src": "Children/Male_Child_02"
   },

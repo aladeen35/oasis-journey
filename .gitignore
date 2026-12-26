@@ -9,3 +9,4 @@ android/app/build/
 android/keystore.properties
 *.jks
 *.keystore
+tools/node_modules/
