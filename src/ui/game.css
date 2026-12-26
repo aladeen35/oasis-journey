@@ -173,3 +173,10 @@ body:is(.story,.talking) :is(#quest,#miniBox,#joy,#inv,#act,#team,#menuBtn,#figh
 .drums button{border-radius:50%;background:radial-gradient(circle at 45% 38%,#f3e2bb,#cfae76);color:#5a2d16;flex:0 1 158px;margin:auto;aspect-ratio:1;height:auto;box-shadow:0 0 0 8px #a8532f}.drums .hit{animation:thump .18s}
 @keyframes twang{0%,40%,80%{transform:translateX(3px)}20%,60%{transform:translateX(-3px)}}@keyframes thump{50%{transform:scale(.94)}}
 body:has(#playBox:not(.hidden)) :is(#joy,#act,#miniBox,#toolBtn){display:none!important}
+@media (max-height:560px){#toasts{top:calc(134px + var(--sa-t))}}
+/* a phone held sideways: brand and play button on one side, the tales on the other */
+@media (max-height:560px) and (min-width:640px){
+.tab[data-tab=home]{display:grid;grid-template-columns:minmax(290px,2fr) 3fr;grid-template-rows:1fr auto auto auto 1fr;gap:4px 14px;padding:6px 14px;align-items:center;justify-items:center}
+.logoH{grid-area:1/1;width:150px}.logoH img{width:100%;height:auto}.slogan{grid-area:2/1;margin:0;font-size:17px}.who{grid-area:3/1}.go{grid-area:4/1/6/2;padding:0;gap:6px}.go h2{font-size:24px}.go p{display:none}
+.shelf{grid-area:1/2/6/3;width:100%;min-width:0;padding:8px calc(50% - 86px)}.shelf button{flex-basis:172px;height:min(232px,62vh)}
+#tabs button{flex-direction:row;gap:8px;min-height:48px}}

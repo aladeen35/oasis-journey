@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons";
 import { her, mats, rng, stick, fbm, sstepX as sstep, COLLIDERS, WALLS, wallRect, tukul, zariba, cookPot } from "./world.js";
-import { angareeb } from "./nile.js";
+import { angareeb, canopy, leafTexture } from "./nile.js";
 
 const TAU = Math.PI * 2;
 export const WILD = {
@@ -54,9 +54,13 @@ function wmats() {
   const M = mats();
   WM = {
     rock: new THREE.MeshStandardMaterial({ map: M.rock.map, normalMap: M.rock.normalMap, color: 0xf0e0c8, roughness: 0.95 }), rockDark: new THREE.MeshStandardMaterial({ map: M.rock.map, normalMap: M.rock.normalMap, color: 0xc8b49a, roughness: 0.95 }),
-    bark: new THREE.MeshStandardMaterial({ map: canvasTex(128, 256, (g, w, h) => { g.fillStyle = "#8f8176"; g.fillRect(0, 0, w, h); const r = rng(3); for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(${60 + r() * 40},${55 + r() * 30},${50 + r() * 30},${0.2 + r() * 0.3})`; g.fillRect(r() * w, r() * h, 1 + r() * 3, 6 + r() * 30); } }, [3, 2]), roughness: 0.95 }),
+    bark: new THREE.MeshStandardMaterial({ map: canvasTex(512, 512, (g, w) => { // smooth, greyish pink skin with soft folds and old scars
+      g.fillStyle = "#a08d80"; g.fillRect(0, 0, w, w); const r = rng(3); const soft = (x, y, q, c) => { const k = g.createRadialGradient(x, y, 0, x, y, q); k.addColorStop(0, c); k.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = k; for (const dx of [-w, 0, w]) { g.setTransform(1, 0, 0, 1, dx, 0); g.fillRect(x - q, y - q, q * 2, q * 2); } g.setTransform(1, 0, 0, 1, 0, 0); };
+      for (let i = 0; i < 160; i++) soft(r() * w, r() * w, 20 + r() * 60, r() < 0.5 ? "rgba(196,172,156,.3)" : "rgba(98,78,72,.24)");
+      g.lineCap = "round"; for (let i = 0; i < 130; i++) { const x = r() * w, y = r() * w, l = 30 + r() * 110, b = (r() - 0.5) * 22; for (const [o, c] of [[0, "rgba(70,54,50,.3)"], [3, "rgba(222,200,184,.25)"]]) { g.strokeStyle = c; g.lineWidth = 1.5 + r() * 2.5; g.beginPath(); g.moveTo(x + o, y); g.quadraticCurveTo(x + b + o, y + l / 2, x + o + b * 0.3, y + l); g.stroke(); } }
+      for (let i = 0; i < 26; i++) { g.fillStyle = "rgba(74,56,52,.35)"; g.beginPath(); g.ellipse(r() * w, r() * w, 5 + r() * 9, 3 + r() * 5, 0, 0, TAU); g.fill(); } }, [3, 1]), roughness: 0.88 }),
     pod: new THREE.MeshStandardMaterial({ color: 0x9a8a62, roughness: 0.7 }),
-    leaf: new THREE.MeshStandardMaterial({ color: 0x5e7a34, roughness: 0.9, side: THREE.DoubleSide }),
+    leaf: new THREE.MeshStandardMaterial({ map: leafTexture(78, 104, 6, 28), alphaTest: 0.45, roughness: 0.9, side: THREE.DoubleSide }),
     dark: new THREE.MeshBasicMaterial({ color: 0x070504 }),
     rope: M.rope, pole: M.pole, cloth: M.cloth, straw: M.straw, clay: new THREE.MeshStandardMaterial({ color: 0xb4643a, roughness: 0.8 }),
     gold: new THREE.MeshStandardMaterial({ color: 0xd9b04a, roughness: 0.3, metalness: 0.85 }),
@@ -73,12 +77,13 @@ export function baobab(seed = 4) {
   const W = wmats(), g = new THREE.Group(), r = rng(seed);
   const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push(new THREE.Vector2(1.55 + 0.6 * Math.sin(t * Math.PI * 0.85) - 0.9 * t * t + (t < 0.06 ? (0.06 - t) * 6 : 0), t * 6.2)); }
   const trunk = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), W.bark); g.add(trunk);
-  const top = new THREE.Vector3(0, 6.0, 0), ends = [];
-  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + r() * 0.5, d = 2.6 + r() * 1.6, e = new THREE.Vector3(Math.cos(a) * d, 7.2 + r() * 1.5, Math.sin(a) * d); g.add(stick(top.clone().add(new THREE.Vector3(Math.cos(a) * 0.6, 0, Math.sin(a) * 0.6)), e, 0.34, W.bark)); ends.push(e);
-    for (let k = 0; k < 2; k++) { const e2 = e.clone().add(new THREE.Vector3((r() - 0.5) * 2.2, 0.6 + r() * 0.8, (r() - 0.5) * 2.2)); g.add(stick(e, e2, 0.13, W.bark)); ends.push(e2); } }
+  const top = new THREE.Vector3(0, 5.9, 0), ends = [];
+  // a limb: a bent tube that thins toward its end
+  const limb = (a, b, r0, r1, sag) => { const m = a.clone().lerp(b, 0.5); m.y += sag; const c = new THREE.QuadraticBezierCurve3(a, m, b), t = new THREE.TubeGeometry(c, 8, 1, 9), P = t.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < P.count; i++) { const k = Math.floor(i / 10) / 8, q = c.getPointAt(k), R = r0 + (r1 - r0) * k; v.fromBufferAttribute(P, i).sub(q).multiplyScalar(R).add(q); P.setXYZ(i, v.x, v.y, v.z); } return new THREE.Mesh(t, W.bark); };
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + r() * 0.5, d = 2.6 + r() * 1.6, e = new THREE.Vector3(Math.cos(a) * d, 7.2 + r() * 1.5, Math.sin(a) * d); g.add(limb(top.clone().add(new THREE.Vector3(Math.cos(a) * 0.3, -0.5, Math.sin(a) * 0.3)), e, 0.52, 0.2, 0.7)); ends.push(e);
+    for (let k = 0; k < 2; k++) { const e2 = e.clone().add(new THREE.Vector3((r() - 0.5) * 2.2, 0.6 + r() * 0.8, (r() - 0.5) * 2.2)); g.add(limb(e, e2, 0.19, 0.06, 0.12)); ends.push(e2); } }
   // sparse leaves on the branch ends, pods hanging on long stalks
-  const lp = []; for (const e of ends) for (let k = 0; k < 3; k++) { const p = new THREE.PlaneGeometry(0.9, 0.7); p.rotateX(-Math.PI / 2 + (r() - 0.5)); p.rotateY(r() * TAU); p.translate(e.x + (r() - 0.5), e.y + (r() - 0.3) * 0.5, e.z + (r() - 0.5)); lp.push(p); }
-  g.add(new THREE.Mesh(mergeGeometries(lp), W.leaf));
+  g.add(new THREE.Mesh(canopy(ends.map(e => [e.x, e.y + 0.25, e.z, 0.8 + r() * 0.35]), 0.42, 2.1, seed + 9), W.leaf));
   for (let i = 0; i < 12; i++) { const e = ends[Math.floor(r() * ends.length)], L = 0.4 + r() * 0.6; g.add(stick(e, e.clone().add(new THREE.Vector3(0, -L, 0)), 0.01, W.pole)); const pod = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), W.pod); pod.scale.set(1, 1.7, 1); pod.position.copy(e).add(new THREE.Vector3(0, -L - 0.2, 0)); g.add(pod); }
   // the hollow: a dark opening on the south side, big enough for two girls to hide
   const hole = new THREE.Mesh(new THREE.CircleGeometry(0.75, 20), W.dark); hole.scale.y = 1.5; hole.position.set(0, 1.05, 1.98); g.add(hole);

@@ -9,7 +9,7 @@ import { WILD, Ghoul, Hyena, ARENA_Y } from "../world/wild.js";
 import { CAST } from "../actors/cast.js";
 
 export const TALE_ID = "fatna";
-export const TALE_TITLE = "الحكاية الثانية · فاطمة السمحة والسعلوة";
+export const TALE_TITLE = "الحكاية الثانية · فاطمة السمحة";
 export const CHAPTER = "الخلاء والجبل";
 export const GOALS = { track: 8, clues: 3, untie: 4, boil: 0 };
 const S = (id, title, hint, target, done, extra = {}) => ({ id, title, hint, target, done, ...extra });
@@ -55,7 +55,7 @@ const SCENES = {
   ],
   reveal: [
     { who: "me", t: "يا حبّوبة! هذا سوار فاطمة، وهذا القادوس المكسور، وهذه آثار أقدام بمخالب تخرج من بيتك!" },
-    { who: "oldwoman", t: "هه هه… ولدٌ شاطر!", act: "think" },
+    { who: "oldwoman", t: "هه هه… يا لك من شاطر!", act: "think" },
     { who: "narr", t: "وفجأة انتفضت العجوز، وطالت يداها، ونبت لها شعر كثيف… إنها السعلوة نفسها!", fx: "transform" },
     { who: "ghoul", t: "ضحكت عليّ فاطمة بالقادوس والحبل، وهربت! لكن مريم أكلت حتى ثقلت، وهي عندي في كهف الجبل، والضباع تحرس الطريق!", fx: "roar" },
     { who: "narr", t: "وجرت السعلوة نحو الجبل… وسمعتَ همسًا خافتًا يأتي من جوف شجرة التبلدي.", fx: "run" },

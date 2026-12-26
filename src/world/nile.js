@@ -90,7 +90,7 @@ function carpetTexture() {
     g.fillStyle = "#1c2440"; g.beginPath(); g.moveTo(w / 2, 70); g.lineTo(w / 2 + 40, w / 2); g.lineTo(w / 2, w - 70); g.lineTo(w / 2 - 40, w / 2); g.closePath(); g.fill();
   });
 }
-function leafTexture(h1, h2, seed, l0 = 26) {
+export function leafTexture(h1, h2, seed, l0 = 26) {
   if (seed < 10) return canvasTex(256, 256, (g, w) => { // a spray of small leaves on twigs, round in outline
     const r = rng(seed); g.clearRect(0, 0, w, w); g.strokeStyle = "#5b4a30"; g.lineWidth = 2; g.lineCap = "round";
     for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + r() * 0.4, R = 70 + r() * 48, bx = Math.cos(a) * R, by = Math.sin(a) * R; g.beginPath(); g.moveTo(128, 128); g.quadraticCurveTo(128 + bx * 0.5 + (r() - 0.5) * 30, 128 + by * 0.5 + (r() - 0.5) * 30, 128 + bx, 128 + by); g.stroke();
@@ -341,7 +341,7 @@ export function stall(seed, goods = "onion") {
 
 /* ---------------- trees and fields ---------------- */
 // leaf clusters for a canopy: flattened spheres of crossed leaf cards, merged into one geometry
-function canopy(points, flat, size, seed) {
+export function canopy(points, flat, size, seed) {
   const r = rng(seed), parts = [], c = points.reduce((o, p) => [o[0] + p[0] / points.length, Math.min(o[1], p[1]), o[2] + p[2] / points.length], [0, 1e9, 0]), v = new THREE.Vector3();
   for (const [x, y, z, s] of points) for (let k = 0; k < 9; k++) {
     const q = size * s * (0.4 + r() * 0.22), p = new THREE.PlaneGeometry(q, q); p.rotateX(-Math.PI / 2 + (r() - 0.5) * (flat < 0.5 ? 1.3 : 2.6)); p.rotateY(r() * TAU);

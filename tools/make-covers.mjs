@@ -11,12 +11,12 @@ const C = {
   doves: { r: "doves", cam: [-5.6, 3.4, 1.5], look: [-14, -3.4, 2.9], npc: { maryamiya: [-8.7, -0.2, 0.75] } },
   bunni: { r: "bunni", cam: [-34.6, -24.6, 1.5], look: [-39.5, -33.5, 1.5], npc: { bunni: [-36.6, -27.6, 0.5] } },
   tamar: { r: "tamar", cam: [3.6, 13.6, 1.5], look: [0, 4, 1.9], npc: { sister: [1.9, 9.6, 0.4] } },
-  fatna: { r: "wild", cam: [-9.4, 9.6, 1.5], look: [-15.4, 3.6, 3], npc: { fatna: [-10.6, 6.6, 0.4], friend1: [-11.9, 6.1, 0.6], friend2: [-12.9, 6.9, 0.9] } },
+  fatna: { r: "wild", cam: [-10.0, 13.4, 1.6], look: [-11, 2, 2.9], fov: 52, npc: { fatna: [-10.4, 8.6, 0.1], friend1: [-11.8, 7.7, 0.35], friend2: [-9.1, 7.6, -0.3] } },
   dahab: { r: "dahab", cam: [-3.4, 34.6, 1.4], look: [3, 24, 1.2], npc: { dahab: [-1.6, 31.4, -0.5] } },
 };
 const b = await launch(), want = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(C), q = [...want];
 const work = async () => { for (let k; (k = q.shift());) {
-  const c = C[k], p = await open(b, U + "?q=high" + (c.r ? "&r=" + c.r : ""), { w: 480, h: 600, dsf: 1.5, mobile: false }); await p.waitForSelector("body[data-ready='1']", { timeout: 200000 }); await p.addStyleTag({ content: "#start,#hud,#fade{display:none!important}" });
+  const c = C[k], p = await open(b, U + "?q=high" + (c.r ? "&r=" + c.r : ""), { w: 512, h: 640, dsf: 1.25, mobile: false }); await p.waitForSelector("body[data-ready='1']", { timeout: 200000 }); await p.addStyleTag({ content: "#start,#hud,#fade{display:none!important}" });
   await p.evaluate(c => {
     const g = __game, cam = g.cam, W = g.W, u = cam.updateMatrixWorld.bind(cam); let busy = false;
     const hide = o => o.traverse(q => { if (q.isSprite && q.material.depthTest === false) q.visible = false; });
@@ -26,7 +26,7 @@ const work = async () => { for (let k; (k = q.shift());) {
     const tick = g.tale?.tick; const stage = () => { for (const [key, n] of Object.entries(g.tale?.npcs || {})) { const s = c.npc?.[key]; if (s) { n.hidden = false; n.x = s[0]; n.z = s[1]; n.yaw = s[2]; n.av.root.visible = true; n.av.root.position.set(s[0], W.groundAt(s[0], s[1]), s[1]); n.av.root.rotation.y = s[2]; } else if (!c.keep && Math.hypot(n.x - c.cam[0], n.z - c.cam[1]) < 5) n.av.root.visible = false; if (n.av.label) n.av.label.visible = false; hide(n.av.root); } };
     if (tick) g.tale.tick = (dt, P) => { tick.call(g.tale, dt, P); stage(); };
   }, c);
-  await p.waitForTimeout(5000); const png = out + k + ".png"; await p.screenshot({ path: png }); await p.close();
+  await p.waitForTimeout(5000); await p.evaluate(() => { window.requestAnimationFrame = () => 0; }); await p.waitForTimeout(400); const png = out + k + ".png"; await p.screenshot({ path: png, timeout: 120000 }); await p.close();
   execFileSync("python3", ["-c", "import sys;from PIL import Image,ImageEnhance as E;i=Image.open(sys.argv[1]).convert('RGB');i=E.Color(E.Contrast(i).enhance(1.05)).enhance(1.12);i.resize((640,800),Image.LANCZOS).save(sys.argv[1][:-4]+'.webp',quality=80,method=6)", png]); unlinkSync(png); console.log(k);
 } };
-await Promise.all([work(), work(), work()]); await b.close();
+await Promise.all([work(), work()]); await b.close();

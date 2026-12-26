@@ -49,7 +49,7 @@ const QT = Q ? TIER : "medium", QS = Q || { dpr: 1.5, shadows: 1024, palms: 80, 
 // which place this page shows: the oasis (training, and the storyteller's fire) or the town of the first tale
 const REG = ["nile", "wild", "doves", "tamar", "king", "bunni", "dahab", "yatim"].includes(q.get("r")) ? q.get("r") : "oasis";
 // the tales: where each one happens and its module
-const TALES = { sultan: { region: "nile", n: 1, c: "#8a5a1e", d: "عنده ثلاثة أصحاب وثلاث بيضات. ساعد ود السلطان ليعرف من هو صاحبه بحق.", mod: TALE, name: "ود السلطان", skill: "حسن الاختيار" }, fatna: { region: "wild", n: 2, c: "#5a2a4a", d: "تتبّع الأثر في الخلاء، واكشف العجوز المتنكّرة، وأنقذ مريم الصغيرة مع فاطمة الذكيّة.", mod: TALE_F, name: "فاطمة السمحة والسعلوة", skill: "الشجاعة والتسلّل" }, doves: { region: "doves", n: 3, c: "#2f6f8f", d: "سبعة ثيران وحمامة بيضاء تعرف اسمك. غنِّ لها حتى تنزل.", mod: TALE_D, name: "يا حمام يا دمام", skill: "الوفاء للأهل والغناء" }, orphan: { region: "yatim", n: 4, c: "#2f6b45", d: "خمسة ريالات فدى بها ثعبانًا وفأرًا وسمكة. والمعروف لا يضيع.", mod: TALE_O, name: "محمد اليتيم", skill: "الرحمة بالحيوان" }, tamar: { region: "tamar", n: 5, c: "#6b3a1e", d: "غولٌ حفظ أغنية الباب. نادِ كلباتك الثلاث: عرديب، ساسو، نمرة.", mod: TALE_T, name: "عرديب ساسو", skill: "الحذر والفطنة" }, king: { region: "king", n: 6, c: "#7a5a1e", d: "ملكٌ يخاف على ذهبه وغريبٌ حلو اللسان. أخرج ستّ البنات من البرج.", mod: TALE_K, name: "الملك البخيل", skill: "الكرم والصدق" }, bunni: { region: "bunni", n: 7, c: "#7a4a2a", d: "غارت منها البنات فتركنها في البحر. اتبع غناءها حتى تجدها.", mod: TALE_B, name: "أم توب بنّي", skill: "الوفاء والتسامح" }, dahab: { region: "dahab", n: 8, c: "#8a6a2a", d: "بئرٌ جفّت وآثارٌ على الرمل. تسلّل إلى الكهف والغول نائم.", mod: TALE_H, name: "أم دهيبون", skill: "الحذر واختيار الأصحاب" } };
+const TALES = { sultan: { region: "nile", n: 1, c: "#8a5a1e", d: "عنده ثلاثة أصحاب وثلاث بيضات. ساعد ود السلطان ليعرف من هو صاحبه بحق.", mod: TALE, name: "ود السلطان", skill: "حسن الاختيار" }, fatna: { region: "wild", n: 2, c: "#5a2a4a", d: "تتبّع الأثر في الخلاء، واكشف العجوز المتنكّرة، وأنقذ مريم الصغيرة مع فاطمة الذكيّة.", mod: TALE_F, name: "فاطمة السمحة", skill: "الشجاعة والتسلّل" }, doves: { region: "doves", n: 3, c: "#2f6f8f", d: "سبعة ثيران وحمامة بيضاء تعرف اسمك. غنِّ لها حتى تنزل.", mod: TALE_D, name: "يا حمام يا دمام", skill: "الوفاء للأهل والغناء" }, orphan: { region: "yatim", n: 4, c: "#2f6b45", d: "خمسة ريالات فدى بها ثعبانًا وفأرًا وسمكة. والمعروف لا يضيع.", mod: TALE_O, name: "محمد اليتيم", skill: "الرحمة بالحيوان" }, tamar: { region: "tamar", n: 5, c: "#6b3a1e", d: "غولٌ حفظ أغنية الباب. نادِ كلباتك الثلاث: عرديب، ساسو، نمرة.", mod: TALE_T, name: "عرديب ساسو", skill: "الحذر والفطنة" }, king: { region: "king", n: 6, c: "#7a5a1e", d: "ملكٌ يخاف على ذهبه وغريبٌ حلو اللسان. أخرج ستّ البنات من البرج.", mod: TALE_K, name: "الملك البخيل", skill: "الكرم والصدق" }, bunni: { region: "bunni", n: 7, c: "#7a4a2a", d: "غارت منها البنات فتركنها في البحر. اتبع غناءها حتى تجدها.", mod: TALE_B, name: "أم توب بنّي", skill: "الوفاء والتسامح" }, dahab: { region: "dahab", n: 8, c: "#8a6a2a", d: "بئرٌ جفّت وآثارٌ على الرمل. تسلّل إلى الكهف والغول نائم.", mod: TALE_H, name: "أم دهيبون", skill: "الحذر واختيار الأصحاب" } };
 // the miserly king's tale is set in the same riverside town as «ود السلطان»
 const TOWN = REG === "nile" || REG === "king" || REG === "yatim";
 // «أم توب بنّي» is set in the dove village on the Nile of «يا حمام يا دمام»
@@ -886,7 +886,7 @@ function talk(kind) {
 }
 function openDialog(lines, done) { say(lines.map(t2 => ({ who: "grandma", t: t2 })), done); }
 /* ---------- dialogue: who speaks, what they do, the camera on them ---------- */
-const NAMES = { grandma: "الجدّة حليمة", narr: "الراوية", ghoul: "الغول", dove: "حمامة رمادية", mdove: "الحمامة البيضاء", ...(REG === "wild" ? TALE_F.NAMES : {}), ...TALE_O.NAMES, ...TALE_T.NAMES, ...TALE_K.NAMES, ...TALE_B.NAMES, ...TALE_H.NAMES };
+const NAMES = { grandma: "الجدّة حليمة", narr: "الراوية", ghoul: "الغول", dove: "حمامة رمادية", mdove: "الحمامة البيضاء", ...TALE_O.NAMES, ...TALE_T.NAMES, ...TALE_K.NAMES, ...TALE_B.NAMES, ...TALE_H.NAMES, ...(REG === "wild" ? TALE_F.NAMES : {}) };
 function speakerAv(who) { if (who === "grandma") return grandma; if (who === "me") return me; return tale?.speakers(who) || null; }
 // lines: strings or { who, t, act, eggs, choose: [[key, label]...], reply }
 function say(lines, done, opts = {}) {
@@ -1051,10 +1051,11 @@ $("#mapClose").onclick = () => { $("#map").classList.add("hidden"); if (input &&
 $("#mapTabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; mapTab = b.dataset.t; $("#mapTabs").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawMap(); };
 function openMap() { if (!player) return; $("#map").classList.remove("hidden"); if (input) input.enabled = false; drawMap(); }
 function drawMap() {
-  const c = $("#mapC"), g = c.getContext("2d"), S = c.width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
+  const c = $("#mapC"), g = c.getContext("2d"), S = c.width; { const q = $("#map"), a = (q.clientHeight - 90) / (q.clientWidth - 20), h = mapTab === "world" ? Math.round(S * Math.max(1.02, Math.min(1.95, a))) : S; if (c.height !== h) c.height = h; }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, c.height);
   g.font = "700 26px Baloo, sans-serif"; g.textAlign = "center"; g.direction = "rtl";
   if (mapTab === "world") {
-    drawWorld(g, S, { here: TALE_KEY || "oasis", done: k => k === "oasis" ? stepIndex(G.world) >= STEPS.length : !!store.get("tale-" + k + "-" + pid), url, redraw: () => { if (mapTab === "world" && !$("#map").classList.contains("hidden")) drawMap(); } });
+    drawWorld(g, S, c.height, { here: TALE_KEY || "oasis", done: k => k === "oasis" ? stepIndex(G.world) >= STEPS.length : !!store.get("tale-" + k + "-" + pid), url, redraw: () => { if (mapTab === "world" && !$("#map").classList.contains("hidden")) drawMap(); } });
     return;
   }
   // this place, north up, the whole play area
@@ -1068,7 +1069,7 @@ function drawMap() {
     : REG === "bunni" ? [[DOVES.aunt, "بيت أم توب بنّي"], [DOVES.tree, "الشجرة الكبيرة"], [DOVES.cote, "برج الحمام"], [DOVES.sagia, "الساقية"], [new THREE.Vector3(12, 0, zEdge(12)), "مركب الصيّاد"], [new THREE.Vector3(-44, 0, zEdge(-44) + 10), "كوخ الصيّاد"]]
     : REG === "doves" ? [[DOVES.aunt, "بيت العمّة"], [DOVES.tree, "الشجرة الكبيرة"], [DOVES.cote, "برج الحمام"], [DOVES.pen, "الزريبة"], [DOVES.berseem, "البرسيم"], [DOVES.healer, "الشيخة نفيسة"], [DOVES.witchHouse, "بيت الساحرة"], [DOVES.sagia, "الساقية"]] : WILDS ? [[WILD.village, "قرية فاطمة"], [WILD.well, "البئر"], [WILD.baobab, "التبلدي"], [WILD.cave, "كهف الغول"], [{ x: 0, z: 20 }, "الوادي"]] : REG === "nile" ? [[NILE.palace, "قصر السلطان"], [NILE.square, "السوق"], [NILE.wazir, "بيت الوزير"], [NILE.qadi, "بيت القاضي"], [NILE.river, "شجرة الحراز"], [NILE.grove, "النخيل"], [NILE.woods, "الغابة"], [NILE.sagia, "الساقية"], [NILE.landing, "المشرع"]]
     : [[V.village, "القرية"], [V.well, "البئر"], [V.build, "الكوخ الجديد"], [V.pen, "الحظيرة"], [V.rabbits, "مرعى الأرانب"], [V.lookout, "التلّ"], [W.JETTY.end, "الرصيف"]];
-  g.font = "700 24px Baloo, sans-serif"; g.lineWidth = 6; g.strokeStyle = "rgba(255,248,232,.9)"; g.fillStyle = "#2a1a08";
+  g.font = "800 34px Baloo, sans-serif"; g.lineJoin = "round"; g.lineWidth = 9; g.strokeStyle = "rgba(255,248,232,.9)"; g.fillStyle = "#2a1a08";
   for (const [p, n] of labels) { const [x, y] = m(p.x, p.z); g.strokeText(n, x, y - 12); g.fillText(n, x, y - 12); }
   const gp = goalPos(); g.save(); drawMarks(g, m, gp, 0); g.restore();
   g.save(); const [px, py] = m(player.x, player.z); g.translate(px, py); g.rotate(-player.yaw + Math.PI); g.fillStyle = "#fff"; g.strokeStyle = "#E5482F"; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -16); g.lineTo(11, 12); g.lineTo(0, 6); g.lineTo(-11, 12); g.closePath(); g.fill(); g.stroke(); g.restore();

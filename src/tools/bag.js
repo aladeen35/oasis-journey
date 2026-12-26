@@ -58,7 +58,7 @@ export function createBag(x) {
   btn.addEventListener("pointerdown", () => { held = false; hold = setTimeout(() => { held = true; open(); }, 420); });
   const off = () => clearTimeout(hold); btn.addEventListener("pointerup", off); btn.addEventListener("pointercancel", off); btn.addEventListener("contextmenu", e => e.preventDefault());
   btn.addEventListener("click", () => { if (held) held = false; else use(); });
-  $("#bagOpen").addEventListener("click", open);
+  $("#bagOpen").addEventListener("click", () => { $("#menuClose").click(); open(); });
 
   // tambour: five strings; daluka: two hands. A song shows which string comes next.
   let song = null, at = 0;
