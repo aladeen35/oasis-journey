@@ -637,7 +637,7 @@ function applyTale(first) {
 // the tale is told: celebrate, then back to the storyteller's fire for the ending
 function taleEnd() {
   store.set("tale-" + TALE_KEY + "-" + pid, 1);
-  win("انتهت الحكاية!", REG === "dahab" ? "رجعت أم دهيبون، وضلّ الغول طريقه" : REG === "bunni" ? "رجعت أم توب بنّي إلى أمّها" : REG === "yatim" ? "رجع المعروف كلّه إلى محمد" : REG === "king" ? "تاب الملك البخيل، وطُرد المحتال" : REG === "nile" ? "عرف ود السلطان صاحبه الحقيقي" : REG === "doves" ? "رجعت مريم وإخوانها السبعة" : REG === "sav" ? "رجع إلى محمد كل معروفٍ صنعه" : REG === "tamar" ? "هرب الغول ورجع الأمان إلى عرديب ساسو" : "رجعت فاطمة السمحة وصاحباتها إلى أهلهنّ");
+  win("انتهت الحكاية!", REG === "dahab" ? "رجعت أم دهيبون، وضلّ الغول طريقه" : REG === "bunni" ? "رجعت أم توب بنّي إلى أمّها" : REG === "yatim" ? "رجع المعروف كلّه إلى محمد" : REG === "king" ? "تاب الملك البخيل، وطُرد الغريب" : REG === "nile" ? "عرف ود السلطان صاحبه الحقيقي" : REG === "doves" ? "رجعت مريم وإخوانها السبعة" : REG === "sav" ? "رجع إلى محمد كل معروفٍ صنعه" : REG === "tamar" ? "هرب الغول من عرديب وساسو ونمرة" : "رجعت فاطمة السمحة وصاحباتها إلى أهلهنّ");
   setTimeout(() => { fade(true, "…"); setTimeout(() => goTo("oasis", "outro=" + TALE_KEY), 1600); }, 7000);
 }
 function save(force = false) {
@@ -886,7 +886,7 @@ function talk(kind) {
 }
 function openDialog(lines, done) { say(lines.map(t2 => ({ who: "grandma", t: t2 })), done); }
 /* ---------- dialogue: who speaks, what they do, the camera on them ---------- */
-const NAMES = { grandma: "الجدّة حليمة", narr: "الراوية", ghoul: "الغول", dove: "حمامة رمادية", mdove: "الحمامة البيضاء", ...TALE_O.NAMES, ...TALE_T.NAMES, ...TALE_K.NAMES, ...TALE_B.NAMES, ...TALE_H.NAMES, ...(REG === "wild" ? TALE_F.NAMES : {}) };
+const NAMES = { grandma: "الجدّة حليمة", narr: "الراوية", ghoul: "الغول", dove: "حمامة رمادية", mdove: "الحمامة البيضاء", ...TALE_O.NAMES, ...TALE_D.NAMES, ...TALE_T.NAMES, ...TALE_K.NAMES, ...TALE_B.NAMES, ...TALE_H.NAMES, ...(REG === "wild" ? TALE_F.NAMES : {}) };
 function speakerAv(who) { if (who === "grandma") return grandma; if (who === "me") return me; return tale?.speakers(who) || null; }
 // lines: strings or { who, t, act, eggs, choose: [[key, label]...], reply }
 function say(lines, done, opts = {}) {
@@ -1009,7 +1009,6 @@ function updateInv() {
   if (G.inv.fish) ch.push(`<span><svg><use href="#i-fish"/></svg>${toAr(G.inv.fish)} سمك</span>`);
   if (G.inv.torch) ch.push(`<span><svg><use href="#i-torch"/></svg>شعلة</span>`);
   if (G.inv.eggs) ch.push(`<span><svg><use href="#i-egg"/></svg>${toAr(G.inv.eggs)} بيض</span>`);
-  if (G.inv.whistle && REG === "tamar") ch.push(`<span><svg><use href="#i-stick"/></svg>صفّارة الحدّاد</span>`);
   if (G.inv.frond && REG === "dahab") ch.push(`<span><svg><use href="#i-straw"/></svg>جريدة نخل</span>`);
   if (G.inv.basket) ch.push(`<span><svg><use href="#i-bowl"/></svg>سلّة الطعام</span>`);
   if (G.inv.pail) ch.push(`<span><svg><use href="#i-drop"/></svg>دلو ماء</span>`);
@@ -1062,12 +1061,12 @@ function drawMap() {
   const B = REG === "yatim" ? TALE_O.YAT_BOUNDS : TOWN ? NILE_BOUNDS : WILDS ? WILD_BOUNDS : VILLAGE ? DOVES_BOUNDS : REG === "sav" ? SAV_BOUNDS : REG === "tamar" ? TAM_BOUNDS : W.BOUNDS, span = B.r * 2 + 16, sc = S / span, m = (x, z) => [S / 2 + (x - B.x) * sc, S / 2 + (z - B.z) * sc];
   if (TOWN || VILLAGE) drawTown(g, m, sc, S); else if (WILDS) drawWildMap(g, m, sc); else if (REG === "sav" || REG === "tamar") drawSavMap(g, m, sc);
   else { g.fillStyle = "#dcb57c"; g.fillRect(0, 0, S, S); g.fillStyle = "#9bb36a"; { const [x, y] = m(4, 2); g.beginPath(); g.arc(x, y, 50 * sc, 0, 7); g.fill(); } g.fillStyle = "#2f8f9a"; g.beginPath(); for (let a = 0; a <= 6.3; a += 0.15) { const r = W.pondR(W.POND.x + Math.cos(a), W.POND.z + Math.sin(a)) - 3; const [x, y] = m(W.POND.x + Math.cos(a) * r, W.POND.z + Math.sin(a) * r); a ? g.lineTo(x, y) : g.moveTo(x, y); } g.fill(); g.fillStyle = "#8a5a32"; for (const c2 of W.COLLIDERS) if (c2.r > 1.2) { const [x, y] = m(c2.x, c2.z); g.beginPath(); g.arc(x, y, c2.r * sc, 0, 7); g.fill(); } }
-  const labels = REG === "tamar" ? [[TAM.hut, "الكوخ وعرديب ساسو"], [TAM.kennel, "ظلّة الكلاب"], [TAM.forge, "دكّان الحدّاد"], [TAM.grove, "شجر العرديب"], [TAM.ridge, "الجبل الأسود"]]
+  const labels = REG === "tamar" ? [[TAM.hut, "كوخ محمد وفاطمة"], [TAM.kennel, "ظلّة الكلاب"], [TAM.forge, "دكّان الحدّاد"], [TAM.grove, "شجر العرديب"], [TAM.ridge, "الجبل الأسود"]]
     : REG === "sav" ? [[SAV.hut, "كوخ الحبّوبة"], [SAV.house, "بيت التاجر"], [SAV.pen, "الزريبة"], [SAV.well, "البئر"], [SAV.pasture, "المرعى"], [SAV.hill, "التلّ"], [SAV.net, "الشَّرَك"]]
     : REG === "yatim" ? [["uncle", "العمّ عمر"], ["cap", "السوق"], ["shore", "شاطئ النيل"], ["den", "دار الحيّات"], ["home", "البيت"], ["chief", "بلد شيخ الحرامية"]].map(([k, n]) => [{ x: TALE_O.YAT[k][0], z: TALE_O.YAT[k][1] }, n])
     : TOWN ? [[NILE.palace, "القصر"], [NILE.square, "السوق والساحة"], [NILE.landing, "المرسى"], [NILE.sagia, "الساقية"], [NILE.hut, "بيت الحطّاب"]]
     : REG === "bunni" ? [[DOVES.aunt, "بيت أم توب بنّي"], [DOVES.tree, "الشجرة الكبيرة"], [DOVES.cote, "برج الحمام"], [DOVES.sagia, "الساقية"], [new THREE.Vector3(12, 0, zEdge(12)), "مركب الصيّاد"], [new THREE.Vector3(-44, 0, zEdge(-44) + 10), "كوخ الصيّاد"]]
-    : REG === "doves" ? [[DOVES.aunt, "بيت العمّة"], [DOVES.tree, "الشجرة الكبيرة"], [DOVES.cote, "برج الحمام"], [DOVES.pen, "الزريبة"], [DOVES.berseem, "البرسيم"], [DOVES.healer, "الشيخة نفيسة"], [DOVES.witchHouse, "بيت الساحرة"], [DOVES.sagia, "الساقية"]] : WILDS ? [[WILD.village, "قرية فاطمة"], [WILD.well, "البئر"], [WILD.baobab, "التبلدي"], [WILD.cave, "كهف الغول"], [{ x: 0, z: 20 }, "الوادي"]] : REG === "nile" ? [[NILE.palace, "قصر السلطان"], [NILE.square, "السوق"], [NILE.wazir, "بيت الوزير"], [NILE.qadi, "بيت القاضي"], [NILE.river, "شجرة الحراز"], [NILE.grove, "النخيل"], [NILE.woods, "الغابة"], [NILE.sagia, "الساقية"], [NILE.landing, "المشرع"]]
+    : REG === "doves" ? [[DOVES.aunt, "بيت العمّة"], [DOVES.tree, "الشجرة الكبيرة"], [DOVES.cote, "برج الحمام"], [DOVES.pen, "الزريبة"], [DOVES.berseem, "البرسيم"], [DOVES.healer, "الشيخة نفيسة"], [DOVES.witchHouse, "بيت بنت الغول"], [DOVES.sagia, "الساقية"]] : WILDS ? [[WILD.village, "قرية فاطمة"], [WILD.well, "البئر"], [WILD.baobab, "التبلدي"], [WILD.cave, "كهف الغول"], [{ x: 0, z: 20 }, "الوادي"]] : REG === "nile" ? [[NILE.palace, "قصر السلطان"], [NILE.square, "السوق"], [NILE.wazir, "بيت الوزير"], [NILE.qadi, "بيت القاضي"], [NILE.river, "شجرة الحراز"], [NILE.grove, "النخيل"], [NILE.woods, "الغابة"], [NILE.sagia, "الساقية"], [NILE.landing, "المشرع"]]
     : [[V.village, "القرية"], [V.well, "البئر"], [V.build, "الكوخ الجديد"], [V.pen, "الحظيرة"], [V.rabbits, "مرعى الأرانب"], [V.lookout, "التلّ"], [W.JETTY.end, "الرصيف"]];
   g.font = "800 34px Baloo, sans-serif"; g.lineJoin = "round"; g.lineWidth = 9; g.strokeStyle = "rgba(255,248,232,.9)"; g.fillStyle = "#2a1a08";
   for (const [p, n] of labels) { const [x, y] = m(p.x, p.z); g.strokeText(n, x, y - 12); g.fillText(n, x, y - 12); }
@@ -1246,7 +1245,7 @@ if ("serviceWorker" in navigator && location.hostname === "journey.albushra.app"
 /* ---------- boot ---------- */
 (async () => {
   try {
-    $("#loadMsg").textContent = REG === "dahab" ? "نخرج إلى البئر والسدرة…" : REG === "bunni" ? "نمشي إلى شاطئ النيل…" : REG === "yatim" ? "نمشي في طريق السوق…" : REG === "king" ? "ندخل مدينة الملك…" : REG === "tamar" ? "نمشي إلى عرديب ساسو…" : REG === "sav" ? "نخرج إلى المرعى…" : REG === "doves" ? "ندخل قرية الحمام…" : REG === "nile" ? "ندخل مدينة السلطان…" : WILDS ? "ندخل الخلاء…" : "نحضّر الواحة…";
+    $("#loadMsg").textContent = REG === "dahab" ? "نخرج إلى البئر والسدرة…" : REG === "bunni" ? "نمشي إلى شاطئ النيل…" : REG === "yatim" ? "نمشي في طريق السوق…" : REG === "king" ? "ندخل مدينة الملك…" : REG === "tamar" ? "نمشي إلى كوخ محمد وفاطمة…" : REG === "sav" ? "نخرج إلى المرعى…" : REG === "doves" ? "ندخل قرية الحمام…" : REG === "nile" ? "ندخل مدينة السلطان…" : WILDS ? "ندخل الخلاء…" : "نحضّر الواحة…";
     await loadPaths();
     await Promise.all([lib.init(), sky()]);
     // the wilderness tale happens in the late afternoon: a low warm sun

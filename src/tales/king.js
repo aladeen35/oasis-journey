@@ -1,10 +1,9 @@
-// الحكاية السادسة: «الملك البخيل» — retold in our own words from the Sudanese folk tale and softened for children:
-// no beheading and no shameful slander. A miserly king keeps his daughter Sitt al-Banat shut in a tower so no suitor
-// will cost him a wedding, and puts off the pilgrimage to keep his gold. A smooth-tongued trickster flatters him and
-// plots to get the treasury keys by accusing the princess of planning to steal the gold. The player — the palace
-// cook's son, her friend — overhears the plot, smuggles her a young man's clothes, talks their way past the guards,
-// brings her to Wad al-Nimair at the river, finds the trickster's hidden gold, and unmasks him before the king, who
-// repents his miserliness; the trickster is driven out of town and the princess marries Wad al-Nimair.
+// الحكاية السادسة: «الملك البخيل» — follows the tale in «الأحاجي السودانية» (pp. 17–26), in our own words and softened:
+// nobody is hurt. A stranger tells the miserly king that the hajj costs nothing, so the king leaves him in charge and goes.
+// The princess refuses to marry the stranger; he slips on her stairs and writes her father a lie. With the help of the
+// player — the cook's son, her friend — she leaves dressed as a merchant, Gasimallah wad al-Azzam. Wad al-Nimair hosts
+// her, his heart tells him the guest is a woman, and the old woman's tests cannot prove it. After two years she leaves
+// him a letter, goes home, tells her father his own story as an old tale, and the liar gives himself away.
 import * as THREE from "three";
 import { total, count } from "../core/quests.js";
 import { NILE, nileHeight } from "../world/nile.js";
@@ -16,32 +15,35 @@ export const TALE_TITLE = "الحكاية السادسة · الملك البخ�
 export const CHAPTER = "مدينة الملك";
 const TOWER = new THREE.Vector3(-10, 0, 20), TOWER_H = 8.2;
 const GATE = new THREE.Vector3(0, 0, 13.8);
-const DIS = [{ id: "x0", x: 7.6, z: 5.6, kind: "jalabiya", label: "خذ الجلابية" }, { id: "x1", x: -8.2, z: 6.0, kind: "imma", label: "خذ العمّة" }, { id: "x2", x: -2.6, z: 21.6, kind: "cane", label: "خذ العصا" }];
-const SACKS = [[10.6, 9.2], [13.2, 11.2], [8.8, 12.0]];
+const DIS = [{ id: "x0", x: 7.6, z: 5.6, kind: "jalabiya", label: "خذ الجلابية" }, { id: "x1", x: -8.2, z: 6.0, kind: "imma", label: "خذ العمّة" }, { id: "x2", x: -2.6, z: 21.6, kind: "sword", label: "خذ السيف" }];
+const GOURDS = [[9.4, 8.4], [12.2, 8.7], [7.4, 9.4]]; // milk gourds by Wad al-Nimair's house: curdled, fresh, empty
+const HOME = { old: [11.2, 6.9], nimair: [13.7, 6.9] };
 const S = (id, title, hint, target, done, extra = {}) => ({ id, title, hint, target, done, ...extra });
 export const STEPS = [
   S("food", "خذ الطعام إلى ستّ البنات", "سلّة الطعام عند نار المطبخ في القصر، والبرج في الركن الغربي من الحوش", "kitchen", w => total(w, "kfood") >= 1),
-  S("spy", "استمع إلى الغريب خلسة", "الغريب حلو اللسان في السوق. اختبئ خلف السبيل واسمع", "market", w => total(w, "kspy") >= 1),
+  S("spy", "استمع إلى الغريب خلسة", "غريب حلو اللسان في السوق، معه قرعته وعكازه. اختبئ خلف السبيل واسمع", "market", w => total(w, "kspy") >= 1),
   S("warn", "حذّر الملك", "الملك عند عرشه في صدر القصر", "king", w => total(w, "kwarn") >= 1),
-  S("disguise", "اجمع ثياب فتى للأميرة", "جلابية وعمّة من السوق، وعصا من تحت شجرة النيم في الحوش", "disguise", w => count(w, "x") >= 3, { goal: 3, have: w => count(w, "x") }),
+  S("disguise", "اجمع ثياب تاجر للأميرة", "جلابية وعمّة من السوق، وسيف من تحت شجرة النيم في الحوش", "disguise", w => count(w, "x") >= 3, { goal: 3, have: w => count(w, "x") }),
   S("rope", "ارفع الثياب إلى البرج", "عند باب البرج، اربطها في الحبل", "tower", w => total(w, "kdis") >= 1),
   S("escape", "اعبرا بوّابة القصر", "الحرّاس عند البوّابة سيسألونكما. أجب بحكمة", "gate", w => total(w, "kgate") >= 2, { goal: 2, have: w => total(w, "kgate") }),
-  S("nimair", "اذهبا إلى ود النمير", "ود النمير عند مرسى المراكب على النيل", "landing", w => total(w, "knim") >= 1),
-  S("gold", "ابحث عن ذهب المحتال", "المحتال يخبّئ ما يسرقه في جوالات قرب بيته شرق الساحة", "sacks", w => total(w, "kgold") >= 1),
-  S("court", "اكشفوا المحتال أمام الملك", "عودوا إلى العرش: ود النمير والأميرة معك", "king", w => total(w, "kcourt") >= 1),
+  S("nimair", "انزلا عند ود النمير", "ود النمير عند مرسى المراكب على النيل", "landing", w => total(w, "knim") >= 1),
+  S("milk", "بدّل قرعة الحليب", "راب حليب الأميرة في نصف الليل. ابحث بين القِرَع شرق الساحة عن حليب طازج", "milk", w => total(w, "kmilk") >= 1),
+  S("court", "احكوا الحكاية للملك", "رجع الملك من الحجّ إلى عرشه. ادخلا عليه، والأميرة في زيّ التاجر", "king", w => total(w, "kcourt") >= 1),
   S("feast", "عرس ستّ البنات", "الملك في الساحة يوزّع التمر على الناس", "square", w => total(w, "kfeast") >= 1),
 ];
 export const INTRO = [
   { who: "grandma", t: "حجيتكم ما بجيتكم…", reply: "خيرًا جانا وجاكم" },
   { who: "grandma", t: "كان في مدينةٍ على النيل ملكٌ غنيّ، لكنه بخيل… بخيلٌ حتى على نفسه." },
-  { who: "grandma", t: "حبس بنته ستّ البنات في برجٍ عالٍ حتى لا يخطبها أحد فيصرف على عرسها، وأخّر الحجّ سنين خوفًا على ماله." },
-  { who: "grandma", t: "وجاء إلى المدينة غريبٌ حلو اللسان، يعرف كيف يلعب بقلب البخيل…" },
+  { who: "grandma", t: "له بنتٌ واحدة، ستّ البنات، أسكنها أعلى القصر لا يراها أحد. وكان يحرس ماله أكثر منها." },
+  { who: "grandma", t: "وكل سنة يسأل: كم يكلّف الحجّ؟ فيقولون له، فيقول: كثير… كثير." },
+  { who: "grandma", t: "وفي سنةٍ جاء إلى المدينة غريبٌ حلو اللسان، معه قرعته وعكازه…" },
   { who: "grandma", t: "وأنتم الليلة ابن طبّاخة القصر، صديق ستّ البنات منذ الصغر. تعالوا ندخل الحكاية." },
 ];
 export function outro() {
   return [
     { who: "grandma", t: "وتزوّجت ستّ البنات ود النمير، وأقام الملك عرسًا أطعم فيه المدينة كلّها." },
-    { who: "grandma", t: "وخرج الملك إلى الحجّ أخيرًا، وصار يفتح مخازنه للفقراء، ورُدّ المحتال خائبًا بلا مال ولا صاحب." },
+    { who: "grandma", t: "وسمع بالقصّة أميران من بلادٍ بعيدة، فتزوّجا البنتين اللتين حفظتا السرّ." },
+    { who: "grandma", t: "وصار الملك يفتح مخازنه للفقراء، ولا يصدّق كلامًا في أحدٍ حتى يسمعه." },
     { who: "grandma", t: "والحكمة يا أحبابي: البخل يجمع حول صاحبه الطمّاعين، والكذب حبله قصير." },
     { who: "grandma", t: "وانتهت الحُجوة… وانحترت وانبترت في جُحر الصغيّر فينا!", act: "clap" },
   ];
@@ -49,57 +51,75 @@ export function outro() {
 const SCENES = {
   food: [
     { who: "princess", t: "صديقي! جئتَ بالطعام؟ أبي لا يرسل إلا نصف رغيف، خوفًا على القمح." },
-    { who: "princess", t: "حبسني هنا حتى لا يخطبني أحد فيصرف على العرس… وأخّر الحجّ سنين خوفًا على ذهبه.", act: "shrug" },
+    { who: "princess", t: "وكل سنة يسأل عن كلفة الحجّ، ثم يخاف على ذهبه ولا يسافر.", act: "shrug" },
     { who: "princess", t: "وجاءه أمس غريبٌ حلو اللسان، يمدحه صباحًا ومساءً. قلبي لا يرتاح له. اذهب إلى السوق واعرف ما يريد." },
   ],
   spy: [
     { who: "narr", t: "(تختبئ خلف السبيل… والغريب يحدّث نفسه)" },
-    { who: "trick", t: "الملك بخيل، والبخيل يصدّق كل من يخوّفه على ماله…" },
-    { who: "trick", t: "سأقول له: بنتك تدبّر أن تسرق الذهب وتهرب! فيحبسها إلى الأبد، ويعطيني أنا مفاتيح الخزنة.", act: "think" },
-    { who: "trick", t: "ومن الخزنة إلى جوالاتي… جوالًا بعد جوال. هه هه!" },
+    { who: "trick", t: "الملك بخيل، والبخيل يصدّق كل من يقول له: بلا فلوس." },
+    { who: "trick", t: "سأقول له: الحجّ لا يحتاج قروشًا. كسرة ناشفة، وشويّة أبريه، وحمار تركبه، والناس في السكّة يعطونك.", act: "think" },
+    { who: "trick", t: "فيسافر هو… وأجلس أنا على كرسيّه. هه هه!" },
   ],
   warn: [
-    { who: "me", t: "يا مولاي، الغريب الذي في السوق محتال! يريد مفاتيح خزنتك." },
-    { who: "king", t: "محتال؟ هذا الرجل الوحيد الذي يعرف قيمة المال في هذه المدينة!", act: "shrug" },
-    { who: "trick", t: "مولاي، انظر ما وجدتُ تحت برج الأميرة: عقدٌ من ذهب خزنتك! كانت تدبّر الهرب به.", fx: "trickArrive" },
-    { who: "king", t: "ذهبي؟! يا حرّاس: لا تفتحوا البرج لأحد. وأنت يا ضيفي الأمين… خذ مفاتيح الخزنة.", act: "think" },
-    { who: "narr", t: "وخرجتَ من حضرة الملك وقلبك مع ستّ البنات… لا بدّ أن تُخرجها." },
+    { who: "me", t: "يا مولاي، الغريب الذي في السوق يريد كرسيّك." },
+    { who: "king", t: "بل هو أول من صدقني. كانوا يغشّونني كل سنة… الحجّ لا يكلّف شيئًا!", act: "cheer" },
+    { who: "trick", t: "سافر مطمئنًا يا مولاي، وأنا أحرس لك كل شيء.", fx: "trickArrive" },
+    { who: "king", t: "أنت نائبي حتى أرجع. هاتوا الكسرة والأبريه، وأسرجوا الحمار." },
+    { who: "narr", t: "وسافر الملك. وفي الصباح لمح الغريب ستّ البنات، فصعد إليها يريد أن يتزوّجها.", fx: "kingGo" },
+    { who: "narr", t: "قالت: لا. ارجع من حيث جئت. فأصرّ، فرمت البنبر على السلّم، فتعثّر وتدحرج حتى الباب. وقال للناس: وقعتُ من الحصان." },
+    { who: "narr", t: "وخاف أن تفضحه، فكتب إلى أبيها: بنتك تبدّد مالك. فجاء الجواب غاضبًا: لا أريد أن أجدها في القصر حين أرجع." },
+    { who: "narr", t: "فلا بدّ أن تخرج ستّ البنات الليلة، ولا يعرفها أحد…" },
   ],
   rope: [
     { who: "narr", t: "ربطتَ الثياب في الحبل، فرفعتها ستّ البنات إلى نافذة البرج…" },
-    { who: "princess", t: "جلابية وعمّة وعصا… سأصير راعيًا من البادية!", fx: "disguise" },
-    { who: "narr", t: "ونزلت من باب البرج الخلفي فتًى نحيلًا بعمّةٍ بيضاء. لا يعرفها أحد." },
+    { who: "princess", t: "جلابية وعمّة وسيف… من الآن أنا قسم الله ود العزّام، تاجرٌ من الصعيد.", fx: "disguise" },
+    { who: "narr", t: "ونزلت من باب البرج الخلفي تاجرًا نحيلًا بعمّةٍ بيضاء. لا يعرفها أحد.", fx: "down" },
   ],
-  gate1: [{ who: "guard0", t: "قف! من هذا الفتى الذي معك؟", choose: [["shep", "ابن خالي، راعٍ جاء من البادية"], ["prin", "هذه ستّ البنات!"], ["none", "لا أعرفه، مشى ورائي"]] }],
-  gate2: [{ who: "guard1", t: "وإلى أين في هذه الساعة؟", choose: [["river", "نسقي غنم خالي من النيل قبل المغيب"], ["gold", "نبحث عن الذهب"], ["run", "نهرب من المدينة"]] }],
-  gateBad: [{ who: "guard0", t: "كلامك غريب… ارجعا إلى داخل الحوش!", act: "shrug" }],
-  gateOk1: [{ who: "guard0", t: "طيّب… راعي البادية نحيل كأنه لم يأكل شهرًا!", act: "clap" }],
+  gate1: [{ who: "guard0", t: "قف! من هذا الذي معك؟", choose: [["merch", "قسم الله ود العزّام، تاجرٌ من الصعيد"], ["prin", "هذه ستّ البنات!"], ["none", "لا أعرفه، مشى ورائي"]] }],
+  gate2: [{ who: "guard1", t: "وإلى أين في هذه الساعة؟", choose: [["port", "إلى المرسى، بضاعته هناك"], ["gold", "نبحث عن الذهب"], ["run", "نهرب من المدينة"]] }],
+  gateBad: [{ who: "guard0", t: "كلامك غريب… ارجعا إلى داخل الحوش.", act: "shrug" }],
+  gateOk1: [{ who: "guard0", t: "طيّب… تاجرٌ نحيل، كأنه أكل عند ملكنا شهرًا.", act: "clap" }],
   gateOk2: [{ who: "guard1", t: "امضيا، ولا تتأخّرا.", act: "wave" }],
   nimair: [
-    { who: "nimair", t: "السلام عليكما. من هذا الراعي الصغير الذي عيناه عينا أميرة؟", act: "think" },
-    { who: "princess", t: "(تنزع العمّة) أنا ستّ البنات بنت الملك. هربتُ من البرج، والمحتال يسرق خزنة أبي.", fx: "unveil" },
-    { who: "nimair", t: "سمعتُ بالأميرة الحبيسة… والله لن أتركه يسرق ولا يكذب. نحتاج دليلًا يراه الملك بعينه." },
-    { who: "me", t: "سمعتُه يقول: من الخزنة إلى جوالاتي! جوالاته قرب بيته شرق الساحة." },
-    { who: "nimair", t: "هيّا إذن، وأنا معكما.", fx: "follow" },
+    { who: "nimair", t: "السلام عليكم. الأخو من وين؟" },
+    { who: "disguised", t: "اسمي قسم الله ود العزّام، وبلدي الصعيد، وجئتُ أتاجر في هذه الجهات." },
+    { who: "nimair", t: "والله ما تنزل إلا عندي. البيت بيتك.", act: "clap" },
+    { who: "narr", t: "وقال ود النمير في نفسه: الثياب ثياب تاجر، لكن الصوت… قلبي قايل لي ما هو راجل.", fx: "home" },
+    { who: "nimair", t: "يا حبوبة العجوز، يا أم كلامًا بجوز! عندي ضيف زيّه زيّ راجل، وأظنّه مرة بت قبايل." },
+    { who: "oldwoman", t: "أهلًا يا ود النمير، ياب سيفًا سبعين شبر! خذ عرق السحر، وضع تحت كل فراش قرعة حليب.", act: "clap" },
+    { who: "oldwoman", t: "إن راب حليب ضيفك فهي بنت، وإن بقي طازجًا فهو راجل.", act: "think" },
+    { who: "narr", t: "وفي نصف الليل صحت الأميرة، فوجدت حليبها قد راب. وهمست لك: ابحث لي عن حليبٍ طازج قبل الفجر.", fx: "night" },
   ],
-  gold: [{ who: "narr", t: "تحت القمح… صرّةٌ ثقيلة من ذهب الخزنة، عليها ختم الملك!" }],
+  milk: [
+    { who: "narr", t: "قرعة حليبٍ طازج. وضعتَها مكان الرائب، ولم يسمعك أحد." },
+    { who: "nimair", t: "يا حبوبة، الحليب ما تغيّر. يبقى راجل… لكن قلبي ما زال يقول لا.", fx: "morning", act: "shrug" },
+    { who: "oldwoman", t: "ضروري من حيلة تانية. أرسل إليه بنت أخيك وبنت أختك، فالبنات يعرفن البنات.", act: "think" },
+    { who: "narr", t: "فعرفت البنتان الحقيقة، وقالتا للأميرة: السترة واجبة. وكتمتا السرّ." },
+    { who: "narr", t: "ومضت سنتان، ثم كتبت الأميرة قصّتها في ورقة، ووضعتها تحت مخدّة ود النمير، ورجعت معك إلى مدينة أبيها." },
+  ],
   court: [
-    { who: "king", t: "ستّ البنات؟! من أخرجكِ من البرج؟ وما هذا الفارس معكِ؟", act: "shrug" },
-    { who: "nimair", t: "مولاي، أنا ود النمير. وهذه صرّة ذهبك وجدناها في جوالات ضيفك، تحت القمح." },
-    { who: "princess", t: "يا أبي، ما سرقتُ شيئًا. هو الذي سرق، ثم اتّهمني ليأخذ المفاتيح." },
-    { who: "trick", t: "أنا…؟ الذهب… الذهب مشى وحده إلى جوالي!", act: "shrug" },
-    { who: "king", t: "يا ويلي… حبستُ بنتي، وأخّرتُ الحجّ، وصدّقتُ أول طمّاعٍ مدحني. البخل أعماني.", act: "think" },
-    { who: "king", t: "اخرج من مدينتي أيها المحتال، ولا ترجع إليها أبدًا.", fx: "trickGo" },
-    { who: "king", t: "ويا ود النمير، إن رضيت بك ستّ البنات… فالعرس على حسابي، والمدينة كلّها مدعوّة!", act: "clap" },
+    { who: "king", t: "أهلًا بالتاجر. من أين جئت؟" },
+    { who: "disguised", t: "من بلاد العصافير يا سلطان المسلمين. وهذه عشر أوقيات من الذهب، هديّة لك." },
+    { who: "king", t: "عشر أوقيات؟ ما أحسن هذا الضيف!", act: "clap" },
+    { who: "disguised", t: "أسمعتَ يا سلطان بقصّة عجيبة؟ قالوا كان سلطانٌ يسأل كل سنة: كم يكلّف الحجّ؟ فجاءه غريبٌ وقال: بلا قروش…" },
+    { who: "trick", t: "الزول ده من وين يا ملك؟ لا تسمع له.", act: "shrug" },
+    { who: "disguised", t: "…فسافر السلطان، وطمع الغريب في بنته، فقالت لا. فكتب إلى أبيها كذبًا، وصدّق الأب الورق ولم يسألها." },
+    { who: "trick", t: "كذّاب! الزول ده كذّاب يا ملك!", act: "shrug" },
+    { who: "king", t: "إنت قصدك شنو من الحكاية دي يا ضيف؟", act: "think" },
+    { who: "nimair", t: "هذه ورقتها يا مولاي، تركتها تحت مخدّتي: أنا بنت السلطان، وهذا ما جرى لي.", fx: "nimairCome" },
+    { who: "princess", t: "(تنزع العمّة) أنا بنتك يا أبي.", fx: "unveil" },
+    { who: "king", t: "يا ويلي… صدّقتُ الورق ولم أسألكِ. سامحيني يا بنتي، البخل أعماني.", act: "think" },
+    { who: "king", t: "وأنت، اخرج من مدينتي. كسرة ناشفة، وشويّة أبريه، وحمار… والناس في السكّة يعطونك.", fx: "trickGo" },
+    { who: "king", t: "ويا ود النمير، إن رضيت بك ستّ البنات… فالعرس على حسابي، والمدينة كلّها مدعوّة.", act: "clap" },
   ],
   feast: [
-    { who: "king", t: "كلوا يا ناس! تمرٌ وعصيدة ولحم، والمخازن مفتوحة!", act: "cheer" },
+    { who: "king", t: "كلوا يا ناس! تمرٌ وعصيدة ولحم، والمخازن مفتوحة.", act: "cheer" },
     { who: "princess", t: "يا صديقي، لولاك ما خرجتُ من البرج.", act: "clap" },
-    { who: "nimair", t: "وغدًا يسافر الملك إلى الحجّ، ونحن نحرس المدينة.", party: true },
+    { who: "nimair", t: "قلبي قال لي من أول يوم. وما غلبني إلا صبركِ.", party: true },
     { who: "narr", t: "وانطلقت الزغاريد، وضربت الدلوكة، وأكل الناس حتى شبعوا." },
   ],
 };
-export const NAMES = { trick: "المحتال", guard0: "حارس البوّابة", guard1: "الحارس الثاني" };
+export const NAMES = { trick: "الغريب", guard0: "حارس البوّابة", guard1: "الحارس الثاني" };
 
 export function createTale(ctx) {
   const { scene, G, sfx, lib, Avatar, QS, addItem, items, floatText, bump, toAr } = ctx;
@@ -122,7 +142,15 @@ export function createTale(ctx) {
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g;
   }
   const cloth = col => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.35), new THREE.MeshStandardMaterial({ color: col, roughness: 1 })); m.castShadow = true; const g = new THREE.Group(); m.position.y = 0.06; g.add(m); return g; };
-  const sack = () => { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.8, 12), new THREE.MeshStandardMaterial({ color: 0xc9a46a, roughness: 1 })); m.position.y = 0.4; m.castShadow = true; g.add(m); const t = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), m.material); t.position.y = 0.78; t.scale.y = 0.5; g.add(t); return g; };
+  // a sword in its red leather scabbard, lying on the ground
+  const swordProp = () => { const g = new THREE.Group(), red = new THREE.MeshStandardMaterial({ color: 0x8a2f22, roughness: 0.7 }), gold = new THREE.MeshStandardMaterial({ color: 0xd9b04a, roughness: 0.35, metalness: 0.8 }); const sc = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.03, 0.08), red); sc.position.set(0.1, 0.05, 0); const gd = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 0.24), gold); gd.position.set(-0.34, 0.05, 0); const hl = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.18, 8), gold); hl.rotation.z = Math.PI / 2; hl.position.set(-0.45, 0.05, 0); g.add(sc, gd, hl); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g; };
+  // a milk gourd on a straw ring: curdled milk stands in lumps, fresh milk is smooth, one is empty
+  const gourd = kind => {
+    const g = new THREE.Group(), shell = new THREE.MeshStandardMaterial({ color: 0xb87a36, roughness: 0.55, side: THREE.DoubleSide }), ring = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 8, 20), mats().straw); ring.rotation.x = Math.PI / 2; ring.position.y = 0.05; g.add(ring);
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.3, 22, 12, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.58), shell); b.position.y = 0.34; g.add(b);
+    if (kind !== "empty") { const m = new THREE.MeshStandardMaterial({ color: kind === "fresh" ? 0xffffff : 0xe6d9a8, roughness: kind === "fresh" ? 0.25 : 0.9 }); const d = new THREE.Mesh(new THREE.CircleGeometry(0.275, 22), m); d.rotation.x = -Math.PI / 2; d.position.y = 0.37; g.add(d); if (kind === "curd") for (let i = 0; i < 9; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.05 + (i % 3) * 0.015, 8, 6), m); l.scale.y = 0.5; l.position.set(Math.cos(i * 2.4) * 0.17 * ((i % 4) / 3), 0.375, Math.sin(i * 2.4) * 0.17 * ((i % 4) / 3)); g.add(l); } }
+    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return g;
+  };
 
   T.build = async world => {
     T.world = world;
@@ -132,11 +160,11 @@ export function createTale(ctx) {
     // the food basket at the kitchen fire, carried by the player
     const bk = new THREE.Group(); const bm = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.16, 0.22, 14, 1, true), mats().straw); bm.material = bm.material.clone(); bm.material.side = THREE.DoubleSide; bk.add(bm); const br = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 6), new THREE.MeshStandardMaterial({ color: 0xd9a55a })); br.position.y = 0.08; br.scale.y = 0.5; bk.add(br); bk.traverse(o => { if (o.isMesh) o.castShadow = true; });
     T.basket = bk; scene.add(bk);
-    // the disguise: a jalabiya, an imma cloth, a shepherd's cane
-    for (const d of DIS) { const o = d.kind === "cane" ? (() => { const g = new THREE.Group(); g.add(stick(new THREE.Vector3(-0.5, 0.03, 0), new THREE.Vector3(0.5, 0.03, 0.05), 0.025, mats().pole)); return g; })() : cloth(d.kind === "jalabiya" ? 0xf2ede0 : 0xffffff); o.position.set(d.x, nileHeight(d.x, d.z) + 0.02, d.z); scene.add(o); addItem(d.id, "x", o); }
-    // the trickster's three sacks of grain, one with the stolen gold under the wheat
-    SACKS.forEach(([x, z], i) => { const s = sack(); s.position.set(x, nileHeight(x, z), z); s.rotation.y = i; scene.add(s); addItem("v" + i, "v", s); COLLIDERS.push({ x, z, r: 0.4 }); });
-    const gb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshStandardMaterial({ color: 0x8a2f2a, roughness: 0.8 })); gb.scale.y = 0.8; gb.castShadow = true; gb.visible = false; scene.add(gb); T.goldBag = gb;
+    // the disguise: a jalabiya, an imma cloth, a sword
+    for (const d of DIS) { const o = d.kind === "sword" ? swordProp() : cloth(d.kind === "jalabiya" ? 0xf2ede0 : 0xffffff); o.position.set(d.x, nileHeight(d.x, d.z) + 0.02, d.z); scene.add(o); addItem(d.id, "x", o); }
+    // three milk gourds outside Wad al-Nimair's house
+    GOURDS.forEach(([x, z], i) => { const o = gourd(["curd", "fresh", "empty"][i]); o.position.set(x, nileHeight(x, z), z); scene.add(o); addItem("y" + i, "y", o); COLLIDERS.push({ x, z, r: 0.3 }); });
+    T.lamp = new THREE.PointLight(0xffc98a, 0, 15, 1.6); T.lamp.position.set(11, nileHeight(11, 9.5) + 3.2, 9.6); scene.add(T.lamp); // a night lamp over the gourds
     const spawn = async (key, spec, x, z, yaw, extra = {}) => { const a = new Avatar(lib, { ...spec }, { shadows: !!QS.shadows }); await a.load(); scene.add(a.root); const n = { key, av: a, x, z, yaw, sp: 0, follow: -1, home: V3(x, z), ...extra }; T.npcs[key] = n; place(n); return n; };
     await Promise.all([
       spawn("king", CAST.king, NILE.throne.x, NILE.throne.z - 1.7, Math.PI),
@@ -144,6 +172,7 @@ export function createTale(ctx) {
       spawn("boy", CAST.disguised, TOWER.x - 1.6, TOWER.z - 2.4, 0.5, { hidden: true }),
       spawn("trick", CAST.trick, -7.4, 1.4, 1.6),
       spawn("nimair", CAST.nimair, NILE.landing.x + 1.5, NILE.landing.z + 2.4, Math.PI),
+      spawn("oldwoman", CAST.oldwoman, ...HOME.old, Math.PI),
       spawn("guard0", CAST.guard, GATE.x - 2.4, GATE.z, 0.4),
       spawn("guard1", CAST.guard, GATE.x + 2.4, GATE.z, -0.4),
     ]);
@@ -178,7 +207,12 @@ export function createTale(ctx) {
     if (fx === "trickArrive") { N.trick.x = NILE.throne.x + 1.8; N.trick.z = NILE.throne.z - 2.4; N.trick.yaw = -2.4; N.trick.goto = null; }
     if (fx === "disguise") { N.princess.hidden = true; N.boy.hidden = false; }
     if (fx === "unveil") { const b = N.boy; b.hidden = true; const p = N.princess; p.y = undefined; p.hidden = false; p.x = b.x; p.z = b.z; p.yaw = b.yaw; p.follow = b.follow; b.follow = -1; }
-    if (fx === "follow") N.nimair.follow = 1;
+    // Wad al-Nimair goes home, to the old woman beside his house
+    if (fx === "home") { const n = N.nimair; [n.x, n.z] = HOME.nimair; n.yaw = -1.9; n.follow = -1; n.home = V3(n.x, n.z); }
+    if (fx === "night" || fx === "morning") { ctx.night(fx === "night"); T.lamp.intensity = fx === "night" ? 26 : 0; }
+    if (fx === "down") { const b = N.boy, r = T.ropeEnd, y = ctx.hY(r.x, r.z); b.x = r.x + 1.3; b.z = r.z + 0.5; b.yaw = -1.2; ctx.cine({ from: new THREE.Vector3(r.x + 1.6, y + 1.6, r.z + 5.6), look: new THREE.Vector3(r.x + 0.7, y + 0.9, r.z + 0.4) }); }
+    if (fx === "kingGo") { N.king.hidden = true; N.trick.x = NILE.throne.x; N.trick.z = NILE.throne.z - 1.7; N.trick.yaw = Math.PI; }
+    if (fx === "nimairCome") { const n = N.nimair; n.x = N.king.x - 2.5; n.z = N.king.z - 0.7; n.yaw = 1.8; }
     if (fx === "trickGo") { const t = N.trick; t.goto = V3(-40, -6); t.then = () => { t.gone = true; }; }
   };
 
@@ -192,19 +226,21 @@ export function createTale(ctx) {
     }
     if (s === "spy") out.push({ pos: V3(-3.4, -3.0), r: 2.0, label: "اختبئ واستمع", icon: "eye", act: () => { ctx.crouch(6); P.face = V3(N.trick.x, N.trick.z); ctx.say(SCENES.spy, () => { bump(G.world, "kspy", ctx.pid); done(); }); } });
     if (s === "warn") talkTo("king", "كلّم الملك", () => { const K = N.king; ctx.cine({ from: new THREE.Vector3(K.x - 3.4, ctx.hY(K.x, K.z) + 1.9, K.z - 4.2), look: new THREE.Vector3(K.x + 0.6, ctx.hY(K.x, K.z) + 1.3, K.z) }); ctx.say(SCENES.warn, () => { ctx.cine(null); bump(G.world, "kwarn", ctx.pid); done(); }); }, 3);
-    else if (s !== "court" && s !== "feast") talkTo("king", "تحدّث", () => ctx.say([{ who: "king", t: "ماذا تريد؟ كل كلمة تكلّف وقتًا، والوقت مال!" }]), 3);
+    else if (s === "food" || s === "spy") talkTo("king", "تحدّث", () => ctx.say([{ who: "king", t: "ماذا تريد؟ كل كلمة تكلّف وقتًا، والوقت مال." }]), 3);
+    if (["disguise", "rope"].includes(s)) talkTo("trick", "تحدّث", () => ctx.say([{ who: "trick", t: "الملك في السفر، وأنا الآن مكانه. ماذا تريد؟" }]), 3);
+    if (s === "milk" || s === "court") talkTo("oldwoman", "تحدّث", () => ctx.say([{ who: "oldwoman", t: s === "milk" ? "نام الضيف يا ولدي؟ كلٌّ يسقى من قرعته." : "ود النمير وجد الورقة تحت مخدّته، وأسرج حصانه وراءكما." }]));
     if (s === "disguise") for (const d of DIS) if (!G.world.got[d.id]) { const it = items.find(i => i.id === d.id); out.push({ pos: it.pos, r: 1.5, label: d.label, icon: "hand", act: () => { ctx.crouch(0.7); P.face = it.pos; setTimeout(() => { G.world.got[d.id] = 1; sfx.cloth(); floatText(toAr(count(G.world, "x")) + " / ٣"); done(); }, 500); } }); }
     if (s === "rope") out.push({ pos: T.ropeEnd, r: 2.4, label: "اربط الثياب في الحبل", icon: "hand", act: () => { ctx.workAt(T.ropeEnd, 1.0); setTimeout(() => ctx.say(SCENES.rope, () => { bump(G.world, "kdis", ctx.pid); N.boy.follow = 0; done(); }), 800); } });
     if (s === "nimair") talkTo("nimair", "تحدّث مع ود النمير", () => ctx.say(SCENES.nimair, () => { bump(G.world, "knim", ctx.pid); done(); }));
-    if (s === "gold") SACKS.forEach(([x, z], i) => { if (G.world.got["v" + i]) return; out.push({ pos: V3(x, z), r: 1.7, label: "فتّش الجوال", icon: "hand", act: () => { ctx.workAt(V3(x, z), 1.0); sfx.cloth(); setTimeout(() => { G.world.got["v" + i] = 1; if (i === 1) { T.goldBag.visible = true; T.goldBag.position.set(x, ctx.hY(x, z) + 0.95, z); sfx.chime(); bump(G.world, "kgold", ctx.pid); done(); ctx.say(SCENES.gold); } else { floatText("قمحٌ فقط…"); done(); } }, 900); } }); });
-    if (s === "court") talkTo("king", "اكشفوا المحتال", () => { const K = N.king; N.trick.x = K.x + 1.8; N.trick.z = K.z - 0.8; N.trick.yaw = -2.0; ctx.cine({ from: new THREE.Vector3(K.x - 3.8, ctx.hY(K.x, K.z) + 2.0, K.z - 5.2), look: new THREE.Vector3(K.x + 0.4, ctx.hY(K.x, K.z) + 1.2, K.z - 1.2) }); ctx.say(SCENES.court, () => { ctx.cine(null); bump(G.world, "kcourt", ctx.pid); T.goldBag.visible = false; for (const n of [N.princess, N.nimair]) n.follow = -1; K.goto = V3(NILE.square.x, NILE.square.z + 1.5); N.princess.goto = V3(NILE.square.x - 1.5, NILE.square.z + 2.5); N.nimair.goto = V3(NILE.square.x - 2.5, NILE.square.z + 1.8); done(); }); }, 3.2);
+    if (s === "milk") GOURDS.forEach(([x, z], i) => { if (G.world.got["y" + i]) return; out.push({ pos: V3(x, z), r: 1.7, label: "انظر في القرعة", icon: "bowl", act: () => { ctx.workAt(V3(x, z), 1.0); setTimeout(() => { if (i === 1) { sfx.water(); sfx.chime(); ctx.say(SCENES.milk, () => { G.world.got.y1 = 1; bump(G.world, "kmilk", ctx.pid); done(); }); } else { G.world.got["y" + i] = 1; sfx.tok(); floatText(i === 0 ? "حليبٌ رائب…" : "قرعة فارغة…"); done(); } }, 900); } }); });
+    if (s === "court") talkTo("king", "ادخلا على الملك", () => { const K = N.king; N.trick.x = K.x + 1.8; N.trick.z = K.z - 0.8; N.trick.yaw = -2.0; N.boy.follow = -1; N.boy.x = K.x - 1.5; N.boy.z = K.z - 1.7; N.boy.yaw = 0.7; ctx.cine({ from: new THREE.Vector3(K.x - 3.4, ctx.hY(K.x, K.z) + 2.1, K.z - 6.4), look: new THREE.Vector3(K.x - 0.2, ctx.hY(K.x, K.z) + 1.2, K.z - 1.2) }); ctx.say(SCENES.court, () => { ctx.cine(null); bump(G.world, "kcourt", ctx.pid); for (const n of [N.princess, N.nimair]) n.follow = -1; K.goto = V3(NILE.square.x, NILE.square.z + 1.5); N.princess.goto = V3(NILE.square.x - 1.5, NILE.square.z + 2.5); N.nimair.goto = V3(NILE.square.x - 2.5, NILE.square.z + 1.8); done(); }); }, 3.2);
     if (s === "feast") talkTo("king", "انضمّ إلى العرس", () => ctx.say(SCENES.feast, () => { bump(G.world, "kfeast", ctx.pid); T.party = 7; done(); }), 3.2);
     return out;
   };
   // the gate: the guards stop the two of them and ask
   function gateCheck(P) {
     if (st() !== "escape" || G.dialog || T.asking || Math.hypot(P.x - GATE.x, P.z - GATE.z) > 3.4) return;
-    T.asking = true; const k = total(G.world, "kgate"), q = k === 0 ? SCENES.gate1 : SCENES.gate2, good = k === 0 ? "shep" : "river";
+    T.asking = true; const k = total(G.world, "kgate"), q = k === 0 ? SCENES.gate1 : SCENES.gate2, good = k === 0 ? "merch" : "port";
     ctx.say(q, ch => {
       if (ch !== good) { sfx.thud?.(0.2); ctx.say(SCENES.gateBad, () => { ctx.player.place(GATE.x, GATE.z + 6, Math.PI); T.asking = false; }); return; }
       bump(G.world, "kgate", ctx.pid); done(); ctx.say(k === 0 ? SCENES.gateOk1 : SCENES.gateOk2, () => { T.asking = false; });
@@ -219,7 +255,7 @@ export function createTale(ctx) {
     if (s === "rope") return T.ropeEnd;
     if (s === "escape") return total(G.world, "kgate") >= 2 ? null : GATE;
     if (s === "nimair") return N.nimair;
-    if (s === "gold") { const i = [0, 1, 2].find(i => !G.world.got["v" + i]); return i === undefined ? null : V3(SACKS[i][0], SACKS[i][1]); }
+    if (s === "milk") { const i = [0, 2, 1].find(i => !G.world.got["y" + i]); return i === undefined ? null : V3(...GOURDS[i]); }
     if (s === "feast") return N.king;
     return null;
   };
@@ -227,12 +263,14 @@ export function createTale(ctx) {
   T.apply = first => {
     const w = G.world, s = st(), N = T.npcs; if (!N.king) return;
     const idx = STEPS.findIndex(x => x.id === s), past = id => idx < 0 || idx > STEPS.findIndex(x => x.id === id);
-    for (const it of items) { if (it.kind === "x") { it.obj.visible = !w.got[it.id]; it.ring.visible = s === "disguise" && !w.got[it.id]; } if (it.kind === "v") it.ring.visible = s === "gold" && !w.got[it.id]; }
+    for (const it of items) { if (it.kind === "x") { it.obj.visible = !w.got[it.id]; it.ring.visible = s === "disguise" && !w.got[it.id]; } if (it.kind === "y") it.ring.visible = s === "milk" && !w.got[it.id]; }
+    // the king is away on the hajj from the warning until the court
+    { const K = N.king, away = past("warn") && ["disguise", "rope", "escape", "nimair", "milk"].includes(s); if (past("warn")) K.hidden = away; K.col.r = away ? 0 : 0.4; if (s === "court") T.fx("trickArrive"); }
     if (first) {
-      if (past("warn")) T.fx("trickArrive");
+      if (past("warn")) { if (N.king.hidden) T.fx("kingGo"); else T.fx("trickArrive"); }
       if (past("rope")) { T.fx("disguise"); N.boy.follow = 0; if (s === "escape") { N.boy.x = GATE.x - 1; N.boy.z = GATE.z + 6; } }
-      if (past("nimair")) { T.fx("unveil"); N.princess.follow = 0; N.nimair.follow = 1; N.princess.x = N.nimair.x = ctx.player.x; N.princess.z = N.nimair.z = ctx.player.z + 1; }
-      if (past("court")) { N.trick.gone = true; N.princess.follow = N.nimair.follow = -1; const sq = NILE.square; N.king.x = sq.x; N.king.z = sq.z + 1.5; N.princess.x = sq.x - 1.5; N.princess.z = sq.z + 2.5; N.nimair.x = sq.x - 2.5; N.nimair.z = sq.z + 1.8; }
+      if (past("nimair")) { T.fx("home"); if (s === "milk") T.fx("night"); N.boy.x = ctx.player.x; N.boy.z = ctx.player.z + 1; }
+      if (past("court")) { T.fx("unveil"); N.trick.gone = true; N.princess.follow = N.nimair.follow = -1; const sq = NILE.square; N.king.x = sq.x; N.king.z = sq.z + 1.5; N.princess.x = sq.x - 1.5; N.princess.z = sq.z + 2.5; N.nimair.x = sq.x - 2.5; N.nimair.z = sq.z + 1.8; }
     }
   };
   T.tick = (dt, P) => {
@@ -245,7 +283,7 @@ export function createTale(ctx) {
     else { B.visible = st() === "food" && !G.inv.basket; B.position.set(NILE.kitchen.x + 0.9, ctx.hY(NILE.kitchen.x, NILE.kitchen.z) + 0.12, NILE.kitchen.z + 0.4); }
     if (T.party > 0) { const was = T.party; T.party -= dt; if (Math.floor(was) !== Math.floor(T.party)) { sfx.zaghrouta?.(); sfx.drums?.(); for (const n of Object.values(T.npcs)) if (!n.hidden && !n.gone && n.key !== "trick") n.av.emote(n.key.startsWith("guard") ? "clap" : "cheer"); } }
   };
-  T.speakers = key => T.npcs[key]?.av;
+  T.speakers = key => T.npcs[key === "disguised" ? "boy" : key]?.av;
   T.eggs = () => {};
   return T;
 }

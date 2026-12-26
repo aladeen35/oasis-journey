@@ -1,6 +1,6 @@
-// Plays the third tale «يا حمام يا دمام» end to end: the opening by the fire, the aunt, the feathers, the healer,
+// Plays the third tale «يا حمام يا دمام» end to end: the opening by the fire, the aunt, the grain, the healer,
 // feeding and herding the seven bulls, the crows, the three rounds of the song (one real tap test, then auto-play),
-// the transformations, the witch leaving, the feast, and the ending by the fire.
+// drawing the thorn, the Sultan and Fatima the ghoul's daughter, the brothers, the feast, and the ending by the fire.
 import { createRequire } from "module";
 const require = createRequire(process.env.PW_REQUIRE || "/home/user/ameer-gift/package.json");
 const { chromium } = require("playwright");
@@ -15,8 +15,8 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) process
 await p.goto(URL + "?q=" + (process.env.Q || "low"));
 await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
 await p.evaluate(() => localStorage.clear());
-await p.fill("#name", "أثير"); await p.click("#looks button[data-i='4']");
-await p.click("#paths button[data-path='tale:doves']");
+await p.click("#tabs button[data-tab='players']"); await p.fill("#name", "أثير"); await p.click("#looks button[data-i='4']");
+await p.click("#tabs button[data-tab='home']"); await p.click("#paths button[data-path='tale:doves']");
 await p.click("#solo");
 await p.waitForFunction(() => window.__game?.player && window.__game.G.dialog, null, { timeout: 120000 });
 ok(await p.evaluate(() => document.querySelector("#dlgTxt").textContent.includes("حجيتكم")), "the storyteller opens");
@@ -34,9 +34,9 @@ const view = async (name, x, z, tx, tz, zoom = 1.4, pitch = 0.3, side = 0.35) =>
 await view("d-village", 0, 22, D.tree.x, D.tree.z, 2.0, 0.3);
 const [ax, az] = await npc("aunt");
 ok((await at(ax, az, -1.7)) === "تحدّث مع العمّة", "talk to the aunt"); await p.evaluate(() => __game.act()); await shot("d-aunt"); await p.evaluate(() => __game.dlg()); await p.waitForTimeout(400);
-ok((await step()) === 1, "feathers");
+ok((await step()) === 1, "grain"); await view("d-grain", 5.2, 15.2, 4, 14, 0.7, 0.5);
 const fs = await p.evaluate(() => __game.items.filter(i => i.kind === "q").map(i => [i.pos.x, i.pos.z]));
-for (let i = 0; i < 7; i++) { const [x, z] = fs[i]; ok((await at(x, z, 0.7)) === "التقط الريشة", "feather " + (i + 1)); await p.evaluate(() => __game.act()); await p.waitForTimeout(900); }
+for (let i = 0; i < 7; i++) { const [x, z] = fs[i]; ok((await at(x, z, 0.7)) === "التقط الحبّ", "grain " + (i + 1)); await p.evaluate(() => __game.act()); await p.waitForTimeout(900); }
 ok((await step()) === 2, "the healer");
 const [hx, hz] = await npc("healer");
 ok((await at(hx, hz, 1.6)) === "تحدّث مع الشيخة نفيسة", "talk to the healer"); await p.evaluate(() => __game.act()); await shot("d-healer"); await p.evaluate(() => __game.dlg()); await p.waitForTimeout(400);
@@ -61,28 +61,29 @@ for (let k = 0; k < 8; k++) { await p.waitForFunction(k => { const s = __game.ta
 await p.waitForFunction(() => !__game.tale.song && __game.G.dialog, null, { timeout: 30000 });
 ok((await p.evaluate(() => __game.G.world.n.dsong && Object.values(__game.G.world.n.dsong)[0])) === 1, "round one sung by tapping");
 await p.evaluate(() => __game.dlg());
-for (let r = 2; r <= 3; r++) { await p.evaluate(() => { __game.tale.autoSong = true; __game.act(); }); await p.waitForFunction(() => !__game.tale.song && __game.G.dialog, null, { timeout: 30000 }); if (r === 3) { await shot("d-mdove"); } await p.evaluate(() => __game.dlg()); await p.waitForTimeout(400); }
+for (let r = 2; r <= 3; r++) { await p.evaluate(() => { __game.tale.autoSong = true; __game.act(); }); await p.waitForFunction(() => !__game.tale.song && __game.G.dialog, null, { timeout: 30000 }); if (r === 3) { ok(await dlgTo("أمّك قدّام يا غلام"), "his mother answers"); await shot("d-mdove"); } await p.evaluate(() => __game.dlg()); await p.waitForTimeout(400); }
 ok((await step()) === 7, "the white dove answered");
 await p.waitForTimeout(2500);
 const bp = await p.evaluate(() => { const t = __game.DOVES.tree; return [t.x + 0.2, t.z + 2.2]; });
-ok((await at(bp[0], bp[1], 1.6)) === "ضع الريشات أمام الحمامة", "lay the feathers"); await p.evaluate(() => __game.act());
+ok((await at(bp[0], bp[1], 1.6)) === "انزع الشوكة", "draw the thorn"); await p.evaluate(() => __game.act()); await shot("d-thorn"); ok(await dlgTo("ونزعتَ الشوكة"), "the thorn is out"); ok(await p.evaluate(() => !__game.tale.thorn.visible), "no thorn left");
 await dlgTo("مريم السمحة!"); await p.evaluate(() => __game.next()); await shot("d-maryam");
-await dlgTo("انحلّ عنهم السحر"); await p.evaluate(() => __game.next()); await p.waitForTimeout(3000); await shot("d-brothers");
+ok(await dlgTo("سرّ الغول"), "the Sultan comes"); await shot("d-sultan");
 await p.evaluate(() => __game.dlg()); await p.waitForTimeout(500);
-ok((await step()) === 8, "the witch");
+ok((await step()) === 8, "the ghoul's daughter");
 const [wx, wz] = await npc("witch");
-await at(wx, wz, -2.4); await p.waitForTimeout(1500);
-ok((await p.evaluate(() => __game.near())) === "واجه الساحرة", "confront the witch"); await p.evaluate(() => __game.act()); await dlgTo("أعماني الحسد"); await shot("d-witch");
+for (const [x, z] of [[8, 0], [15, 10], [20, 14]]) { await at(x, z, 0); await p.waitForTimeout(2500); }
+await at(wx, wz, -2.4); await p.waitForTimeout(3000);
+ok((await p.evaluate(() => __game.near())) === "كلّم فاطمة", "speak to Fatima"); await p.evaluate(() => __game.act()); ok(await dlgTo("حزني على أبي"), "her grief"); await shot("d-witch"); ok(await dlgTo("انحلّ السحر"), "the brothers are freed"); await p.waitForTimeout(3000); await shot("d-brothers"); ok(await dlgTo("غضبت لموت أبيها"), "the Sultan pardons her");
 await p.evaluate(() => __game.dlg()); await p.waitForTimeout(600);
 ok((await step()) === 9, "the feast");
 await at(ax, az, -2.4); await p.waitForTimeout(1500);
-ok((await p.evaluate(() => __game.near())) === "عُد إلى العمّة", "back to the aunt"); await p.evaluate(() => __game.act()); await dlgTo("اليوم فرح"); await shot("d-feast");
+ok((await p.evaluate(() => __game.near())) === "عُد إلى العمّة", "back to the aunt"); await p.evaluate(() => __game.act()); ok(await dlgTo("أحرس النار"), "Maryamiya is sorry"); await shot("d-maryamiya"); await dlgTo("اليوم فرح"); await shot("d-feast");
 await p.evaluate(() => __game.dlg()); await p.waitForTimeout(2000); await shot("d-party");
 ok((await step()) === 10, "tale complete");
 await p.waitForURL(/outro=doves/, { timeout: 30000 });
 await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
 await p.waitForFunction(() => window.__game?.G.dialog, null, { timeout: 120000 });
-ok(await dlgTo("الحسد يأكل صاحبه"), "the storyteller's ending"); ok(await dlgTo("انحترت"), "closing formula");
+ok(await dlgTo("الحزن يُفهَم"), "the storyteller's ending"); ok(await dlgTo("انحترت"), "closing formula");
 await p.evaluate(() => __game.dlg()); await p.waitForTimeout(5000);
 ok(await p.evaluate(() => !__game.G.story), "back to the day");
 ok(errs.length === 0, "no page errors " + errs.slice(0, 4).join(" | "));

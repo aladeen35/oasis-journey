@@ -76,7 +76,8 @@ const SCENES = {
   home: [
     { who: "narr", t: "وغابت الشمس، وطلع القمر، ووصلتَ إلى الباب متعبًا…", fx: "night" },
     { who: "me", t: SONG },
-    { who: "sister", t: "أ… أهلًا يا أخي. ادخل.", fx: "opendoor", act: "think" },
+    { who: "narr", t: "انفتح الباب ببطء…", fx: "opendoor" },
+    { who: "sister", t: "أ… أهلًا يا أخي. ادخل.", act: "think" },
     { who: "narr", t: "كانت فاطمة ترتجف، ولا تنظر في عينيك." },
     { who: "me", t: "إني عطشان يا فاطمة. أين الماء؟" },
     { who: "narr", t: "فأشارت بيدها إلى الزير… ولم تقل شيئًا." },
@@ -144,6 +145,8 @@ export function createTale(ctx) {
     T.world = world;
     world.pods.forEach((p, i) => addItem("j" + i, "j", p));
     PRINTS.forEach(([x, z, r], i) => { const g = prints(true); shells(g); g.position.set(TAM.hut.x + x, ctx.hY(TAM.hut.x + x, TAM.hut.z + z) + 0.01, TAM.hut.z + z); g.rotation.y = r; scene.add(g); addItem("f" + i, "f", g); });
+    // a lamp in the yard, lit at night so the zeer and the faces can be seen
+    T.lamp = new THREE.PointLight(0xffc98a, 0, 14, 1.6); T.lamp.position.set(-0.6, ctx.hY(-0.6, 11) + 3.0, 11.2); scene.add(T.lamp);
     T.jar = bigJar(); T.jar.position.set(ZEER.x, ctx.hY(ZEER.x, ZEER.z) - 0.04, ZEER.z); scene.add(T.jar); COLLIDERS.push({ x: ZEER.x, z: ZEER.z, r: 0.85 });
     // the three hounds tied under the shade
     DOGS.forEach(([name, col], i) => {
@@ -244,7 +247,7 @@ export function createTale(ctx) {
     if (s === "prints") for (const it of items) if (it.kind === "f" && !G.world.got[it.id]) out.push({ pos: it.pos, r: 1.5, label: "تفحّص الأثر", icon: "eye", act: () => { ctx.crouch(1.0); P.face = it.pos; setTimeout(() => { G.world.got[it.id] = 1; const n = count(G.world, "f"); floatText(n >= GOALS.prints ? "آثار غول!" : "أثر " + toAr(n) + " / " + toAr(GOALS.prints)); done(); if (n >= GOALS.prints) ctx.say(SCENES.prints); }, 700); } });
     if (s === "smith") talkTo("smith", "تحدّث مع الحدّاد", () => ctx.say(SCENES.smith, () => { bump(G.world, "zsmith", ctx.pid); done(); }));
     else if (npc.smith) talkTo("smith", "تحدّث", () => ctx.say([{ who: "smith", t: total(G.world, "zsmith") ? "الله يحفظكم يا ولدي. لا تنسَ: نادِها بأسمائها." : "أهلًا يا ولد الصيّاد." }]));
-    if (s === "home") out.push({ pos: TAM.door, r: 2.4, label: "غنِّ أغنية الباب", icon: "talk", act: () => { P.face = V3(TAM.hut.x, TAM.hut.z); ctx.say(SCENES.home, () => { bump(G.world, "zhome", ctx.pid); done(); }); } });
+    if (s === "home") out.push({ pos: TAM.door, r: 2.4, label: "غنِّ أغنية الباب", icon: "talk", act: () => { P.face = V3(TAM.hut.x, TAM.hut.z); { const y = ctx.hY(1, 8); ctx.cine({ from: new THREE.Vector3(-1.6, y + 1.8, 13.2), look: new THREE.Vector3(0.6, y + 1.0, 7.8) }); } ctx.say(SCENES.home, () => { ctx.cine(null); bump(G.world, "zhome", ctx.pid); done(); }); } });
     if (s === "zeer") out.push({ pos: ZEER, r: 2.6, label: "اشرب من الزير", icon: "drop", act: () => {
       const dx = P.x - ZEER.x, dz = P.z - ZEER.z, l = Math.hypot(dx, dz) || 1; P.x = ZEER.x + dx / l * 1.45; P.z = ZEER.z + dz / l * 1.45;
       ctx.workAt(ZEER, 1.0); sfx.water(); setTimeout(() => { holdCam(); ctx.say(SCENES.zeer, () => { ctx.cine(null); bump(G.world, "zzeer", ctx.pid); done(); }); }, 900);
@@ -285,6 +288,7 @@ export function createTale(ctx) {
   T.tick = (dt, P) => {
     for (const n of Object.values(T.npcs)) stepNpc(n, dt, P);
     stepDogs(dt, P); stepGhoul(dt, P);
+    T.lamp.intensity = T.dark ? 26 + 2 * Math.sin(ctx.time() * 9) * Math.sin(ctx.time() * 3.1) : 0;
     P.speedK = T.held && st() === "chase" && T.g.mode === "jar" ? 0.01 : 1; // the ghoul has him by the hand
     // the forge's coals glow and the smith's hammer rings now and then
     const coal = T.world.forge.userData.coal; coal.material.emissiveIntensity = 1.2 + 0.4 * Math.sin(ctx.time() * 5) * Math.sin(ctx.time() * 1.7);

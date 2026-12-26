@@ -1,7 +1,7 @@
-// Plays the fifth tale «عرديب ساسو» end to end: the opening by the fire, Fatima and the secret song, untying the
-// hounds, gathering tamarind pods, the door song (one wrong verse, then the right one), the ghoul's tracks, the
-// blacksmith's confession and whistle, the night ambush, three whistles that send the hounds after the ghoul,
-// the morning, the rebab and the feast, and the ending by the fire.
+// Plays the fifth tale «عرديب ساسو» end to end: the opening by the fire, Fatima and the song, untying Ardeb, Saso and
+// Nimra, gathering tamarind pods, the door song (one wrong verse, then the right one), the ghoul's tracks, the smith's
+// confession, home at night, the ghoul in the great water jar, three calls that break the dogs' seven chains, the
+// morning's forgiveness, the three-stringed rebab and the ending by the fire.
 import { createRequire } from "module";
 const require = createRequire(process.env.PW_REQUIRE || "/home/user/ameer-gift/package.json");
 const { chromium } = require("playwright");
@@ -16,8 +16,8 @@ const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) process
 await p.goto(URL + "?q=" + (process.env.Q || "low"));
 await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
 await p.evaluate(() => localStorage.clear());
-await p.fill("#name", "محمد"); await p.click("#looks button[data-i='4']");
-await p.click("#paths button[data-path='tale:tamar']");
+await p.click("#tabs button[data-tab='players']"); await p.fill("#name", "محمد"); await p.click("#looks button[data-i='4']");
+await p.click("#tabs button[data-tab='home']"); await p.click("#paths button[data-path='tale:tamar']");
 await p.click("#solo");
 await p.waitForFunction(() => window.__game?.player && window.__game.G.dialog, null, { timeout: 120000 });
 ok(await p.evaluate(() => document.querySelector("#dlgTxt").textContent.includes("حجيتكم")), "the storyteller opens");
@@ -42,15 +42,15 @@ const [sx, sz] = await npc("sister");
 ok((await at(sx, sz, 1.7)) === "تحدّث مع فاطمة", "talk to Fatima"); await act(); await shot("t-sister"); await finish();
 ok((await step()) === 1, "untie the hounds");
 await view("t-kennel", S.kennel.x + 2, S.kennel.z + 3, S.kennel.x, S.kennel.z, 0.9, 0.3);
-for (let i = 0; i < 3; i++) { const [x, z] = await p.evaluate(i => { const o = __game.tale.dogs[i]; return [o.x, o.z]; }, i); ok((await at(x, z, 0.9)) === "فُكّ «" + ["سهم", "بركة", "عنتر"][i] + "»", "untie dog " + (i + 1)); await act(); await p.waitForTimeout(1100); await idle(); }
+for (let i = 0; i < 3; i++) { const [x, z] = await p.evaluate(i => { const o = __game.tale.dogs[i]; return [o.x, o.z]; }, i); ok((await at(x, z, 0.9)) === "فُكّ «" + ["عرديب", "ساسو", "نمرة"][i] + "»", "untie dog " + (i + 1)); await act(); await p.waitForTimeout(1100); await idle(); }
 ok((await step()) === 2, "gather the pods");
-const pods = await p.evaluate(() => __game.items.filter(i => i.kind === "t").map(i => [i.pos.x, i.pos.z]));
+const pods = await p.evaluate(() => __game.items.filter(i => i.kind === "j").map(i => [i.pos.x, i.pos.z]));
 for (let i = 0; i < pods.length; i++) { const [x, z] = pods[i]; if (i === 2) await view("t-grove", x + 3, z + 3, x, z, 1.4, 0.3); ok((await at(x, z, 0.8)) === "اجمع ثمر العرديب", "pod " + (i + 1)); await act(); await p.waitForTimeout(900); await idle(); }
 ok((await step()) === 3, "the door song");
 ok((await at(S.door.x, S.door.z, 1.2)) === "غنِّ أغنية الباب", "at the door"); await act(); await shot("t-choose");
 await choose("طق طق"); ok(await dlgTo("هذا ليس كلام أخي"), "a wrong verse keeps the door shut"); await finish();
 ok((await step()) === 3, "still at the door");
-await act(); await choose("يا عرديب ساسو"); ok(await dlgTo("صوتٌ خشن"), "the right verse opens the door"); await shot("t-open"); await finish();
+await act(); await choose("فاطنة يا فاطنة"); ok(await dlgTo("فوطنه يو فوطنه"), "the right verse opens the door"); await shot("t-open"); await finish();
 ok((await step()) === 4, "the tracks");
 const pr = await p.evaluate(() => __game.items.filter(i => i.kind === "f").map(i => [i.pos.x, i.pos.z]));
 for (let i = 0; i < 3; i++) { const [x, z] = pr[i]; if (i === 0) await view("t-prints", x + 1.6, z + 1.6, x, z, 0.6, 0.5); ok((await at(x, z, 0.9)) === "تفحّص الأثر", "track " + (i + 1)); await act(); await p.waitForTimeout(1100); }
@@ -58,35 +58,35 @@ await finish();
 ok((await step()) === 5, "the blacksmith");
 const [bx, bz] = await npc("smith");
 await view("t-forge", S.forge.x + 4, S.forge.z + 5, S.forge.x, S.forge.z, 1.3, 0.3);
-ok((await at(bx, bz, 1.6)) === "تحدّث مع الحدّاد", "talk to the smith"); await act(); await dlgTo("الصفّارة"); await shot("t-smith"); await finish();
-ok(await p.evaluate(() => __game.G.inv.whistle === 1), "the iron whistle");
-ok((await step()) === 6, "change the secret word");
-const [sx2, sz2] = await npc("sister");
-ok((await at(sx2, sz2, 1.7)) === "تحدّث مع فاطمة", "warn Fatima"); await act(); await finish();
-ok((await step()) === 7, "lie in wait");
-await at(S.hide.x, S.hide.z + 3, 0); await p.waitForTimeout(2500); await at(S.hide.x, S.hide.z, 0);
-await p.waitForFunction(() => __game.G.step === 8, null, { timeout: 30000 });
-ok(true, "hidden with the hounds at night");
-await p.evaluate(([x, z]) => { const P = __game.player; P.yaw = Math.atan2(0 - x, 9 - z); P.camYawT = P.camYaw = P.yaw + Math.PI + 0.4; P.pitchT = P.pitch = 0.3; P.zoomT = P.zoom = 1.4; }, [S.hide.x, S.hide.z]);
-await p.waitForFunction(() => __game.G.dialog, null, { timeout: 60000 });
-ok(await dlgTo("الكلمة الثانية"), "the ghoul sings at the door"); await shot("t-ghoul"); await finish();
+ok((await at(bx, bz, 1.6)) === "تحدّث مع الحدّاد", "talk to the smith"); await act(); ok(await dlgTo("هم هم يا حدّاد"), "the hammered voice"); await shot("t-smith"); await finish();
+ok((await step()) === 6, "home before midnight");
+await p.waitForFunction(() => __game.tale.dogs.every(o => !o.back && o.d.lying), null, { timeout: 60000 }); ok(true, "the dogs rest in their shade");
+ok((await at(S.door.x, S.door.z, 1.2)) === "غنِّ أغنية الباب", "sing at the door"); await act(); ok(await dlgTo("إني عطشان"), "home and thirsty"); await shot("t-home-night"); await finish();
+ok((await step()) === 7, "drink from the zeer");
+await view("t-zeer", -1.6, 11.4, -3.6, 8.4, 1.1, 0.25);
+ok((await at(-3.6, 8.4, 1.5)) === "اشرب من الزير", "the zeer"); await act();
+await p.waitForFunction(() => __game.G.dialog, null, { timeout: 20000 }); await p.waitForTimeout(800); await shot("t-ghoul"); ok(await dlgTo("سامحني يا أخي"), "Fatima is sorry"); await finish();
+ok((await step()) === 8, "call the dogs");
 for (let k = 0; k < 3; k++) {
-  await p.waitForFunction(() => __game.near() === "صفّر وأطلق الكلاب", null, { timeout: 240000 });
-  ok(true, "whistle " + (k + 1)); await act(); if (k === 0) { await p.waitForTimeout(1200); await shot("t-chase"); }
-  await p.waitForFunction(() => __game.G.dialog || __game.tale.g.mode === "gone", null, { timeout: 240000 }).catch(async e => { console.log("STATE", await p.evaluate(() => { const g = __game.tale.g; const a = [g.x, g.z, g.sp, __game.tale.ghoul.root.visible]; return JSON.stringify({ a, t: performance.now(), m: g.mode, x: g.x, z: g.z, path: g.path, step: __game.G.step, dogs: __game.tale.dogs.map(o => [o.chase, o.x, o.z]) }); })); await p.waitForTimeout(1000); console.log("STATE2", await p.evaluate(() => { const g = __game.tale.g; return JSON.stringify([g.x, g.z, g.sp, g.mode, __game.G.dialog ? 1 : 0, __game.G.story, document.hidden]); })); throw e; }); await finish();
+  await p.waitForFunction(() => __game.near() === "نادِ كلباتك", null, { timeout: 60000 });
+  await act(); await p.waitForTimeout(300); ok(await p.evaluate(k => document.querySelector("#dlgTxt").textContent.includes(["أكلوه", "قطّاعة السلاسل", "قطّاعة السبع سلاسل"][k]), k), "call " + (k + 1)); if (k === 1) await shot("t-call");
+  if (k === 2) { await p.evaluate(() => __game.next()); await p.waitForTimeout(2600); await p.screenshot({ path: out + "/t-chase.png" }); }
+  await finish();
 }
+await p.waitForFunction(() => __game.G.dialog && __game.tale.g.mode === "gone", null, { timeout: 240000 }); ok(await dlgTo("حدأةٌ"), "the kite looks on"); await finish();
+ok(await p.evaluate(() => __game.player.speedK === 1), "free to walk again");
 await p.waitForFunction(() => __game.G.step === 9, null, { timeout: 30000 }); await finish();
 ok(true, "the ghoul fled for good");
 ok(await p.evaluate(() => !__game.tale.npcs.sister.hidden), "morning, Fatima is out");
 const [sx3, sz3] = await npc("sister");
 await at(sx3, sz3, 2.4); await p.waitForTimeout(1500);
-ok((await p.evaluate(() => __game.near())) === "تحدّث مع فاطمة", "back to Fatima"); await act(); await dlgTo("اعزف يا أخي"); await shot("t-rebab");
+ok((await p.evaluate(() => __game.near())) === "تحدّث مع فاطمة", "back to Fatima"); await act(); ok(await dlgTo("سامحني يا محمد"), "the apology"); ok(await dlgTo("وتر الحدأة"), "the three strings"); await dlgTo("اعزف يا أخي"); await shot("t-rebab");
 await finish(); await p.waitForTimeout(2000); await shot("t-party");
 ok((await step()) === 10, "tale complete");
 await p.waitForURL(/outro=tamar/, { timeout: 30000 });
 await p.waitForSelector("body[data-ready='1']", { timeout: 300000 });
 await p.waitForFunction(() => window.__game?.G.dialog, null, { timeout: 120000 });
-ok(await dlgTo("القلوب لا تُسرق"), "the storyteller's ending"); ok(await dlgTo("انحترت"), "closing formula");
+ok(await dlgTo("الأهل يسامحون"), "the storyteller's ending"); ok(await dlgTo("انحترت"), "closing formula");
 await p.evaluate(() => __game.dlg()); await p.waitForTimeout(5000);
 ok(await p.evaluate(() => !__game.G.story), "back to the day");
 ok(errs.length === 0, "no page errors " + errs.slice(0, 4).join(" | "));

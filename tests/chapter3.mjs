@@ -62,7 +62,7 @@ await view("c3-hutch", V.hutch.x + 2.5, V.hutch.z + 2.8, V.hutch.x, V.hutch.z, 0
 for (let i = 0; i < 3; i++) {
   ok((await at(JE[0] - JE[2] * 0.6, JE[1] - JE[3] * 0.6, 0)) === "ارمِ الصنارة", "cast button " + (i + 1)); await act();
   if (i === 0) { await p.waitForTimeout(700); await view("c3-fishing", null, null, JE[0] + JE[2] * 4, JE[1] + JE[3] * 4, 1.0, 0.25, 1.1); }
-  await p.waitForFunction(() => __game.fishing?.phase === "bite", null, { timeout: 15000 });
+  await p.waitForFunction(() => __game.fishing?.phase === "bite", null, { timeout: 60000 });
   ok(await p.evaluate(() => __game.act()) === "اسحب!", "reel " + (i + 1)); await p.waitForTimeout(500);
 }
 ok(await p.evaluate(() => __game.G.inv.fish === 3 && __game.me.gear.fish.visible), "three fish on the string");

@@ -15,6 +15,8 @@ export const TOOLS = [
 export const HOLD = { lantern: 1, tambour: 2, daluka: 3, girba: 4 };
 const SONGS = [["يا حمام يا دمام", [3, 3, 4, 3, 2, 2, 1, 2]], ["عرديب ساسو", [0, 2, 3, 0, 2, 3, 4, 3]], ["لولي ويا لولي", [4, 3, 4, 3, 2, 1, 2, 0]]];
 const NOTES = [220, 246.9, 293.7, 329.6, 370];
+// heritage objects that stand somewhere in the nine places and can be found with the glass
+const FIND = "qutiya jalous angareb hashab ardeb tabaldi dovecote zeer kanoon sagia nile palm camel torya hija".split(" ");
 const $ = s => document.querySelector(s), entry = id => DATA.entries.find(e => e.id === id);
 
 export function createBag(x) {
@@ -31,7 +33,7 @@ export function createBag(x) {
     $("#toolNum").textContent = t === "girba" ? x.toAr(T.girba) + "/" + x.toAr(3) : t ? "" : "الحقيبة";
   }
   function open() {
-    const n = found(); panel.innerHTML = `<h2>الحقيبة</h2><div class="bagGrid">${TOOLS.map(([k, t, d]) => `<button data-t="${k}" aria-pressed="${k === T.sel}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${k}"/></svg><b>${t}</b><small>${d}</small></button>`).join("")}</div><p>وجدت ${x.toAr(n.size)} من ${x.toAr(DATA.entries.length)} شيئًا من تراثنا</p><button class="btn" data-t="">أغلق</button>`;
+    const n = found(); panel.innerHTML = `<h2>الحقيبة</h2><div class="bagGrid">${TOOLS.map(([k, t, d]) => `<button data-t="${k}" aria-pressed="${k === T.sel}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${k}"/></svg><b>${t}</b><small>${d}</small></button>`).join("")}</div><p>وجدت ${x.toAr(n.size)} من ${x.toAr(FIND.filter(entry).length)} شيئًا من تراثنا</p><button class="btn" data-t="">أغلق</button>`;
     panel.classList.remove("hidden"); x.sfx.cloth();
   }
   panel.addEventListener("click", e => { const b = e.target.closest("[data-t]"); if (!b) { if (e.target === panel) panel.classList.add("hidden"); return; } panel.classList.add("hidden"); if (b.dataset.t) pick(b.dataset.t); });

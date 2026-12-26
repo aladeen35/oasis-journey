@@ -11,6 +11,7 @@ for f in sorted(glob.glob(src + "/entries/*.json")):
         for w, tag, q in ((1000, "", 74), (360, "-s", 70)):
             t = im.copy(); t.thumbnail((w, w * 1.3)); t.save(f"{out}/{e['id']}{tag}.webp", quality=q, method=6)
         e["photo"] = {k: p[k] for k in ("title", "author", "license", "url", "alt", "focus")}
+    elif os.path.exists(f"{out}/g-{e['id']}.webp"): e["still"] = 1  # a picture from the game itself (tools/make-stills.mjs)
     E.append({k: v for k, v in e.items() if k not in ("sure", "note")})
 L = {k: json.load(open(f"{src}/lore/{k}.json", encoding="utf-8")) if os.path.exists(f"{src}/lore/{k}.json") else [] for k in ("riddles", "proverbs", "rhymes")}
 json.dump({"entries": E, **L}, open("src/book/heritage.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
