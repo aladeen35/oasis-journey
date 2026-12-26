@@ -1,6 +1,6 @@
 // Input (joystick, keys, drag to look, pinch/wheel to zoom), the walking controller and the follow camera.
 import * as THREE from "three";
-import { height, groundAt, COLLIDERS, WALLS, BOUNDS, POND } from "./world.js";
+import { height, groundAt, COLLIDERS, WALLS, BOUNDS, POND } from "../world/world.js";
 
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 

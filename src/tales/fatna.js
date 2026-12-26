@@ -3,9 +3,9 @@
 // unmasks the "old woman" by her clues, finds the hidden friends, sneaks past the hyenas with Wad al-Nimair, unties
 // Fatna, and faces the ghoul in a duel of dodges and strikes until he runs away for ever. Nobody is hurt or eaten.
 import * as THREE from "three";
-import { total, count } from "./quests.js";
-import { WILD, Ghoul, Hyena, ARENA_Y } from "./wild.js";
-import { CAST } from "./cast.js";
+import { total, count } from "../core/quests.js";
+import { WILD, Ghoul, Hyena, ARENA_Y } from "../world/wild.js";
+import { CAST } from "../actors/cast.js";
 
 export const TALE_ID = "fatna";
 export const TALE_TITLE = "الحكاية الثانية · فاطمة السمحة والغول";

@@ -3,7 +3,7 @@
 // animal pen, water trough, hare hutch, fishing jetty.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons";
-import { mats, rng, groundAt, stick } from "./world.js";
+import { mats, rng, groundAt, stick } from "../world/world.js";
 
 const TAU = Math.PI * 2;
 

@@ -1,9 +1,9 @@
 // Things a character holds, placed on the hands every frame after the pose is final:
 // a palm-leaf basket that fills with dates, stones hugged in both arms, a wooden bucket (empty or full) and a digging hoe.
 import * as THREE from "three";
-import { model, mats, dateCluster, stonePickup, strawBundle, branch } from "./world.js";
+import { model, mats, dateCluster, stonePickup, strawBundle, branch } from "../world/world.js";
 import { heldHare, fish } from "./animals.js";
-import { eggMesh, bundleMesh, fanMesh } from "./nile.js";
+import { eggMesh, bundleMesh, fanMesh } from "../world/nile.js";
 
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const BASKET_DATES = 6;

@@ -4,11 +4,11 @@
 // hunter's net. The fawn's white mother gives him a ring that lets him understand the animals, and when a whirlwind
 // scatters the flock and the merchant sets him impossible tasks, every creature he helped comes back to help him.
 import * as THREE from "three";
-import { total, count } from "./quests.js";
-import { SAV, Sheep, Gazelle, Dog, Ants } from "./savanna.js";
-import { Bird } from "./doves.js";
-import { Mount, packs } from "./animals.js";
-import { CAST } from "./cast.js";
+import { total, count } from "../core/quests.js";
+import { SAV, Sheep, Gazelle, Dog, Ants } from "../world/savanna.js";
+import { Bird } from "../world/doves.js";
+import { Mount, packs } from "../actors/animals.js";
+import { CAST } from "../actors/cast.js";
 
 export const TALE_ID = "orphan";
 export const TALE_TITLE = "الحكاية الرابعة · محمد اليتيم";

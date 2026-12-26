@@ -6,10 +6,10 @@
 // brings her to Wad al-Nimair at the river, finds the trickster's hidden gold, and unmasks him before the king, who
 // repents his miserliness; the trickster is driven out of town and the princess marries Wad al-Nimair.
 import * as THREE from "three";
-import { total, count } from "./quests.js";
-import { NILE, nileHeight } from "./nile.js";
-import { mats, stick, COLLIDERS } from "./world.js";
-import { CAST } from "./cast.js";
+import { total, count } from "../core/quests.js";
+import { NILE, nileHeight } from "../world/nile.js";
+import { mats, stick, COLLIDERS } from "../world/world.js";
+import { CAST } from "../actors/cast.js";
 
 export const TALE_ID = "king";
 export const TALE_TITLE = "الحكاية السادسة · الملك البخيل";

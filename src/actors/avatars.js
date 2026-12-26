@@ -2,7 +2,7 @@
 // Speed-matched walk/jog blending, lean and bank layered on top, head look-at, name label above the head.
 import * as THREE from "three";
 import { GLTFLoader, MeshoptDecoder, SkeletonUtils, mergeGeometries } from "three/addons";
-import { url } from "./paths.js";
+import { url } from "../core/paths.js";
 
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
 const loadGLB = url => new Promise((res, rej) => loader.load(url, res, undefined, rej));

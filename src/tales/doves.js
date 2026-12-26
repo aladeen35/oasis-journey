@@ -3,9 +3,9 @@
 // (the player) gathers the doves' feathers, learns from the healer how to break the spell, feeds and herds the bulls to
 // the great tree, drives off the witch's crows, and sings «يا حمام يا دمام، أمّي ورا ولا قدّام؟» until his mother answers.
 import * as THREE from "three";
-import { total, count } from "./quests.js";
-import { DOVES, Bull, Bird, berseemBundle } from "./doves.js";
-import { CAST } from "./cast.js";
+import { total, count } from "../core/quests.js";
+import { DOVES, Bull, Bird, berseemBundle } from "../world/doves.js";
+import { CAST } from "../actors/cast.js";
 
 export const TALE_ID = "doves";
 export const TALE_TITLE = "الحكاية الثالثة · يا حمام يا دمام";

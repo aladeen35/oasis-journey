@@ -3,10 +3,10 @@
 // The player is the young helper of the palace: gathers and boils the eggs, wraps them, and walks with the prince
 // on his three outings. All state that decides progress is in the shared world (counts per action).
 import * as THREE from "three";
-import { total, count } from "./quests.js";
-import { Mount } from "./animals.js";
-import { NILE, Hen, nest, eggMesh, bundleMesh, fanMesh } from "./nile.js";
-import { CAST } from "./cast.js";
+import { total, count } from "../core/quests.js";
+import { Mount } from "../actors/animals.js";
+import { NILE, Hen, nest, eggMesh, bundleMesh, fanMesh } from "../world/nile.js";
+import { CAST } from "../actors/cast.js";
 
 export const TALE_ID = "sultan";
 export const TALE_TITLE = "الحكاية الأولى · ود السلطان";

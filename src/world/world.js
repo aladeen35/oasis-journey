@@ -1,8 +1,8 @@
 // The oasis world: terrain, water, palms, huts, the well site, quest props. Procedural except CC0 Poly Haven assets.
 import * as THREE from "three";
 import { ImprovedNoise, mergeGeometries, GLTFLoader } from "three/addons";
-import { mergeStatic } from "./merge.js";
-import { url } from "./paths.js";
+import { mergeStatic } from "../core/merge.js";
+import { url } from "../core/paths.js";
 
 const A = "assets/";
 const TL = new THREE.TextureLoader();
@@ -451,7 +451,7 @@ export function wellSite() {
   const ropeGeo = new THREE.CylinderGeometry(0.011, 0.011, 1, 6); ropeGeo.translate(0, -0.5, 0);
   const line = new THREE.Mesh(ropeGeo, M.rope); line.position.set(RX, top, 0); line.castShadow = true; hang.add(line);
   const bk = new THREE.Group(); hang.add(bk); let bkTop = 0.44, bkWater = null;
-  import("./gear.js").then(m => m.bucket(0.8)).then(b => { bk.add(b); bkTop = b.userData.top; bkWater = b.userData.water; }).catch(e => console.warn("well bucket", e));
+  import("../actors/gear.js").then(m => m.bucket(0.8)).then(b => { bk.add(b); bkTop = b.userData.top; bkWater = b.userData.water; }).catch(e => console.warn("well bucket", e));
   const REST = 1.25; let pull = 0, waterY = -1;
   const place = y => { bk.position.set(RX, y - bkTop, 0); line.scale.y = Math.max(0.05, top - y); };
   place(REST);

@@ -6,7 +6,7 @@ import { mergeGeometries } from "three/addons";
 import { mats, rng, stick, fbm, sstepX as sstep, COLLIDERS, WALLS, wallRect, tukul, zariba } from "./world.js";
 import { house, acacia, zeerStand, angareeb } from "./nile.js";
 import { boulder, bush, smallWell } from "./wild.js";
-import { trough } from "./animals.js";
+import { trough } from "../actors/animals.js";
 
 const TAU = Math.PI * 2;
 export const SAV = {

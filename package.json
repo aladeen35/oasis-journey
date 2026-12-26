@@ -1,0 +1,19 @@
+{
+  "name": "oasis-journey",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "رحلة الواحة — Sudanese folk tales as a 3D family game",
+  "scripts": {
+    "dev": "vite --port 8777 --host 127.0.0.1",
+    "build": "vite build",
+    "build:page": "vite build --mode page",
+    "preview": "vite preview --port 8777 --host 127.0.0.1"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.6"
+  }
+}

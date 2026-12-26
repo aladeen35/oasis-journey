@@ -6,12 +6,12 @@
 // at the dry well, takes the wise old woman's advice, sneaks past the sleeping ghoul, frees her, and sweeps away their
 // tracks with a palm frond so the ghoul cannot follow.
 import * as THREE from "three";
-import { total, count } from "./quests.js";
-import { WILD, prints } from "./wild.js";
-import { Ghoul } from "./wild.js";
-import { acacia } from "./nile.js";
-import { COLLIDERS, stick, mats } from "./world.js";
-import { CAST } from "./cast.js";
+import { total, count } from "../core/quests.js";
+import { WILD, prints } from "../world/wild.js";
+import { Ghoul } from "../world/wild.js";
+import { acacia } from "../world/nile.js";
+import { COLLIDERS, stick, mats } from "../world/world.js";
+import { CAST } from "../actors/cast.js";
 
 export const TALE_ID = "dahab";
 export const TALE_TITLE = "الحكاية الثامنة · أم دهيبون";

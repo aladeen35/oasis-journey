@@ -5,11 +5,11 @@
 // iron whistle from the blacksmith, changes the secret word with his sister, and at night lies in wait with his three
 // hounds; when the ghoul sings at the door, the whistle sends the dogs after it until it flees beyond the ridge for good.
 import * as THREE from "three";
-import { total, count } from "./quests.js";
-import { TAM, PODS } from "./tamar.js";
-import { Ghoul, prints } from "./wild.js";
-import { Dog } from "./savanna.js";
-import { CAST } from "./cast.js";
+import { total, count } from "../core/quests.js";
+import { TAM, PODS } from "../world/tamar.js";
+import { Ghoul, prints } from "../world/wild.js";
+import { Dog } from "../world/savanna.js";
+import { CAST } from "../actors/cast.js";
 
 export const TALE_ID = "tamar";
 export const TALE_TITLE = "الحكاية الخامسة · عرديب ساسو";

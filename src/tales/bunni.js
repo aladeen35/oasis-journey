@@ -5,12 +5,12 @@
 // family downstream and sings her lament every evening under a tree. Her little brother (the player) follows the clues,
 // finds the fisherman, crosses by boat, hears the song, brings her home, and chooses whether to forgive the girls.
 import * as THREE from "three";
-import { total, count } from "./quests.js";
-import { DOVES } from "./doves.js";
-import { zEdge, WATER_Y } from "./nile.js";
-import { tukul, mats, stick, COLLIDERS } from "./world.js";
-import { shadeTree } from "./nile.js";
-import { CAST } from "./cast.js";
+import { total, count } from "../core/quests.js";
+import { DOVES } from "../world/doves.js";
+import { zEdge, WATER_Y } from "../world/nile.js";
+import { tukul, mats, stick, COLLIDERS } from "../world/world.js";
+import { shadeTree } from "../world/nile.js";
+import { CAST } from "../actors/cast.js";
 
 export const TALE_ID = "bunni";
 export const TALE_TITLE = "الحكاية السابعة · أم توب بنّي";
